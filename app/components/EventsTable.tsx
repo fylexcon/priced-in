@@ -9,6 +9,7 @@ import {
   formatUtcTimestamp,
   returnTone,
 } from "@/lib/format";
+import styles from "./EventsTable.module.css";
 
 export interface EventTableRow {
   slug: string;
@@ -109,8 +110,8 @@ export function EventsTable({ rows }: { rows: EventTableRow[] }) {
   };
 
   return (
-    <div className="table-wrap">
-      <table className="events-table">
+    <div className="table-wrap" role="region" aria-label="Sortable listing events" tabIndex={0}>
+      <table className={`events-table ${styles.table}`}>
         <thead>
           <tr>
             <th aria-sort={ariaSort("symbol")}>
@@ -120,15 +121,6 @@ export function EventsTable({ rows }: { rows: EventTableRow[] }) {
                 onClick={() => handleSort("symbol")}
               >
                 Token {indicator("symbol")}
-              </button>
-            </th>
-            <th aria-sort={ariaSort("t")}>
-              <button
-                type="button"
-                className="th-btn"
-                onClick={() => handleSort("t")}
-              >
-                Notice Time (UTC) {indicator("t")}
               </button>
             </th>
             <th className="num" aria-sort={ariaSort("pre_1h")}>
@@ -147,6 +139,15 @@ export function EventsTable({ rows }: { rows: EventTableRow[] }) {
                 onClick={() => handleSort("post_1h")}
               >
                 1h After {indicator("post_1h")}
+              </button>
+            </th>
+            <th aria-sort={ariaSort("t")}>
+              <button
+                type="button"
+                className="th-btn"
+                onClick={() => handleSort("t")}
+              >
+                Notice Time (UTC) {indicator("t")}
               </button>
             </th>
             <th className="num" aria-sort={ariaSort("post_6h")}>
@@ -173,7 +174,7 @@ export function EventsTable({ rows }: { rows: EventTableRow[] }) {
                 className="th-btn th-btn-num"
                 onClick={() => handleSort("first_minute_usd")}
               >
-                Buys 1m Post {indicator("first_minute_usd")}
+                First-Minute Buys {indicator("first_minute_usd")}
               </button>
             </th>
           </tr>
@@ -194,13 +195,13 @@ export function EventsTable({ rows }: { rows: EventTableRow[] }) {
                   )}
                 </Link>
               </td>
-              <td className="mono-cell">{formatUtcTimestamp(row.t)}</td>
               <td className={`num ${returnTone(row.pre_1h)}`}>
                 {formatSignedPercent(row.pre_1h)}
               </td>
               <td className={`num ${returnTone(row.post_1h)}`}>
                 {formatSignedPercent(row.post_1h)}
               </td>
+              <td className="mono-cell">{formatUtcTimestamp(row.t)}</td>
               <td className={`num ${returnTone(row.post_6h)}`}>
                 {formatSignedPercent(row.post_6h)}
               </td>

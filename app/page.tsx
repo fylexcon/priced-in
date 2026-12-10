@@ -89,8 +89,7 @@ export default function HomePage() {
         <div className="section-head">
           <h2>Listing Events ({stats.count})</h2>
           <span className="section-hint">
-            Click a token for chart &amp; buyers &middot; |move| &lt; 2% shown
-            in grey
+            Open a token for its chart and buyers. Scroll the table for more columns.
           </span>
         </div>
         <EventsTable rows={rows} />
@@ -170,7 +169,8 @@ export default function HomePage() {
           </li>
           <li>
             <strong>Onchain buys:</strong> Aggregated from CoinGecko onchain
-            trade history across all Solana pools for the token&apos;s mint.
+            trade history across Solana pools for the token&apos;s mint. First-minute totals
+            include the notice&apos;s block second, when trade order relative to the notice is unknown.
           </li>
         </ul>
         <p className="caveat">

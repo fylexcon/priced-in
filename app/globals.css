@@ -520,6 +520,90 @@ tbody tr:last-child td {
   padding: 14px 16px;
 }
 
+/* Share actions & card preview */
+.share-actions {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.share-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 550;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.share-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--link);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.share-btn-primary {
+  background: var(--surface-2);
+  border-color: rgba(122, 179, 255, 0.45);
+  color: var(--text);
+}
+
+.share-btn-primary:hover {
+  background: rgba(122, 179, 255, 0.14);
+  border-color: var(--link);
+  color: var(--text);
+}
+
+.share-preview-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.share-preview-link {
+  display: block;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  transition: border-color 120ms ease;
+}
+
+.share-preview-link:hover {
+  border-color: var(--border-strong);
+  text-decoration: none;
+}
+
+.share-preview-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  background: var(--bg);
+}
+
+.share-preview-footer {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* Chart */
 .chart-card {
   background: var(--surface);
@@ -751,5 +835,18 @@ tbody tr:last-child td {
 
   .chart-canvas {
     height: 300px;
+  }
+
+  .share-actions {
+    gap: 7px;
+  }
+
+  .share-btn {
+    padding: 8px 11px;
+    font-size: 0.8rem;
+  }
+
+  .share-preview-card {
+    padding: 8px;
   }
 }

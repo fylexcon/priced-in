@@ -335,7 +335,7 @@ export function CandleChart({
 
     const chart = createChart(container, {
       width: container.clientWidth,
-      height: 360,
+      height: container.clientHeight,
       layout: {
         background: { type: ColorType.Solid, color: "#121722" },
         textColor: "#8d9ab0",
@@ -392,9 +392,9 @@ export function CandleChart({
 
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
-        const { width } = entry.contentRect;
-        if (width > 0) {
-          chart.applyOptions({ width: Math.floor(width) });
+        const { width, height } = entry.contentRect;
+        if (width > 0 && height > 0) {
+          chart.resize(Math.floor(width), Math.floor(height));
         }
       }
     });
@@ -475,8 +475,8 @@ export function CandleChart({
       </div>
       <div ref={containerRef} className="chart-canvas" />
       <div className="chart-caption">
-        5-minute completed candles (USD) &middot; {seriesData.length} bars shown
-        &middot; UTC time scale
+        Completed 5-minute candles (USD), placed at their UTC opening times.
+        The candle containing the notice can include trades on both sides.
       </div>
     </section>
   );

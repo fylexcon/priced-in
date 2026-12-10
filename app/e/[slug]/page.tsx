@@ -11,7 +11,17 @@ import {
   returnTone,
   shortenAddress,
 } from "@/lib/format";
+import {
+  buildEventCardAlt,
+  buildEventMetadataDescription,
+  buildEventTitle,
+  buildShareText,
+  getEventCardPath,
+  getEventPagePath,
+  resolveSiteOrigin,
+} from "@/lib/share.mjs";
 import { CandleChart } from "@/app/components/CandleChart";
+import { ShareCardActions } from "@/app/components/ShareCardActions";
 
 export function generateStaticParams() {
   return getAllEvents().map((event) => ({ slug: event.slug }));
@@ -27,9 +37,29 @@ export async function generateMetadata({
   if (!event) {
     return { title: "Event Not Found — Priced In" };
   }
+
+  const title = buildEventTitle(event);
+  const description = buildEventMetadataDescription(event);
+  const pagePath = getEventPagePath(event.slug);
+
   return {
-    title: `${event.symbol} (${event.exchange}) — Priced In`,
-    description: `${event.symbol} moved ${formatSignedPercent(event.returns.pre_1h)} in the hour before Upbit's notice and ${formatSignedPercent(event.returns.post_1h)} in the hour after.`,
+    title,
+    description,
+    alternates: {
+      canonical: pagePath,
+    },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      url: pagePath,
+      siteName: "Priced In",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
   };
 }
 
@@ -48,6 +78,10 @@ export default async function EventPage({
   const geckoTerminalUrl = `https://www.geckoterminal.com/solana/pools/${event.pool.address}`;
   const solscanMintUrl = `https://solscan.io/token/${event.mint}`;
   const topBuyers = (event.pre_hour?.buyers ?? []).slice(0, 10);
+  const fallbackOrigin = resolveSiteOrigin();
+  const shareText = buildShareText(event);
+  const cardPath = getEventCardPath(event.slug);
+  const cardAlt = buildEventCardAlt(event);
 
   return (
     <main className="main">
@@ -84,6 +118,13 @@ export default async function EventPage({
           </span>{" "}
           in the hour after.
         </p>
+
+        <ShareCardActions
+          slug={event.slug}
+          symbol={event.symbol}
+          shareText={shareText}
+          fallbackOrigin={fallbackOrigin}
+        />
       </header>
 
       <CandleChart
@@ -240,6 +281,49 @@ export default async function EventPage({
         </p>
       </section>
 
+      <section className="section share-card-section" aria-label="Share card preview">
+        <div className="section-head">
+          <h2>Share Card</h2>
+          <span className="section-hint">
+            Static 1200&times;630 PNG &middot; Open Graph &amp; X preview
+          </span>
+        </div>
+        <div className="share-preview-card">
+          <a
+            href={cardPath}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="share-preview-link"
+          >
+            <img
+              src={cardPath}
+              alt={cardAlt}
+              width={1200}
+              height={630}
+              loading="lazy"
+              className="share-preview-img"
+            />
+          </a>
+          <div className="share-preview-footer">
+            <a
+              href={cardPath}
+              download={`${event.slug}-priced-in.png`}
+              className="share-btn share-btn-primary"
+            >
+              Download PNG
+            </a>
+            <a
+              href={cardPath}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="share-btn"
+            >
+              Open full PNG ↗
+            </a>
+          </div>
+        </div>
+      </section>
+
       <section className="section links-card" aria-label="External links">
         <h2>References</h2>
         <div className="links-grid">
@@ -250,7 +334,7 @@ export default async function EventPage({
             className="ref-link"
           >
             <span className="ref-label">Official Notice</span>
-            <span className="ref-value">CryptoListing.ws &nearr;</span>
+            <span className="ref-value">CryptoListing.ws ↗</span>
           </a>
           <a
             href={geckoTerminalUrl}
@@ -261,7 +345,7 @@ export default async function EventPage({
             <span className="ref-label">Primary Pool ({event.pool.dex})</span>
             <span className="ref-value">
               {event.pool.name} &middot;{" "}
-              {shortenAddress(event.pool.address, 5, 4)} &nearr;
+              {shortenAddress(event.pool.address, 5, 4)} ↗
             </span>
           </a>
           <a
@@ -272,7 +356,7 @@ export default async function EventPage({
           >
             <span className="ref-label">Solana Mint</span>
             <span className="ref-value mono-inline">
-              {shortenAddress(event.mint, 6, 6)} &nearr;
+              {shortenAddress(event.mint, 6, 6)} ↗
             </span>
           </a>
         </div>
