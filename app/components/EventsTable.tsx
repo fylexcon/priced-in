@@ -110,7 +110,7 @@ export function EventsTable({ rows }: { rows: EventTableRow[] }) {
   };
 
   return (
-    <div className="table-wrap" role="region" aria-label="Sortable listing events" tabIndex={0}>
+    <div className="table-wrap event-table-wrap" role="region" aria-label="Sortable listing events" tabIndex={0}>
       <table className={`events-table ${styles.table}`}>
         <thead>
           <tr>
@@ -180,6 +180,9 @@ export function EventsTable({ rows }: { rows: EventTableRow[] }) {
           </tr>
         </thead>
         <tbody>
+          {sortedRows.length === 0 && (
+            <tr><td colSpan={7} className="empty-row">No eligible listing events in this snapshot.</td></tr>
+          )}
           {sortedRows.map((row) => (
             <tr key={row.slug}>
               <td>

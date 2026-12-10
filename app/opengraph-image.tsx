@@ -17,9 +17,9 @@ export const alt =
 
 function toneColor(value: number | null | undefined): string {
   const tone = returnTone(value);
-  if (tone === "pos") return "#2dd48f";
-  if (tone === "neg") return "#f87171";
-  return "#cbd5e1";
+  if (tone === "pos") return "#78eeb9";
+  if (tone === "neg") return "#ff8d9f";
+  return "#dcd3e7";
 }
 
 export default function HomeOpengraphImage() {
@@ -57,8 +57,8 @@ export default function HomeOpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#0b0e14",
-          color: "#eef2f8",
+          background: "#0b0911",
+          color: "#f8f5ff",
           padding: "40px 48px 34px",
           fontFamily: "sans-serif",
         }}
@@ -79,16 +79,16 @@ export default function HomeOpengraphImage() {
                 fontWeight: 700,
                 letterSpacing: "0.09em",
                 textTransform: "uppercase",
-                color: "#eef2f8",
-                background: "#171e2c",
-                border: "1px solid #2e394f",
+                color: "#d7c4ff",
+                background: "#201830",
+                border: "1px solid #433653",
                 borderRadius: 999,
                 padding: "6px 16px",
               }}
             >
               PRICED IN
             </div>
-            <div style={{ display: "flex", fontSize: 17, color: "#8d9ab0" }}>
+            <div style={{ display: "flex", fontSize: 17, color: "#ada2ba" }}>
               Upbit × Solana DEX Event Study
             </div>
           </div>
@@ -97,7 +97,7 @@ export default function HomeOpengraphImage() {
             style={{
               display: "flex",
               fontSize: 15,
-              color: "#2dd48f",
+              color: "#78eeb9",
               fontWeight: 600,
             }}
           >
@@ -122,7 +122,7 @@ export default function HomeOpengraphImage() {
               fontWeight: 700,
               lineHeight: 1.24,
               letterSpacing: "-0.02em",
-              color: "#eef2f8",
+              color: "#f8f5ff",
             }}
           >
             Across {stats.comparableCount} paired events in our {stats.count}
@@ -130,7 +130,7 @@ export default function HomeOpengraphImage() {
             {formatSignedPercent(stats.medianPre1h)}; median 1h after was{" "}
             {formatSignedPercent(stats.medianPost1h)}.
           </div>
-          <div style={{ display: "flex", fontSize: 18, color: "#8d9ab0" }}>
+          <div style={{ display: "flex", fontSize: 18, color: "#ada2ba" }}>
             Archived Upbit spot notices ({stats.count} kept,{" "}
             {exclusions.excluded.length} excluded with reasons) · 5-minute
             Solana DEX candles &amp; onchain swaps.
@@ -144,8 +144,8 @@ export default function HomeOpengraphImage() {
               display: "flex",
               flexDirection: "column",
               flex: 1,
-              background: "#121722",
-              border: "1px solid #222a3a",
+              background: "#15111f",
+              border: "1px solid #302640",
               borderRadius: 12,
               padding: "16px 20px",
             }}
@@ -157,7 +157,7 @@ export default function HomeOpengraphImage() {
                 fontWeight: 600,
                 textTransform: "uppercase",
                 letterSpacing: "0.05em",
-                color: "#8d9ab0",
+                color: "#ada2ba",
               }}
             >
               Median 1h Before (n={stats.comparableCount})
@@ -180,8 +180,8 @@ export default function HomeOpengraphImage() {
               display: "flex",
               flexDirection: "column",
               flex: 1,
-              background: "#121722",
-              border: "1px solid #222a3a",
+              background: "#15111f",
+              border: "1px solid #302640",
               borderRadius: 12,
               padding: "16px 20px",
             }}
@@ -193,7 +193,7 @@ export default function HomeOpengraphImage() {
                 fontWeight: 600,
                 textTransform: "uppercase",
                 letterSpacing: "0.05em",
-                color: "#8d9ab0",
+                color: "#ada2ba",
               }}
             >
               Median 1h After (n={stats.comparableCount})
@@ -214,7 +214,7 @@ export default function HomeOpengraphImage() {
                 style={{
                   display: "flex",
                   fontSize: 13,
-                  color: "#8d9ab0",
+                  color: "#ada2ba",
                   marginTop: 4,
                 }}
               >
@@ -229,8 +229,8 @@ export default function HomeOpengraphImage() {
               display: "flex",
               flexDirection: "column",
               flex: 1,
-              background: "#121722",
-              border: "1px solid #222a3a",
+              background: "#15111f",
+              border: "1px solid #302640",
               borderRadius: 12,
               padding: "16px 20px",
             }}
@@ -242,7 +242,7 @@ export default function HomeOpengraphImage() {
                 fontWeight: 600,
                 textTransform: "uppercase",
                 letterSpacing: "0.05em",
-                color: "#8d9ab0",
+                color: "#ada2ba",
               }}
             >
               Moved More Before
@@ -260,12 +260,12 @@ export default function HomeOpengraphImage() {
                   display: "flex",
                   fontSize: 34,
                   fontWeight: 800,
-                  color: "#eef2f8",
+                  color: "#f8f5ff",
                 }}
               >
                 {stats.movedMoreBefore}
               </div>
-              <div style={{ display: "flex", fontSize: 20, color: "#8d9ab0" }}>
+              <div style={{ display: "flex", fontSize: 20, color: "#ada2ba" }}>
                 / {stats.comparableCount}
               </div>
             </div>
@@ -276,8 +276,8 @@ export default function HomeOpengraphImage() {
               display: "flex",
               flexDirection: "column",
               flex: 1.2,
-              background: "#121722",
-              border: "1px solid #222a3a",
+              background: "#15111f",
+              border: "1px solid #302640",
               borderRadius: 12,
               padding: "16px 20px",
             }}
@@ -289,7 +289,7 @@ export default function HomeOpengraphImage() {
                 fontWeight: 600,
                 textTransform: "uppercase",
                 letterSpacing: "0.05em",
-                color: "#8d9ab0",
+                color: "#ada2ba",
               }}
             >
               Detection-Min Buys Total
@@ -299,7 +299,7 @@ export default function HomeOpengraphImage() {
                 display: "flex",
                 fontSize: 34,
                 fontWeight: 800,
-                color: "#eef2f8",
+                color: "#f8f5ff",
                 marginTop: 6,
               }}
             >
@@ -318,8 +318,8 @@ export default function HomeOpengraphImage() {
                   display: "flex",
                   flexDirection: "column",
                   flex: 1,
-                  background: "#121722",
-                  border: "1px solid #222a3a",
+                  background: "#15111f",
+                  border: "1px solid #302640",
                   borderRadius: 10,
                   padding: "12px 16px",
                   gap: 6,
@@ -337,7 +337,7 @@ export default function HomeOpengraphImage() {
                       display: "flex",
                       fontSize: 17,
                       fontWeight: 700,
-                      color: "#eef2f8",
+                      color: "#f8f5ff",
                     }}
                   >
                     {ev.symbol}
@@ -346,7 +346,7 @@ export default function HomeOpengraphImage() {
                     style={{
                       display: "flex",
                       fontSize: 12,
-                      color: "#8d9ab0",
+                      color: "#ada2ba",
                     }}
                   >
                     {ev.t.slice(0, 10)}
@@ -390,14 +390,14 @@ export default function HomeOpengraphImage() {
             alignItems: "center",
             justifyContent: "space-between",
             paddingTop: 14,
-            borderTop: "1px solid #222a3a",
+            borderTop: "1px solid #302640",
             fontSize: 15,
           }}
         >
-          <div style={{ display: "flex", color: "#8d9ab0" }}>
+          <div style={{ display: "flex", color: "#ada2ba" }}>
             Buying before an announcement is not proof of prior knowledge.
           </div>
-          <div style={{ display: "flex", fontWeight: 700, color: "#7ab3ff" }}>
+          <div style={{ display: "flex", fontWeight: 700, color: "#c1a7ff" }}>
             Data by CoinGecko API
           </div>
         </div>

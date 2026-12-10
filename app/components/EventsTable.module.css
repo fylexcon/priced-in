@@ -8,7 +8,7 @@
     position: sticky;
     left: 0;
     z-index: 1;
-    width: 130px;
+    width: clamp(105px, calc(100vw - 212px), 360px);
     white-space: normal;
     box-shadow: 1px 0 var(--border);
   }

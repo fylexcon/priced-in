@@ -87,8 +87,8 @@ export default async function EventPage({
   const baseline = describeBaselineCandle(event);
 
   return (
-    <main className="main">
-      <Link href="/" className="back-link">
+    <main className="main event-page" id="main">
+      <Link href="/app" className="back-link">
         &larr; All Upbit listings
       </Link>
 

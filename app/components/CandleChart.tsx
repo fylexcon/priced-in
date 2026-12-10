@@ -193,7 +193,7 @@ class NoticeLineRenderer implements IPrimitivePaneRenderer {
       context.closePath();
       context.fill();
 
-      context.fillStyle = "#0b0e14";
+      context.fillStyle = "#0b0911";
       context.textBaseline = "middle";
       context.textAlign = "center";
       context.fillText(label, pillX + pillW / 2, pillY + pillH / 2 + 0.5);
@@ -337,8 +337,8 @@ export function CandleChart({
       width: container.clientWidth,
       height: container.clientHeight,
       layout: {
-        background: { type: ColorType.Solid, color: "#121722" },
-        textColor: "#8d9ab0",
+        background: { type: ColorType.Solid, color: "#15111f" },
+        textColor: "#ada2ba",
         fontFamily:
           '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
         fontSize: 11,
@@ -351,18 +351,18 @@ export function CandleChart({
         mode: CrosshairMode.Normal,
         vertLine: {
           color: "rgba(148, 163, 184, 0.45)",
-          labelBackgroundColor: "#1f2937",
+          labelBackgroundColor: "#352747",
         },
         horzLine: {
           color: "rgba(148, 163, 184, 0.45)",
-          labelBackgroundColor: "#1f2937",
+          labelBackgroundColor: "#352747",
         },
       },
       rightPriceScale: {
-        borderColor: "#222a3a",
+        borderColor: "#302640",
       },
       timeScale: {
-        borderColor: "#222a3a",
+        borderColor: "#302640",
         timeVisible: true,
         secondsVisible: false,
       },
@@ -373,12 +373,12 @@ export function CandleChart({
     const series: ISeriesApi<"Candlestick"> = chart.addSeries(
       CandlestickSeries,
       {
-        upColor: "#2dd48f",
-        downColor: "#f87171",
-        borderUpColor: "#2dd48f",
-        borderDownColor: "#f87171",
-        wickUpColor: "#2dd48f",
-        wickDownColor: "#f87171",
+        upColor: "#78eeb9",
+        downColor: "#ff8d9f",
+        borderUpColor: "#78eeb9",
+        borderDownColor: "#ff8d9f",
+        wickUpColor: "#78eeb9",
+        wickDownColor: "#ff8d9f",
         priceFormat: getPriceFormat(representativePrice),
       }
     );

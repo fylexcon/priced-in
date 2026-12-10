@@ -1,204 +1,126 @@
-import { getAllEvents, getExclusions, getStats } from "@/lib/events";
-import {
-  formatSignedPercent,
-  formatUsd,
-  formatUtcDate,
-  returnTone,
-} from "@/lib/format";
-import { EventsTable, type EventTableRow } from "./components/EventsTable";
+import Link from "next/link";
+import archiveSnapshot from "@/data/snapshot.json";
+import { getAllEvents, getExclusions, getStats, type ListingEvent } from "@/lib/events";
+import { formatSignedPercent, formatUsd } from "@/lib/format";
+import { describeBaselineCandle } from "@/lib/share.mjs";
+import { CoinGeckoBadge } from "./components/Footer";
+
+const endpoints = [
+  ["Token pools", "/onchain/networks/solana/tokens/{mint}/pools", "Find candidate Solana DEX pools."],
+  ["Hourly OHLCV", "/onchain/networks/solana/pools/{pool}/ohlcv/hour", "Rank the returned pools by completed hourly USD volume."],
+  ["Five-minute OHLCV", "/onchain/networks/solana/pools/{pool}/ohlcv/minute", "Measure price paths and returns using five-minute candles."],
+  ["Historical trades", "/onchain/networks/solana/tokens/{mint}/trades/range", "Measure buys across Solana pools using net token gains per transaction."],
+];
+
+function PriceTrace({ event, id }: { event: ListingEvent; id: string }) {
+  const detection = Date.parse(event.t) / 1000;
+  const windowSeconds = 2 * 3600;
+  // Place each close at the end of its five-minute candle.
+  const candles = event.candles
+    .map(([open, , , , close]) => ({ time: open + 300, close }))
+    .filter(({ time }) => Math.abs(time - detection) <= windowSeconds);
+  const closes = candles.map(({ close }) => close);
+  const min = Math.min(...closes);
+  const range = Math.max(...closes) - min || 1;
+  const points = candles.map(({ time, close }) => ({
+    x: (time - detection + windowSeconds) / (2 * windowSeconds) * 580,
+    y: 174 - (close - min) / range * 143,
+  }));
+  const line = points.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  return (
+    <svg className="price-trace" viewBox="0 0 580 202" role="img" aria-label="Sanctum five-minute candle closes from two hours before to two hours after archive detection">
+      <defs>
+        <linearGradient id={id} x2="0%" y2="100%">
+          <stop stopColor="#a36cff" stopOpacity=".32" />
+          <stop offset="1" stopColor="#a36cff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {[0, 40, 80, 120, 160, 200].map((y) => <line key={y} x1="0" x2="580" y1={y} y2={y} stroke="currentColor" />)}
+      {line && <polygon points={`${points[0].x},201 ${line} ${points.at(-1)?.x},201`} fill={`url(#${id})`} />}
+      <line className="trace-detection" x1="290" x2="290" y1="0" y2="201" stroke="#c8a7ff" strokeWidth="2" />
+      <polyline points={line} fill="none" stroke="#b288ff" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
 
 export default function HomePage() {
   const events = getAllEvents();
   const stats = getStats(events);
   const exclusions = getExclusions();
+  const featured = events.find((event) => event.slug === "sanc-upbit-2026-11-13");
 
-  const rows: EventTableRow[] = events.map((event) => ({
-    slug: event.slug,
-    symbol: event.symbol,
-    name: event.name,
-    t: event.t,
-    bridged: event.bridged,
-    native_chain: event.native_chain,
-    pre_1h: event.returns.pre_1h,
-    post_1h: event.returns.post_1h,
-    post_6h: event.returns.post_6h,
-    pre_hour_buy_usd: event.pre_hour?.buy_usd ?? null,
-    first_minute_usd: event.first_minute?.usd ?? null,
-  }));
-
-  const sortedExcluded = [...exclusions.excluded].sort((a, b) => {
-    const ta = a.t ? Date.parse(a.t) : 0;
-    const tb = b.t ? Date.parse(b.t) : 0;
-    return tb - ta;
-  });
+  const baseline = featured ? describeBaselineCandle(featured) : null;
 
   return (
-    <main className="main">
-      <header className="site-header">
-        <div className="brand-row">
-          <span className="brand-badge">Priced In</span>
-          <span className="brand-meta">Upbit &times; Solana DEX</span>
+    <main className="landing" id="main">
+      <section className="landing-hero">
+        <div className="hero-copy">
+          <h1>Was it already<br /> priced in?</h1>
+          <p>See how Solana DEX prices moved around Upbit spot listing archive detection.</p>
+          <Link href="/app" className="primary-link">Explore events <span aria-hidden="true">↗</span></Link>
         </div>
-        <h1 className="hero-headline">
-          Across {stats.comparableCount} paired events in our {stats.count}
-          -token eligible archived sample, the median 1h move before archive
-          detection was{" "}
-          <span className={returnTone(stats.medianPre1h)}>
-            {formatSignedPercent(stats.medianPre1h)}
-          </span>
-          ; in the hour after,{" "}
-          <span className={returnTone(stats.medianPost1h)}>
-            {formatSignedPercent(stats.medianPost1h)}
-          </span>
-          .
-        </h1>
-        <p className="site-subtitle">
-          Tracking Solana DEX price action and onchain buys around Upbit spot
-          listing archive detections.
-        </p>
-
-        <div className="stats-strip">
-          <div className="stat-tile">
-            <span className="stat-label">
-              Median 1h Before (n={stats.comparableCount})
-            </span>
-            <span className={`stat-value ${returnTone(stats.medianPre1h)}`}>
-              {formatSignedPercent(stats.medianPre1h)}
-            </span>
+        <figure className="hero-market">
+          <div className="hero-metrics">
+            <div><span>Median 1h before</span><strong>{formatSignedPercent(stats.medianPre1h)}</strong></div>
+            <div><span>Median 1h after</span><strong>{formatSignedPercent(stats.medianPost1h)}</strong></div>
           </div>
-          <div className="stat-tile">
-            <span className="stat-label">
-              Median 1h After (n={stats.comparableCount})
-            </span>
-            <span className={`stat-value ${returnTone(stats.medianPost1h)}`}>
-              {formatSignedPercent(stats.medianPost1h)}
-            </span>
-            {stats.post1hCount !== stats.comparableCount && (
-              <span className="stat-meta">
-                all {stats.post1hCount}:{" "}
-                {formatSignedPercent(stats.medianPost1hAll)}
-              </span>
-            )}
-          </div>
-          <div className="stat-tile">
-            <span className="stat-label">Moved More Before</span>
-            <span className="stat-value">
-              {stats.movedMoreBefore}
-              <span className="stat-sub"> / {stats.comparableCount}</span>
-            </span>
-          </div>
-          <div className="stat-tile">
-            <span className="stat-label">Detection-Min Buys Total</span>
-            <span className="stat-value">
-              {formatUsd(stats.totalFirstMinuteUsd)}
-            </span>
-          </div>
-        </div>
-      </header>
-
-      <section className="section" aria-label="Listing events table">
-        <div className="section-head">
-          <h2>Listing Events ({stats.count})</h2>
-          <span className="section-hint">
-            Open a token for its chart and buyers. Scroll the table for more columns.
-          </span>
-        </div>
-        <EventsTable rows={rows} />
+          {featured && <PriceTrace event={featured} id="hero-fill" />}
+          <figcaption>
+            {stats.comparableCount} paired events in the {stats.count}-token eligible archived sample.
+            {featured && <span>Chart shows Sanctum · center line marks archive detection.</span>}
+          </figcaption>
+        </figure>
       </section>
-
-      <section className="section" aria-label="Excluded notices">
-        <details className="exclusions-box">
-          <summary className="exclusions-summary">
-            <span>Excluded notices ({sortedExcluded.length})</span>
-            <span className="summary-hint">Click to inspect</span>
-          </summary>
-          <div className="exclusions-body">
-            <div className="table-wrap table-wrap-inner">
-              <table className="exclusions-table">
-                <thead>
-                  <tr>
-                    <th>Ticker</th>
-                    <th>Date (UTC)</th>
-                    <th>Reason</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sortedExcluded.map((item, idx) => (
-                    <tr
-                      key={`${item.ticker ?? "unknown"}-${item.t ?? idx}-${idx}`}
-                    >
-                      <td className="mono-cell">
-                        {item.source && item.ticker ? (
-                          <a
-                            href={item.source}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {item.ticker}
-                          </a>
-                        ) : (
-                          item.ticker ?? "n/a"
-                        )}
-                      </td>
-                      <td className="mono-cell">{formatUtcDate(item.t)}</td>
-                      <td className="reason-cell">{item.reason}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </details>
+      <dl className="archive-strip" aria-label="Current dataset snapshot">
+        <div><dt>Archived notices</dt><dd>{archiveSnapshot.notice_count}</dd></div>
+        <div><dt>Eligible events</dt><dd>{stats.count}</dd></div>
+        <div><dt>Paired events</dt><dd>{stats.comparableCount}</dd></div>
+      </dl>
+      <section className="landing-section" id="methodology">
+        <h2>How it works</h2>
+        <ol className="method-steps">
+          <li><h3>Find the notice</h3><p>Use the time CryptoListing.ws detected each Upbit spot listing notice as the reference point.</p></li>
+          <li><h3>Find the market</h3><p>Match the token to a Solana mint and rank CoinGecko’s three returned pools by pre-detection volume.</p></li>
+          <li><h3>Measure both sides</h3><p>Compare completed five-minute candles and trace onchain buys around archive detection.</p></li>
+        </ol>
       </section>
-
-      <section className="section method-card" aria-label="Methodology">
-        <h2>Method</h2>
-        <ul className="method-list">
-          <li>
-            <strong>Archive detection time (T):</strong> Timestamp when the
-            Upbit spot listing notice was detected by the{" "}
-            <a
-              href="https://cryptolisting.ws"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              CryptoListing.ws
-            </a>{" "}
-            archive (not an exchange-signed publish timestamp).
-          </li>
-          <li>
-            <strong>Pool selection:</strong> Highest-volume Solana DEX pool in
-            the 24 hours before T, requiring at least{" "}
-            {formatUsd(exclusions.rules.min_pre24h_pool_volume_usd)} in pre-24h
-            volume. Stablecoins, non-Solana tokens, ambiguous unmatched tickers,
-            and repeat market notices are excluded.
-          </li>
-          <li>
-            <strong>Candles &amp; returns:</strong> Completed 5-minute OHLCV
-            candles only, up to 30 minutes stale at 1h cutoffs (3 hours at 24h).
-            Pre-detection baselines never peek into the candle containing T;
-            baseline close age and candle spans are shown per event, and missing
-            windows are shown as <code>n/a</code>.
-          </li>
-          <li>
-            <strong>Onchain buys:</strong> Aggregated from CoinGecko onchain
-            trade history across Solana pools for the token&apos;s mint.
-            Detection-minute totals cover <code>[T, T+60s)</code> including the
-            detection block second <code>T</code> (when trade order relative to
-            detection is unknown); first observed buy searches{" "}
-            <code>[T+1s, T+59s]</code>.
-          </li>
-          <li>
-            <strong>Limitations (survivorship &amp; pool selection):</strong>{" "}
-            Token matching uses current CoinGecko coin and Upbit ticker state,
-            and pool selection ranks only CoinGecko&apos;s top 3 currently
-            returned Solana pools, so delisted markets or historical pools
-            outside that shortlist can be excluded or missed.
-          </li>
-        </ul>
-        <p className="caveat">
-          Buying before an announcement is not proof of prior knowledge.
-        </p>
+      {featured && (
+        <section className="landing-section featured-event">
+          <div>
+            <p className="section-label">Featured event</p>
+            <h2>{featured.name}</h2>
+            <dl className="featured-returns">
+              <div><dt>1h before</dt><dd>{formatSignedPercent(featured.returns.pre_1h)}</dd></div>
+              <div><dt>1h after</dt><dd>{formatSignedPercent(featured.returns.post_1h)}</dd></div>
+            </dl>
+            {baseline && <p>Baseline 5m candle closed at {baseline.closeUtc} ({baseline.ageText} before archive detection).</p>}
+            <Link href={`/e/${featured.slug}`} className="primary-link">Open Sanctum event <span aria-hidden="true">↗</span></Link>
+          </div>
+          <figure>
+            <PriceTrace event={featured} id="featured-fill" />
+            <figcaption>Five-minute USD candle closes · ±2h around archive detection</figcaption>
+          </figure>
+        </section>
+      )}
+      <section className="landing-section">
+        <h2>Product demo</h2>
+        <div className="demo-frame"><span aria-hidden="true">▷</span><p>Demo video coming soon</p></div>
+      </section>
+      <section className="landing-section" id="data">
+        <div className="landing-section-head"><h2>Data</h2><CoinGeckoBadge /></div>
+        <dl className="endpoint-list">
+          {endpoints.map(([label, path, description]) => (
+            <div key={path}><dt>{label}</dt><dd><p>{description}</p><code>{path}</code></dd></div>
+          ))}
+        </dl>
+      </section>
+      <section className="landing-section faq">
+        <h2>Frequently asked questions</h2>
+        <details><summary>What does archive detection mean?</summary><p>T is the timestamp when CryptoListing.ws detected the Upbit spot listing notice in its archive. The exchange’s signed publish timestamp is unavailable.</p></details>
+        <details><summary>How are the returns calculated?</summary><p>Returns use completed five-minute candles at each cutoff, up to 30 minutes stale at one-hour cutoffs and three hours at 24 hours. The baseline closes before the candle containing T. Each event shows the baseline age and exact candle close spans.</p></details>
+        <details><summary>Which events are included in the medians?</summary><p>The paired comparison uses {stats.comparableCount} events with both one-hour windows. The median after archive detection across all {stats.post1hCount} events with that window is {formatSignedPercent(stats.medianPost1hAll)}.</p></details>
+        <details><summary>Where can the sample miss activity?</summary><p>Token matching uses current CoinGecko coin and Upbit ticker state. Pool selection ranks only CoinGecko’s top three currently returned Solana pools, with a minimum of {formatUsd(exclusions.rules.min_pre24h_pool_volume_usd)} in pre-detection volume. Delisted markets and historical pools outside that shortlist can be missed.</p></details>
+        <details><summary>Can a buy establish prior knowledge?</summary><p>Trading records show timing. Buys in the block second containing T cannot be ordered relative to archive detection. Buying before an announcement is not proof of prior knowledge.</p></details>
       </section>
     </main>
   );
