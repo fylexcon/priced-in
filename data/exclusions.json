@@ -1,0 +1,622 @@
+{
+ "rules": {
+  "exchange": "Upbit",
+  "notice_type": "Spot Listing",
+  "min_pre24h_pool_volume_usd": 1000,
+  "pre_window_s": 3600,
+  "post_scan_s": 300,
+  "stable_categories": [
+   "Stablecoins",
+   "USD Stablecoin",
+   "Fiat-backed Stablecoin"
+  ]
+ },
+ "excluded": [
+  {
+   "reason": "could not parse notice page"
+  },
+  {
+   "ticker": "CC",
+   "t": "2026-04-14T05:00:00Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cc-2026-04-14/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "creator-capital"
+  },
+  {
+   "ticker": "ZAMA",
+   "t": "2026-04-14T07:48:40Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-zama-2026-04-14/",
+   "reason": "Solana pool too thin before the notice (<$1000 in 24h)",
+   "coin_id": "zama",
+   "mint": "4Zp52aF4hZi9fzH19xpbWKYKQvgLyCN67KFbrQDqeTKh",
+   "pool": "GjmJAd1VJwwY5SWA6kWeQAv1uDZe15FnSi1fJQAUUCNr",
+   "pre24h_volume_usd": 0
+  },
+  {
+   "ticker": "SOON",
+   "t": "2026-04-17T05:00:02Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-soon-2026-04-17/",
+   "reason": "no completed candles around the notice time",
+   "coin_id": "soon-2",
+   "mint": "4eDf52YYzL6i6gbZ6FXqrLUPXbtP61f1gPSFM66M4XHe",
+   "pool": "6UVtHQEjyUYVbQRB7BUWTXNL4JSB3CKLkpP6sCardEjU"
+  },
+  {
+   "ticker": "PIEVERSE",
+   "t": "2026-04-20T05:00:00Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-pieverse-2026-04-20/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "CHIP",
+   "t": "2026-04-21T06:16:24Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-chip-2026-04-21/",
+   "reason": "Solana pool too thin before the notice (<$1000 in 24h)",
+   "coin_id": "chip-2",
+   "mint": "chipCAT7vi5CZtbZsn9z7iMPXvFwyAnKz3QFu8XVuHm",
+   "pool": "Dx6sKxJT1qhDtybpC5P2KGnjFhpcDnEdDsovQqAppN9C",
+   "pre24h_volume_usd": 0
+  },
+  {
+   "ticker": "SPK",
+   "t": "2026-04-23T02:20:00Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-spk-2026-04-23/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "XCN",
+   "t": "2026-04-27T05:00:00Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-xcn-2026-04-27/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "MEGA",
+   "t": "2026-04-30T02:30:06Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-mega-2026-04-30/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "make-europe-great-again"
+  },
+  {
+   "ticker": "B3",
+   "t": "2026-05-07T03:50:00Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-b3-2026-05-07/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "PROS",
+   "t": "2026-05-08T09:30:00Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-pros-2026-05-08/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "VVV",
+   "t": "2026-05-12T05:00:00Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-vvv-2026-05-12/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "IRYS",
+   "t": "2026-05-15T08:41:07Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-irys-2026-05-15/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "TRAC",
+   "t": "2026-05-18T05:07:22Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-trac-2026-05-18/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "BABY",
+   "t": "2026-06-05T09:30:00Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-baby-2026-06-05/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "baby"
+  },
+  {
+   "ticker": "CTR",
+   "t": "2026-06-09T02:30:02Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-ctr-2026-06-09/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "OPG",
+   "t": "2026-06-15T09:30:05Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-opg-2026-06-15/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "RE",
+   "t": "2026-06-19T09:00:03Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-re-2026-06-19/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "AI",
+   "t": "2026-06-30T03:00:55Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-ai-2026-06-30/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "ai-community"
+  },
+  {
+   "ticker": "NEX",
+   "t": "2026-07-03T03:00:01Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-nex-2026-07-03/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "OPG",
+   "t": "2026-07-07T04:39:48Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-opg-2026-07-07/",
+   "reason": "repeat notice for a ticker already listed earlier (new market only)"
+  },
+  {
+   "ticker": "DRV",
+   "t": "2026-07-14T05:15:05Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-drv-2026-07-14/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "O",
+   "t": "2026-07-23T02:15:03Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-o-2026-07-23/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "MORPHO",
+   "t": "2026-07-25T07:40:28Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-morpho-2026-07-25/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "EUL",
+   "t": "2026-07-26T00:56:02Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-eul-2026-07-26/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "RLUSD",
+   "t": "2026-07-28T02:34:21Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-rlusd-2026-07-28/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "META2",
+   "t": "2026-07-29T04:16:29Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-meta2-2026-07-29/",
+   "reason": "no completed candles around the notice time",
+   "coin_id": "meta-2-2",
+   "mint": "METAwkXcqyXKy1AtsSgJ8JiUHwGCafnZL38n3vYmeta",
+   "pool": "CUPoiqkK4hxyCiJcLC4yE9AtJP1MoV1vFV2vx3jqwWeS"
+  },
+  {
+   "ticker": "USDG",
+   "t": "2026-07-30T01:10:15Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-usdg-2026-07-30/",
+   "reason": "stablecoin",
+   "coin_id": "global-dollar"
+  },
+  {
+   "ticker": "CFX",
+   "t": "2026-07-31T05:00:08Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cfx-2026-07-31/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "cf-industries-xstock"
+  },
+  {
+   "ticker": "HOME",
+   "t": "2026-08-04T04:30:17Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-home-2026-08-04/",
+   "reason": "no completed candles around the notice time",
+   "coin_id": "home",
+   "mint": "J3umBWqhSjd13sag1E1aUojViWvPYA5dFNyqpKuX3WXj",
+   "pool": "GRkGpkFd4Vw4xUCSquvvfr3o9MaE2L6ncVAetfuWejQR"
+  },
+  {
+   "ticker": "QUID",
+   "t": "2026-08-04T10:00:05Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-quid-2026-08-04/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "GRVT",
+   "t": "2026-08-05T04:42:32Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-grvt-2026-08-05/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "CAP",
+   "t": "2026-08-06T01:55:15Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cap-2026-08-06/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "cap-3"
+  },
+  {
+   "ticker": "BSB",
+   "t": "2026-08-07T02:55:17Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-bsb-2026-08-07/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "ALLO",
+   "t": "2026-08-10T02:05:54Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-allo-2026-08-10/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "AIOZ",
+   "t": "2026-08-10T02:05:54Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-aioz-2026-08-10/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "EDEN",
+   "t": "2026-08-10T02:05:54Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-eden-2026-08-10/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "edenlayer"
+  },
+  {
+   "ticker": "XAN",
+   "t": "2026-08-10T02:05:54Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-xan-2026-08-10/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "ICNT",
+   "t": "2026-08-10T02:05:54Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-icnt-2026-08-10/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "CYS",
+   "t": "2026-08-10T02:05:54Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cys-2026-08-10/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "DOS",
+   "t": "2026-08-11T02:30:36Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-dos-2026-08-11/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "PROM",
+   "t": "2026-08-12T02:11:39Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-prom-2026-08-12/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "GWEI",
+   "t": "2026-08-21T00:48:01Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-gwei-2026-08-21/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "NIL",
+   "t": "2026-08-21T00:48:01Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-nil-2026-08-21/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "BICO",
+   "t": "2026-08-21T00:48:01Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-bico-2026-08-21/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "CRV",
+   "t": "2026-08-21T02:22:41Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-crv-2026-08-21/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "NEXO",
+   "t": "2026-08-21T10:19:25Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-nexo-2026-08-21/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "FOLD",
+   "t": "2026-08-23T01:14:10Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-fold-2026-08-23/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "clarity-protocol"
+  },
+  {
+   "ticker": "LIT",
+   "t": "2026-08-24T02:34:42Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-lit-2026-08-24/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "NCT",
+   "t": "2026-08-26T10:32:16Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-nct-2026-08-26/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "EURC",
+   "t": "2026-08-28T01:49:47Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-eurc-2026-08-28/",
+   "reason": "stablecoin",
+   "coin_id": "euro-coin"
+  },
+  {
+   "ticker": "CP",
+   "t": "2026-09-08T03:21:45Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cp-2026-09-08/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "captain-pumpzilla"
+  },
+  {
+   "ticker": "HEMI",
+   "t": "2026-09-08T10:25:32Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-hemi-2026-09-08/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "REZ",
+   "t": "2026-09-10T04:30:01Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-rez-2026-09-10/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "renzo"
+  },
+  {
+   "ticker": "BFC",
+   "t": "2026-09-10T04:40:01Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-bfc-2026-09-10/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "JPYC",
+   "t": "2026-09-17T00:48:02Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-jpyc-2026-09-17/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "PYUSD",
+   "t": "2026-09-17T00:48:02Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-pyusd-2026-09-17/",
+   "reason": "stablecoin",
+   "coin_id": "paypal-usd"
+  },
+  {
+   "ticker": "CASHCAT",
+   "t": "2026-09-28T05:27:05Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cashcat-2026-09-28/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "POD",
+   "t": "2026-10-02T04:37:22Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-pod-2026-10-02/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "orcapod-fun"
+  },
+  {
+   "ticker": "NMR",
+   "t": "2026-10-06T11:36:27Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-nmr-2026-10-06/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "PONS",
+   "t": "2026-10-08T02:37:41Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-pons-2026-10-08/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "KAIA",
+   "t": "2026-10-09T08:06:47Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-kaia-2026-10-09/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "illusive-ai"
+  },
+  {
+   "ticker": "RSR",
+   "t": "2026-10-12T04:54:10Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-rsr-2026-10-12/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "GTC",
+   "t": "2026-10-12T10:00:01Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-gtc-2026-10-12/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "PUFFER",
+   "t": "2026-10-15T04:40:01Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-puffer-2026-10-15/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "CT",
+   "t": "2026-10-19T07:40:01Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-ct-2026-10-19/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "crypto-twitter-2"
+  },
+  {
+   "ticker": "MPLX",
+   "t": "2026-10-20T09:00:01Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-mplx-2026-10-20/",
+   "reason": "repeat notice for a ticker already listed earlier (new market only)"
+  },
+  {
+   "ticker": "AXIS",
+   "t": "2026-10-21T11:00:01Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-axis-2026-10-21/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "BMT",
+   "t": "2026-10-24T02:35:01Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-bmt-2026-10-24/",
+   "reason": "repeat notice for a ticker already listed earlier (new market only)"
+  },
+  {
+   "ticker": "NIL",
+   "t": "2026-10-27T07:30:01Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-nil-2026-10-27/",
+   "reason": "repeat notice for a ticker already listed earlier (new market only)"
+  },
+  {
+   "ticker": "HYPE",
+   "t": "2026-11-10T04:50:01Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-hype-2026-11-10/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "wormhole-bridged-hype"
+  },
+  {
+   "ticker": "REQ",
+   "t": "2026-11-19T06:43:52Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-req-2026-11-19/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "US",
+   "t": "2026-11-19T06:43:52Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-us-2026-11-19/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "EIGEN",
+   "t": "2026-11-19T06:43:52Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-eigen-2026-11-19/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "ON",
+   "t": "2026-11-24T02:39:18Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-on-2026-11-24/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "DBR",
+   "t": "2026-11-24T02:39:18Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-dbr-2026-11-24/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "debridge"
+  },
+  {
+   "ticker": "ACU",
+   "t": "2026-11-24T02:39:18Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-acu-2026-11-24/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "RPL",
+   "t": "2026-11-24T02:39:18Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-rpl-2026-11-24/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "HAEDAL",
+   "t": "2026-11-27T03:00:55Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-haedal-2026-11-27/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "FLR",
+   "t": "2026-11-27T03:01:07Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-flr-2026-11-27/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "KGEN",
+   "t": "2026-11-27T03:01:07Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-kgen-2026-11-27/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "SUSHI",
+   "t": "2026-12-02T04:33:43Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-sushi-2026-12-02/",
+   "reason": "Solana pool too thin before the notice (<$1000 in 24h)",
+   "coin_id": "sushi",
+   "mint": "ChVzxWRmrTeSgwd3Ui3UumcN8KX7VK3WaD4KGeSKpypj",
+   "pool": "9SWy6nbSVZ44XuixEvHpona663pZPpVgzXQ3N7muG4ou",
+   "pre24h_volume_usd": 927
+  },
+  {
+   "ticker": "TRB",
+   "t": "2026-12-02T04:33:43Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-trb-2026-12-02/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "SXT",
+   "t": "2026-12-02T04:33:43Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-sxt-2026-12-02/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "RITUAL",
+   "t": "2026-12-02T04:33:43Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-ritual-2026-12-02/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "MEME2",
+   "t": "2026-12-02T10:12:07Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-meme2-2026-12-02/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "1-meme-can-change-your-life"
+  },
+  {
+   "ticker": "FDUSD",
+   "t": "2026-12-04T04:22:55Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-fdusd-2026-12-04/",
+   "reason": "stablecoin",
+   "coin_id": "first-digital-usd"
+  },
+  {
+   "ticker": "OUSD",
+   "t": "2026-12-04T04:22:55Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-ousd-2026-12-04/",
+   "reason": "stablecoin",
+   "coin_id": "open-usd"
+  },
+  {
+   "ticker": "STABLE",
+   "t": "2026-12-04T04:22:55Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-stable-2026-12-04/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "stable-3"
+  },
+  {
+   "ticker": "STRK",
+   "t": "2026-12-07T07:10:15Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-strk-2026-12-07/",
+   "reason": "repeat notice for a ticker already listed earlier (new market only)"
+  },
+  {
+   "ticker": "SAPIEN",
+   "t": "2026-12-07T07:30:03Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-sapien-2026-12-07/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "JOE",
+   "t": "2026-12-09T07:55:13Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-joe-2026-12-09/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "emotiguy"
+  },
+  {
+   "ticker": "VERONA",
+   "t": "2026-12-09T07:55:13Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-verona-2026-12-09/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "IOTX",
+   "t": "2026-12-09T11:40:01Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-iotx-2026-12-09/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_id": "samsara-xstock"
+  }
+ ]
+}

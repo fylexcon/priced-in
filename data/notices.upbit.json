@@ -1,0 +1,762 @@
+[
+  {
+    "path": "/listings/upbit-spot-listing-up2-2026-05-13/",
+    "error": "parse failed"
+  },
+  {
+    "ticker": "CC",
+    "type": "Spot Listing",
+    "detected_utc": "April 14, 2026 05:00:00.604503 UTC",
+    "t": "2026-04-14T05:00:00Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cc-2026-04-14/"
+  },
+  {
+    "ticker": "ZAMA",
+    "type": "Spot Listing",
+    "detected_utc": "April 14, 2026 07:48:40.654684 UTC",
+    "t": "2026-04-14T07:48:40Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-zama-2026-04-14/"
+  },
+  {
+    "ticker": "SOON",
+    "type": "Spot Listing",
+    "detected_utc": "April 17, 2026 05:00:02.901807 UTC",
+    "t": "2026-04-17T05:00:02Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-soon-2026-04-17/"
+  },
+  {
+    "ticker": "PIEVERSE",
+    "type": "Spot Listing",
+    "detected_utc": "April 20, 2026 05:00:00.509907 UTC",
+    "t": "2026-04-20T05:00:00Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-pieverse-2026-04-20/"
+  },
+  {
+    "ticker": "CHIP",
+    "type": "Spot Listing",
+    "detected_utc": "April 21, 2026 06:16:24.268527 UTC",
+    "t": "2026-04-21T06:16:24Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-chip-2026-04-21/"
+  },
+  {
+    "ticker": "SPK",
+    "type": "Spot Listing",
+    "detected_utc": "April 23, 2026 02:20:00.550680 UTC",
+    "t": "2026-04-23T02:20:00Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-spk-2026-04-23/"
+  },
+  {
+    "ticker": "XCN",
+    "type": "Spot Listing",
+    "detected_utc": "April 27, 2026 05:00:00.657960 UTC",
+    "t": "2026-04-27T05:00:00Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-xcn-2026-04-27/"
+  },
+  {
+    "ticker": "PRL",
+    "type": "Spot Listing",
+    "detected_utc": "April 27, 2026 06:30:00.799842 UTC",
+    "t": "2026-04-27T06:30:00Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-prl-2026-04-27/"
+  },
+  {
+    "ticker": "BLEND",
+    "type": "Spot Listing",
+    "detected_utc": "April 29, 2026 02:23:31.550293 UTC",
+    "t": "2026-04-29T02:23:31Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-blend-2026-04-29/"
+  },
+  {
+    "ticker": "MEGA",
+    "type": "Spot Listing",
+    "detected_utc": "April 30, 2026 02:30:06.394823 UTC",
+    "t": "2026-04-30T02:30:06Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-mega-2026-04-30/"
+  },
+  {
+    "ticker": "WIF",
+    "type": "Spot Listing",
+    "detected_utc": "May 6, 2026 05:00:00.662897 UTC",
+    "t": "2026-05-06T05:00:00Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-wif-2026-05-06/"
+  },
+  {
+    "ticker": "B3",
+    "type": "Spot Listing",
+    "detected_utc": "May 7, 2026 03:50:00.585510 UTC",
+    "t": "2026-05-07T03:50:00Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-b3-2026-05-07/"
+  },
+  {
+    "ticker": "PROS",
+    "type": "Spot Listing",
+    "detected_utc": "May 8, 2026 09:30:00.847026 UTC",
+    "t": "2026-05-08T09:30:00Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-pros-2026-05-08/"
+  },
+  {
+    "ticker": "VVV",
+    "type": "Spot Listing",
+    "detected_utc": "May 12, 2026 05:00:00.703130 UTC",
+    "t": "2026-05-12T05:00:00Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-vvv-2026-05-12/"
+  },
+  {
+    "ticker": "IRYS",
+    "type": "Spot Listing",
+    "detected_utc": "May 15, 2026 08:41:07.668981 UTC",
+    "t": "2026-05-15T08:41:07Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-irys-2026-05-15/"
+  },
+  {
+    "ticker": "TRAC",
+    "type": "Spot Listing",
+    "detected_utc": "May 18, 2026 05:07:22.074395 UTC",
+    "t": "2026-05-18T05:07:22Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-trac-2026-05-18/"
+  },
+  {
+    "ticker": "IO",
+    "type": "Spot Listing",
+    "detected_utc": "May 29, 2026 09:00:00.793851 UTC",
+    "t": "2026-05-29T09:00:00Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-io-2026-05-29/"
+  },
+  {
+    "ticker": "SLX",
+    "type": "Spot Listing",
+    "detected_utc": "June 1, 2026 02:45:00.601189 UTC",
+    "t": "2026-06-01T02:45:00Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-slx-2026-06-01/"
+  },
+  {
+    "ticker": "BABY",
+    "type": "Spot Listing",
+    "detected_utc": "June 5, 2026 09:30:00.805852 UTC",
+    "t": "2026-06-05T09:30:00Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-baby-2026-06-05/"
+  },
+  {
+    "ticker": "CTR",
+    "type": "Spot Listing",
+    "detected_utc": "June 9, 2026 02:30:02.852382 UTC",
+    "t": "2026-06-09T02:30:02Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-ctr-2026-06-09/"
+  },
+  {
+    "ticker": "OPG",
+    "type": "Spot Listing",
+    "detected_utc": "June 15, 2026 09:30:05.026055 UTC",
+    "t": "2026-06-15T09:30:05Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-opg-2026-06-15/"
+  },
+  {
+    "ticker": "SPX",
+    "type": "Spot Listing",
+    "detected_utc": "June 16, 2026 02:12:27.279943 UTC",
+    "t": "2026-06-16T02:12:27Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-spx-2026-06-16/"
+  },
+  {
+    "ticker": "RE",
+    "type": "Spot Listing",
+    "detected_utc": "June 19, 2026 09:00:03.386615 UTC",
+    "t": "2026-06-19T09:00:03Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-re-2026-06-19/"
+  },
+  {
+    "ticker": "ARX",
+    "type": "Spot Listing",
+    "detected_utc": "June 23, 2026 02:00:01.261995 UTC",
+    "t": "2026-06-23T02:00:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-arx-2026-06-23/"
+  },
+  {
+    "ticker": "AI",
+    "type": "Spot Listing",
+    "detected_utc": "June 30, 2026 03:00:55.886042 UTC",
+    "t": "2026-06-30T03:00:55Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-ai-2026-06-30/"
+  },
+  {
+    "ticker": "NEX",
+    "type": "Spot Listing",
+    "detected_utc": "July 3, 2026 03:00:01.485208 UTC",
+    "t": "2026-07-03T03:00:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-nex-2026-07-03/"
+  },
+  {
+    "ticker": "MPLX",
+    "type": "Spot Listing",
+    "detected_utc": "July 3, 2026 03:00:01.485208 UTC",
+    "t": "2026-07-03T03:00:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-mplx-2026-07-03/"
+  },
+  {
+    "ticker": "OPG",
+    "type": "Spot Listing",
+    "detected_utc": "July 7, 2026 04:39:48.812782 UTC",
+    "t": "2026-07-07T04:39:48Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-opg-2026-07-07/"
+  },
+  {
+    "ticker": "DRV",
+    "type": "Spot Listing",
+    "detected_utc": "July 14, 2026 05:15:05.091342 UTC",
+    "t": "2026-07-14T05:15:05Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-drv-2026-07-14/"
+  },
+  {
+    "ticker": "O",
+    "type": "Spot Listing",
+    "detected_utc": "July 23, 2026 02:15:03.429346 UTC",
+    "t": "2026-07-23T02:15:03Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-o-2026-07-23/"
+  },
+  {
+    "ticker": "MORPHO",
+    "type": "Spot Listing",
+    "detected_utc": "July 25, 2026 07:40:28.832153 UTC",
+    "t": "2026-07-25T07:40:28Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-morpho-2026-07-25/"
+  },
+  {
+    "ticker": "EUL",
+    "type": "Spot Listing",
+    "detected_utc": "July 26, 2026 00:56:02.610833 UTC",
+    "t": "2026-07-26T00:56:02Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-eul-2026-07-26/"
+  },
+  {
+    "ticker": "GEOD",
+    "type": "Spot Listing",
+    "detected_utc": "July 27, 2026 03:22:21.843352 UTC",
+    "t": "2026-07-27T03:22:21Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-geod-2026-07-27/"
+  },
+  {
+    "ticker": "RLUSD",
+    "type": "Spot Listing",
+    "detected_utc": "July 28, 2026 02:34:21.068529 UTC",
+    "t": "2026-07-28T02:34:21Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-rlusd-2026-07-28/"
+  },
+  {
+    "ticker": "META2",
+    "type": "Spot Listing",
+    "detected_utc": "July 29, 2026 04:16:29.267493 UTC",
+    "t": "2026-07-29T04:16:29Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-meta2-2026-07-29/"
+  },
+  {
+    "ticker": "USDG",
+    "type": "Spot Listing",
+    "detected_utc": "July 30, 2026 01:10:15.294934 UTC",
+    "t": "2026-07-30T01:10:15Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-usdg-2026-07-30/"
+  },
+  {
+    "ticker": "CFX",
+    "type": "Spot Listing",
+    "detected_utc": "July 31, 2026 05:00:08.409801 UTC",
+    "t": "2026-07-31T05:00:08Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cfx-2026-07-31/"
+  },
+  {
+    "ticker": "HOME",
+    "type": "Spot Listing",
+    "detected_utc": "August 4, 2026 04:30:17.670787 UTC",
+    "t": "2026-08-04T04:30:17Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-home-2026-08-04/"
+  },
+  {
+    "ticker": "QUID",
+    "type": "Spot Listing",
+    "detected_utc": "August 4, 2026 10:00:05.270070 UTC",
+    "t": "2026-08-04T10:00:05Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-quid-2026-08-04/"
+  },
+  {
+    "ticker": "GRVT",
+    "type": "Spot Listing",
+    "detected_utc": "August 5, 2026 04:42:32.202635 UTC",
+    "t": "2026-08-05T04:42:32Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-grvt-2026-08-05/"
+  },
+  {
+    "ticker": "CAP",
+    "type": "Spot Listing",
+    "detected_utc": "August 6, 2026 01:55:15.952605 UTC",
+    "t": "2026-08-06T01:55:15Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cap-2026-08-06/"
+  },
+  {
+    "ticker": "KMNO",
+    "type": "Spot Listing",
+    "detected_utc": "August 7, 2026 02:09:45.690542 UTC",
+    "t": "2026-08-07T02:09:45Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-kmno-2026-08-07/"
+  },
+  {
+    "ticker": "BSB",
+    "type": "Spot Listing",
+    "detected_utc": "August 7, 2026 02:55:17.871568 UTC",
+    "t": "2026-08-07T02:55:17Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-bsb-2026-08-07/"
+  },
+  {
+    "ticker": "ALLO",
+    "type": "Spot Listing",
+    "detected_utc": "August 10, 2026 02:05:54.447554 UTC",
+    "t": "2026-08-10T02:05:54Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-allo-2026-08-10/"
+  },
+  {
+    "ticker": "AIOZ",
+    "type": "Spot Listing",
+    "detected_utc": "August 10, 2026 02:05:54.447554 UTC",
+    "t": "2026-08-10T02:05:54Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-aioz-2026-08-10/"
+  },
+  {
+    "ticker": "EDEN",
+    "type": "Spot Listing",
+    "detected_utc": "August 10, 2026 02:05:54.447554 UTC",
+    "t": "2026-08-10T02:05:54Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-eden-2026-08-10/"
+  },
+  {
+    "ticker": "XAN",
+    "type": "Spot Listing",
+    "detected_utc": "August 10, 2026 02:05:54.447554 UTC",
+    "t": "2026-08-10T02:05:54Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-xan-2026-08-10/"
+  },
+  {
+    "ticker": "ICNT",
+    "type": "Spot Listing",
+    "detected_utc": "August 10, 2026 02:05:54.447554 UTC",
+    "t": "2026-08-10T02:05:54Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-icnt-2026-08-10/"
+  },
+  {
+    "ticker": "CYS",
+    "type": "Spot Listing",
+    "detected_utc": "August 10, 2026 02:05:54.447554 UTC",
+    "t": "2026-08-10T02:05:54Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cys-2026-08-10/"
+  },
+  {
+    "ticker": "DOS",
+    "type": "Spot Listing",
+    "detected_utc": "August 11, 2026 02:30:36.733406 UTC",
+    "t": "2026-08-11T02:30:36Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-dos-2026-08-11/"
+  },
+  {
+    "ticker": "PROM",
+    "type": "Spot Listing",
+    "detected_utc": "August 12, 2026 02:11:39.650193 UTC",
+    "t": "2026-08-12T02:11:39Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-prom-2026-08-12/"
+  },
+  {
+    "ticker": "GWEI",
+    "type": "Spot Listing",
+    "detected_utc": "August 21, 2026 00:48:01.305360 UTC",
+    "t": "2026-08-21T00:48:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-gwei-2026-08-21/"
+  },
+  {
+    "ticker": "NIL",
+    "type": "Spot Listing",
+    "detected_utc": "August 21, 2026 00:48:01.305360 UTC",
+    "t": "2026-08-21T00:48:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-nil-2026-08-21/"
+  },
+  {
+    "ticker": "BMT",
+    "type": "Spot Listing",
+    "detected_utc": "August 21, 2026 00:48:01.305360 UTC",
+    "t": "2026-08-21T00:48:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-bmt-2026-08-21/"
+  },
+  {
+    "ticker": "BICO",
+    "type": "Spot Listing",
+    "detected_utc": "August 21, 2026 00:48:01.305360 UTC",
+    "t": "2026-08-21T00:48:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-bico-2026-08-21/"
+  },
+  {
+    "ticker": "CRV",
+    "type": "Spot Listing",
+    "detected_utc": "August 21, 2026 02:22:41.714552 UTC",
+    "t": "2026-08-21T02:22:41Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-crv-2026-08-21/"
+  },
+  {
+    "ticker": "NEXO",
+    "type": "Spot Listing",
+    "detected_utc": "August 21, 2026 10:19:25.884613 UTC",
+    "t": "2026-08-21T10:19:25Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-nexo-2026-08-21/"
+  },
+  {
+    "ticker": "FOLD",
+    "type": "Spot Listing",
+    "detected_utc": "August 23, 2026 01:14:10.065391 UTC",
+    "t": "2026-08-23T01:14:10Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-fold-2026-08-23/"
+  },
+  {
+    "ticker": "LIT",
+    "type": "Spot Listing",
+    "detected_utc": "August 24, 2026 02:34:42.567802 UTC",
+    "t": "2026-08-24T02:34:42Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-lit-2026-08-24/"
+  },
+  {
+    "ticker": "NCT",
+    "type": "Spot Listing",
+    "detected_utc": "August 26, 2026 10:32:16.827904 UTC",
+    "t": "2026-08-26T10:32:16Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-nct-2026-08-26/"
+  },
+  {
+    "ticker": "EURC",
+    "type": "Spot Listing",
+    "detected_utc": "August 28, 2026 01:49:47.136452 UTC",
+    "t": "2026-08-28T01:49:47Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-eurc-2026-08-28/"
+  },
+  {
+    "ticker": "CP",
+    "type": "Spot Listing",
+    "detected_utc": "September 8, 2026 03:21:45.253794 UTC",
+    "t": "2026-09-08T03:21:45Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cp-2026-09-08/"
+  },
+  {
+    "ticker": "USELESS",
+    "type": "Spot Listing",
+    "detected_utc": "September 8, 2026 10:25:32.504789 UTC",
+    "t": "2026-09-08T10:25:32Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-useless-2026-09-08/"
+  },
+  {
+    "ticker": "HEMI",
+    "type": "Spot Listing",
+    "detected_utc": "September 8, 2026 10:25:32.504789 UTC",
+    "t": "2026-09-08T10:25:32Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-hemi-2026-09-08/"
+  },
+  {
+    "ticker": "REZ",
+    "type": "Spot Listing",
+    "detected_utc": "September 10, 2026 04:30:01.750757 UTC",
+    "t": "2026-09-10T04:30:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-rez-2026-09-10/"
+  },
+  {
+    "ticker": "BFC",
+    "type": "Spot Listing",
+    "detected_utc": "September 10, 2026 04:40:01.537571 UTC",
+    "t": "2026-09-10T04:40:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-bfc-2026-09-10/"
+  },
+  {
+    "ticker": "JPYC",
+    "type": "Spot Listing",
+    "detected_utc": "September 17, 2026 00:48:02.439330 UTC",
+    "t": "2026-09-17T00:48:02Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-jpyc-2026-09-17/"
+  },
+  {
+    "ticker": "PYUSD",
+    "type": "Spot Listing",
+    "detected_utc": "September 17, 2026 00:48:02.439330 UTC",
+    "t": "2026-09-17T00:48:02Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-pyusd-2026-09-17/"
+  },
+  {
+    "ticker": "CASHCAT",
+    "type": "Spot Listing",
+    "detected_utc": "September 28, 2026 05:27:05.386588 UTC",
+    "t": "2026-09-28T05:27:05Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cashcat-2026-09-28/"
+  },
+  {
+    "ticker": "POD",
+    "type": "Spot Listing",
+    "detected_utc": "October 2, 2026 04:37:22.056679 UTC",
+    "t": "2026-10-02T04:37:22Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-pod-2026-10-02/"
+  },
+  {
+    "ticker": "NMR",
+    "type": "Spot Listing",
+    "detected_utc": "October 6, 2026 11:36:27.025752 UTC",
+    "t": "2026-10-06T11:36:27Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-nmr-2026-10-06/"
+  },
+  {
+    "ticker": "PONS",
+    "type": "Spot Listing",
+    "detected_utc": "October 8, 2026 02:37:41.756720 UTC",
+    "t": "2026-10-08T02:37:41Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-pons-2026-10-08/"
+  },
+  {
+    "ticker": "KAIA",
+    "type": "Spot Listing",
+    "detected_utc": "October 9, 2026 08:06:47.105183 UTC",
+    "t": "2026-10-09T08:06:47Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-kaia-2026-10-09/"
+  },
+  {
+    "ticker": "RSR",
+    "type": "Spot Listing",
+    "detected_utc": "October 12, 2026 04:54:10.360673 UTC",
+    "t": "2026-10-12T04:54:10Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-rsr-2026-10-12/"
+  },
+  {
+    "ticker": "GTC",
+    "type": "Spot Listing",
+    "detected_utc": "October 12, 2026 10:00:01.356768 UTC",
+    "t": "2026-10-12T10:00:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-gtc-2026-10-12/"
+  },
+  {
+    "ticker": "PUFFER",
+    "type": "Spot Listing",
+    "detected_utc": "October 15, 2026 04:40:01.679823 UTC",
+    "t": "2026-10-15T04:40:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-puffer-2026-10-15/"
+  },
+  {
+    "ticker": "CT",
+    "type": "Spot Listing",
+    "detected_utc": "October 19, 2026 07:40:01.159133 UTC",
+    "t": "2026-10-19T07:40:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-ct-2026-10-19/"
+  },
+  {
+    "ticker": "MPLX",
+    "type": "Spot Listing",
+    "detected_utc": "October 20, 2026 09:00:01.565204 UTC",
+    "t": "2026-10-20T09:00:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-mplx-2026-10-20/"
+  },
+  {
+    "ticker": "AXIS",
+    "type": "Spot Listing",
+    "detected_utc": "October 21, 2026 11:00:01.437546 UTC",
+    "t": "2026-10-21T11:00:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-axis-2026-10-21/"
+  },
+  {
+    "ticker": "BMT",
+    "type": "Spot Listing",
+    "detected_utc": "October 24, 2026 02:35:01.651130 UTC",
+    "t": "2026-10-24T02:35:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-bmt-2026-10-24/"
+  },
+  {
+    "ticker": "NIL",
+    "type": "Spot Listing",
+    "detected_utc": "October 27, 2026 07:30:01.038328 UTC",
+    "t": "2026-10-27T07:30:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-nil-2026-10-27/"
+  },
+  {
+    "ticker": "CARDS",
+    "type": "Spot Listing",
+    "detected_utc": "November 5, 2026 06:03:04.600616 UTC",
+    "t": "2026-11-05T06:03:04Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cards-2026-11-05/"
+  },
+  {
+    "ticker": "HYPE",
+    "type": "Spot Listing",
+    "detected_utc": "November 10, 2026 04:50:01.196746 UTC",
+    "t": "2026-11-10T04:50:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-hype-2026-11-10/"
+  },
+  {
+    "ticker": "SANC",
+    "type": "Spot Listing",
+    "detected_utc": "November 13, 2026 02:25:01.362262 UTC",
+    "t": "2026-11-13T02:25:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-sanc-2026-11-13/"
+  },
+  {
+    "ticker": "REQ",
+    "type": "Spot Listing",
+    "detected_utc": "November 19, 2026 06:43:52.705817 UTC",
+    "t": "2026-11-19T06:43:52Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-req-2026-11-19/"
+  },
+  {
+    "ticker": "US",
+    "type": "Spot Listing",
+    "detected_utc": "November 19, 2026 06:43:52.705817 UTC",
+    "t": "2026-11-19T06:43:52Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-us-2026-11-19/"
+  },
+  {
+    "ticker": "EIGEN",
+    "type": "Spot Listing",
+    "detected_utc": "November 19, 2026 06:43:52.705817 UTC",
+    "t": "2026-11-19T06:43:52Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-eigen-2026-11-19/"
+  },
+  {
+    "ticker": "STRK",
+    "type": "Spot Listing",
+    "detected_utc": "November 19, 2026 06:43:52.705817 UTC",
+    "t": "2026-11-19T06:43:52Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-strk-2026-11-19/"
+  },
+  {
+    "ticker": "ON",
+    "type": "Spot Listing",
+    "detected_utc": "November 24, 2026 02:39:18.512377 UTC",
+    "t": "2026-11-24T02:39:18Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-on-2026-11-24/"
+  },
+  {
+    "ticker": "DBR",
+    "type": "Spot Listing",
+    "detected_utc": "November 24, 2026 02:39:18.512377 UTC",
+    "t": "2026-11-24T02:39:18Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-dbr-2026-11-24/"
+  },
+  {
+    "ticker": "ACU",
+    "type": "Spot Listing",
+    "detected_utc": "November 24, 2026 02:39:18.512377 UTC",
+    "t": "2026-11-24T02:39:18Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-acu-2026-11-24/"
+  },
+  {
+    "ticker": "RPL",
+    "type": "Spot Listing",
+    "detected_utc": "November 24, 2026 02:39:18.512377 UTC",
+    "t": "2026-11-24T02:39:18Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-rpl-2026-11-24/"
+  },
+  {
+    "ticker": "HAEDAL",
+    "type": "Spot Listing",
+    "detected_utc": "November 27, 2026 03:00:55.241051 UTC",
+    "t": "2026-11-27T03:00:55Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-haedal-2026-11-27/"
+  },
+  {
+    "ticker": "FLR",
+    "type": "Spot Listing",
+    "detected_utc": "November 27, 2026 03:01:07.409802 UTC",
+    "t": "2026-11-27T03:01:07Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-flr-2026-11-27/"
+  },
+  {
+    "ticker": "KGEN",
+    "type": "Spot Listing",
+    "detected_utc": "November 27, 2026 03:01:07.409802 UTC",
+    "t": "2026-11-27T03:01:07Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-kgen-2026-11-27/"
+  },
+  {
+    "ticker": "SUSHI",
+    "type": "Spot Listing",
+    "detected_utc": "December 2, 2026 04:33:43.757691 UTC",
+    "t": "2026-12-02T04:33:43Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-sushi-2026-12-02/"
+  },
+  {
+    "ticker": "TRB",
+    "type": "Spot Listing",
+    "detected_utc": "December 2, 2026 04:33:43.757691 UTC",
+    "t": "2026-12-02T04:33:43Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-trb-2026-12-02/"
+  },
+  {
+    "ticker": "SXT",
+    "type": "Spot Listing",
+    "detected_utc": "December 2, 2026 04:33:43.757691 UTC",
+    "t": "2026-12-02T04:33:43Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-sxt-2026-12-02/"
+  },
+  {
+    "ticker": "RITUAL",
+    "type": "Spot Listing",
+    "detected_utc": "December 2, 2026 04:33:43.757691 UTC",
+    "t": "2026-12-02T04:33:43Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-ritual-2026-12-02/"
+  },
+  {
+    "ticker": "MEME2",
+    "type": "Spot Listing",
+    "detected_utc": "December 2, 2026 10:12:07.797924 UTC",
+    "t": "2026-12-02T10:12:07Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-meme2-2026-12-02/"
+  },
+  {
+    "ticker": "FDUSD",
+    "type": "Spot Listing",
+    "detected_utc": "December 4, 2026 04:22:55.376746 UTC",
+    "t": "2026-12-04T04:22:55Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-fdusd-2026-12-04/"
+  },
+  {
+    "ticker": "OUSD",
+    "type": "Spot Listing",
+    "detected_utc": "December 4, 2026 04:22:55.376746 UTC",
+    "t": "2026-12-04T04:22:55Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-ousd-2026-12-04/"
+  },
+  {
+    "ticker": "STABLE",
+    "type": "Spot Listing",
+    "detected_utc": "December 4, 2026 04:22:55.376746 UTC",
+    "t": "2026-12-04T04:22:55Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-stable-2026-12-04/"
+  },
+  {
+    "ticker": "STRK",
+    "type": "Spot Listing",
+    "detected_utc": "December 7, 2026 07:10:15.053305 UTC",
+    "t": "2026-12-07T07:10:15Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-strk-2026-12-07/"
+  },
+  {
+    "ticker": "SAPIEN",
+    "type": "Spot Listing",
+    "detected_utc": "December 7, 2026 07:30:03.244567 UTC",
+    "t": "2026-12-07T07:30:03Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-sapien-2026-12-07/"
+  },
+  {
+    "ticker": "JOE",
+    "type": "Spot Listing",
+    "detected_utc": "December 9, 2026 07:55:13.368561 UTC",
+    "t": "2026-12-09T07:55:13Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-joe-2026-12-09/"
+  },
+  {
+    "ticker": "VERONA",
+    "type": "Spot Listing",
+    "detected_utc": "December 9, 2026 07:55:13.368561 UTC",
+    "t": "2026-12-09T07:55:13Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-verona-2026-12-09/"
+  },
+  {
+    "ticker": "IOTX",
+    "type": "Spot Listing",
+    "detected_utc": "December 9, 2026 11:40:01.459428 UTC",
+    "t": "2026-12-09T11:40:01Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-iotx-2026-12-09/"
+  }
+]

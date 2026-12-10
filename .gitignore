@@ -4,3 +4,4 @@
 node_modules/
 .next/
 graphify-out/
+data/cache/
