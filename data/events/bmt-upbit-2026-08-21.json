@@ -14,14 +14,14 @@
   "address": "CTpkCQufppiECZJesCkvy1nETmVQQMFK41EoFjw1x4WG",
   "name": "BMT / SOL",
   "dex": "raydium-clmm",
-  "pre24h_volume_usd": 95930
+  "pre24h_volume_usd": 91865
  },
  "pool_candidates": [
   {
    "address": "CTpkCQufppiECZJesCkvy1nETmVQQMFK41EoFjw1x4WG",
    "name": "BMT / SOL",
    "dex": "raydium-clmm",
-   "pre24h_volume_usd": 95930
+   "pre24h_volume_usd": 91865
   },
   {
    "address": "CcXK5ixHDZ4uxCYqrgKx6VBUR4wACu6fw7KfKUvaZdMY",
@@ -33,7 +33,7 @@
    "address": "GLfEiK21UZus4G5BeyUa9PMZZac1DzbyBx99K1d6enYy",
    "name": "BMT / USDC",
    "dex": "raydium-clmm",
-   "pre24h_volume_usd": 10504
+   "pre24h_volume_usd": 10268
   }
  ],
  "ambiguous_symbol": false,
@@ -42,10 +42,18 @@
   "pre_24h": -0.08,
   "pre_1h": null,
   "post_1h": 4.42,
-  "post_6h": null
+  "post_6h": null,
+  "candle_used": {
+   "at_t": 1787271900,
+   "pre_24h": 1787186400,
+   "pre_1h": null,
+   "post_1h": 1787276400,
+   "post_6h": null
+  }
  },
  "pre_hour": {
   "trades": 39,
+  "flat": 8,
   "buys": 4,
   "buy_usd": 207,
   "buyers": [
@@ -79,21 +87,126 @@
    }
   ]
  },
+ "notice_second": {
+  "buys": 5,
+  "usd": 517
+ },
  "first_buy_after": {
-  "seconds": 0,
-  "usd": 76,
-  "tx": "YihiPansWEADGvCeMLzLdatD3EpWZSQVAzfJ8VxAxTV5CkwZcJbBM5vpRZa55E8Cd8yF59P7xe1Htzbm5KGTMTQ",
-  "wallet": "CdSkvzb45HpGCFAFBEzCUwYsgpXYW8GfVdmfGtkadG8i"
+  "seconds": 1,
+  "buys": 3,
+  "usd": 389,
+  "tx": "5eFg84zZuUnbL3xHGgB4d9F3Er6R3oJSwdZi8CLeVAWs3VSxXAQhnz2nKxd4JaMmQYAuq7TXys72cLhjyqUQyC2v",
+  "wallet": "HN7WRRpSQxZN8QvvNhD9sV9sZrYGw5EJgGkzZ6koiuk1"
  },
  "first_minute": {
   "buys": 38,
   "usd": 3185,
   "same_second_usd": 517
  },
- "trades_error": null,
+ "trades_windows": {
+  "pre": {
+   "error": null,
+   "truncated": false,
+   "complete": true
+  },
+  "post": {
+   "error": null,
+   "truncated": false,
+   "complete": true
+  }
+ },
  "trades_pages": 2,
- "trades_truncated": false,
+ "trades_usd_missing": 0,
+ "trades_skipped_legs": 0,
  "candles": [
+  [
+   1787176500,
+   0.01645773196262828,
+   0.01645773196262828,
+   0.016396941165825848,
+   0.01641119162867103,
+   184.49666668981263
+  ],
+  [
+   1787178600,
+   0.01641119162867103,
+   0.01641119162867103,
+   0.016066449639078002,
+   0.016066449639078002,
+   7.968959020982689
+  ],
+  [
+   1787178900,
+   0.016066449639078002,
+   0.016066449639078002,
+   0.015989902004778483,
+   0.015989902004778483,
+   501.77274742907196
+  ],
+  [
+   1787180400,
+   0.015989902004778483,
+   0.01634916116923639,
+   0.015989902004778483,
+   0.01634916116923639,
+   268.2988327687049
+  ],
+  [
+   1787183400,
+   0.01634916116923639,
+   0.01634916116923639,
+   0.01626646338882853,
+   0.016340350189011338,
+   127.11883105700558
+  ],
+  [
+   1787183700,
+   0.016340350189011338,
+   0.01647264801273455,
+   0.016340350189011338,
+   0.01645286760693117,
+   202.10381020828456
+  ],
+  [
+   1787184000,
+   0.01645286760693117,
+   0.016494918906623014,
+   0.01644828614537543,
+   0.016494918906623014,
+   149.2113379488717
+  ],
+  [
+   1787184900,
+   0.016494918906623014,
+   0.016531173378821498,
+   0.016494918906623014,
+   0.016531173378821498,
+   45.01446914954458
+  ],
+  [
+   1787185200,
+   0.016531173378821498,
+   0.01661685414004466,
+   0.016531173378821498,
+   0.01661685414004466,
+   153.16125397800818
+  ],
+  [
+   1787185800,
+   0.01661685414004466,
+   0.016676727549570242,
+   0.01661685414004466,
+   0.016676727549570242,
+   49.435808385859985
+  ],
+  [
+   1787186400,
+   0.016676727549570242,
+   0.016676727549570242,
+   0.01664692944320346,
+   0.01664692944320346,
+   52.04303528036814
+  ],
   [
    1787187300,
    0.01664692944320346,
@@ -832,5 +945,5 @@
   ]
  ],
  "data_source": "CoinGecko API (onchain pool OHLCV, token trades range, coins)",
- "built_at": "2026-12-10T07:14:23.739Z"
+ "built_at": "2026-12-10T07:22:50.131Z"
 }

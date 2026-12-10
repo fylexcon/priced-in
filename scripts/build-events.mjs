@@ -23,7 +23,6 @@ const RULES = {
   notice_type: "Spot Listing",
   min_pre24h_pool_volume_usd: 1000, // the chosen Solana pool must have traded at least this much in [T-24h, T)
   pre_window_s: 3600,
-  post_scan_s: 300, // look 5 min after T for the first buy
   stable_categories: ["Stablecoins", "USD Stablecoin", "Fiat-backed Stablecoin"],
 };
 
@@ -61,7 +60,7 @@ for (const c of list) {
 const notices = JSON.parse(readFileSync(new URL("data/notices.upbit.json", root), "utf8"));
 const seen = new Set();
 const kept = [], excluded = [];
-const drop = (n, reason, extra = {}) => excluded.push({ ticker: n.ticker, t: n.t, source: n.source, reason, ...extra });
+const drop = (n, reason, extra = {}) => excluded.push({ ticker: n.ticker || (n.path?.match(/spot-listing-([a-z0-9]+)-\d{4}/)?.[1] ?? "").toUpperCase() || null, t: n.t, source: n.source || (n.path ? "https://cryptolisting.ws" + n.path : null), reason, ...extra });
 
 for (const n of notices) {
   if (n.error || !n.t) { drop(n, "could not parse notice page"); continue; }
@@ -74,31 +73,37 @@ for (const n of notices) {
   const sym = n.ticker.replace(/2$/, "");
   const cands = solBySymbol.get(n.ticker) || solBySymbol.get(sym) || [];
   if (!cands.length) { drop(n, "no CoinGecko coin with this symbol has a Solana mint"); continue; }
-  let coinRef = cands[0], ambiguous = false;
-  if (cands.length > 1) {
-    // Pick the highest-ranked match from /search; record the ambiguity.
+  let order = cands, ambiguous = cands.length > 1;
+  if (ambiguous) {
+    // Try candidates in /search rank order (unranked ones last); record the ambiguity.
     const s = await cg(`/search?query=${encodeURIComponent(sym)}`);
-    const ranked = (s?.coins || []).filter((c) => cands.some((x) => x.id === c.id));
-    if (ranked[0]) coinRef = cands.find((x) => x.id === ranked[0].id);
-    ambiguous = true;
+    const rank = new Map((s?.coins || []).map((c, i) => [c.id, i]));
+    order = [...cands].sort((a, b) => (rank.get(a.id) ?? 1e9) - (rank.get(b.id) ?? 1e9));
   }
+  // The CoinGecko coin must actually trade on Upbit, or the Solana mint belongs to a different token with the same ticker.
+  let coinRef = null;
+  for (const c of order) {
+    const upbit = await cg(`/coins/${c.id}/tickers?exchange_ids=upbit&page=1`);
+    if ((upbit?.tickers || []).length) { coinRef = c; break; }
+  }
+  if (!coinRef) { drop(n, "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)", { coin_ids: order.map((c) => c.id) }); continue; }
   const coin = await cg(`/coins/${coinRef.id}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false`);
   if ((coin?.categories || []).some((c) => RULES.stable_categories.includes(c))) { drop(n, "stablecoin", { coin_id: coinRef.id }); continue; }
-  // The CoinGecko coin must actually trade on Upbit, or the Solana mint belongs to a different token with the same ticker.
-  const upbit = await cg(`/coins/${coinRef.id}/tickers?exchange_ids=upbit&page=1`);
-  if (!(upbit?.tickers || []).length) { drop(n, "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)", { coin_id: coinRef.id }); continue; }
   const mint = coinRef.platforms.solana;
   const nativeChain = coin?.asset_platform_id ?? null; // null = own chain
   const bridged = nativeChain !== "solana";
-  const T = Math.floor(Date.parse(n.t) / 1000);
+  // n.t carries microseconds; Date.parse keeps milliseconds. T0 = the whole block second containing the notice.
+  const T = Date.parse(n.t) / 1000;
+  const T0 = Math.floor(T);
 
-  // 2. Pool rule: among the token's top 3 Solana pools, the most USD volume in [T-24h, T).
+  // 2. Pool rule: among the token's top 3 Solana pools, the most USD volume in the completed hourly candles
+  //    inside [T-24h, T) (the partial hour containing T is left out, for every pool alike).
   const pools = await cg(`/onchain/networks/solana/tokens/${mint}/pools?page=1`);
   const poolCands = [];
   for (const p of (pools?.data || []).slice(0, 3)) {
     const a = p.attributes.address;
-    const h = await cg(`/onchain/networks/solana/pools/${a}/ohlcv/hour?aggregate=1&before_timestamp=${T}&limit=24&currency=usd&token=${mint}`);
-    const vol = (h?.data?.attributes?.ohlcv_list || []).filter(([ts]) => ts + 3600 <= T).reduce((s, k) => s + Number(k[5] || 0), 0);
+    const h = await cg(`/onchain/networks/solana/pools/${a}/ohlcv/hour?aggregate=1&before_timestamp=${T0}&limit=25&currency=usd&token=${mint}`);
+    const vol = (h?.data?.attributes?.ohlcv_list || []).filter(([ts]) => ts >= T0 - 86400 && ts + 3600 <= T0).reduce((s, k) => s + Number(k[5] || 0), 0);
     poolCands.push({ address: a, name: p.attributes.name, dex: p.relationships?.dex?.data?.id, pre24h_volume_usd: Math.round(vol) });
   }
   poolCands.sort((a, b) => b.pre24h_volume_usd - a.pre24h_volume_usd);
@@ -110,35 +115,42 @@ for (const n of notices) {
   }
 
   // 3. 5-minute candles T-27h .. T+6h, priced in the token.
-  const o = await cg(`/onchain/networks/solana/pools/${pool.address}/ohlcv/minute?aggregate=5&before_timestamp=${T + 21600}&limit=400&currency=usd&token=${mint}`);
+  const o = await cg(`/onchain/networks/solana/pools/${pool.address}/ohlcv/minute?aggregate=5&before_timestamp=${T0 + 21600}&limit=400&currency=usd&token=${mint}`);
   const candles = (o?.data?.attributes?.ohlcv_list || []).map((k) => k.map(Number)).sort((a, b) => a[0] - b[0]);
   const returns = eventReturns(candles, T);
-  if (returns.price_before == null || returns.post_1h == null) {
-    drop(n, "no completed candles around the notice time", { coin_id: coinRef.id, mint, pool: pool.address });
+  if (returns.price_before == null) {
+    drop(n, "no completed candle in the 30 min before the notice", { coin_id: coinRef.id, mint, pool: pool.address });
     continue;
   }
 
   // 4. Trades across ALL the token's Solana pools, two windows queried separately so a busy post-notice
   //    minute can't push pre-notice trades out of the page cap: [T-1h, T-1] and [T, T+59]. Ranges are inclusive.
-  const trades = [];
-  let pages = 0, tradeError = null, truncated = false;
-  for (const [from, to] of [[T - RULES.pre_window_s, T - 1], [T, T + 59]]) {
-    let cursor = null, p = 0;
+  //    Each leg becomes a signed amount of our token (+ received by the trader, - sent); legs that touch
+  //    neither side of our mint are skipped. A window with an API error or a page cap is marked incomplete
+  //    and its numbers are not published (pages come newest first, so a partial window misses the oldest trades).
+  const legs = [];
+  let pages = 0, skippedLegs = 0;
+  const windows = {};
+  for (const [name, from, to] of [["pre", T0 - RULES.pre_window_s, T0 - 1], ["post", T0, T0 + 59]]) {
+    let cursor = null, p = 0, error = null;
     do {
       const r = await cg(`/onchain/networks/solana/tokens/${mint}/trades/range?from=${from}&to=${to}&per_page=300` + (cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""));
-      if (r?.__error) { tradeError = r.__error; break; }
+      if (r?.__error) { error = r.__error; break; }
       for (const t of r?.data || []) {
         const a = t.attributes;
-        // "buy" = the trade delivers our mint, regardless of which side is the pool's base token
-        const kind = a.to_token_address === mint ? "buy" : a.from_token_address === mint ? "sell" : a.kind;
-        trades.push({ ts: Math.floor(Date.parse(a.block_timestamp) / 1000), kind, usd: Number(a.volume_in_usd || 0), wallet: a.tx_from_address, tx: a.tx_hash });
+        const ts = Math.floor(Date.parse(a.block_timestamp) / 1000);
+        const base = { ts, tx: a.tx_hash, wallet: a.tx_from_address };
+        if (a.to_token_address === mint) legs.push({ ...base, delta: Number(a.to_token_amount), px: a.price_to_in_usd == null ? null : Number(a.price_to_in_usd) });
+        else if (a.from_token_address === mint) legs.push({ ...base, delta: -Number(a.from_token_amount), px: a.price_from_in_usd == null ? null : Number(a.price_from_in_usd) });
+        else skippedLegs++;
       }
       cursor = r?.meta?.next_cursor || null;
       pages++;
     } while (cursor && ++p < 100);
-    if (cursor) truncated = true;
+    windows[name] = { error, truncated: !!cursor, complete: !error && !cursor };
   }
-  const split = splitTrades(trades, T, RULES.pre_window_s);
+  const split = splitTrades(legs, T, RULES.pre_window_s);
+  const preOk = windows.pre.complete, postOk = windows.post.complete;
 
   const slug = `${n.ticker.toLowerCase()}-upbit-${n.t.slice(0, 10)}`;
   const ev = {
@@ -146,17 +158,20 @@ for (const n of notices) {
     t: n.t, notice_detected_utc: n.detected_utc, notice_url: n.source,
     mint, native_chain: nativeChain, bridged, pool, pool_candidates: poolCands, ambiguous_symbol: ambiguous,
     returns,
-    pre_hour: { trades: split.pre_trades, buys: split.pre_buys, buy_usd: split.pre_buy_usd, buyers: split.pre_buyers.slice(0, 10) },
-    first_buy_after: split.first_buy_after,
-    first_minute: split.first_minute,
-    trades_error: tradeError, trades_pages: pages, trades_truncated: truncated,
-    candles: candles.filter((k) => k[0] >= T - 86400 && k[0] <= T + 21600),
+    // wallet = tx_from_address as reported by CoinGecko (the transaction sender), not a verified token owner.
+    pre_hour: preOk ? { trades: split.pre_trades, flat: split.pre_flat, buys: split.pre_buys, buy_usd: split.pre_buy_usd, buyers: split.pre_buyers.slice(0, 10) } : null,
+    notice_second: postOk ? split.notice_second : null,
+    first_buy_after: postOk ? split.first_buy_after : null,
+    first_minute: postOk ? split.first_minute : null,
+    trades_windows: windows, trades_pages: pages, trades_usd_missing: split.usd_missing, trades_skipped_legs: skippedLegs,
+    // from T-27h so the candle behind pre_24h (allowed up to 3h stale) is included
+    candles: candles.filter((k) => k[0] >= T0 - 86400 - 3 * 3600 && k[0] <= T0 + 21600),
     data_source: "CoinGecko API (onchain pool OHLCV, token trades range, coins)",
     built_at: new Date().toISOString(),
   };
   writeFileSync(new URL(`data/events/${slug}.json`, root), JSON.stringify(ev, null, 1));
   kept.push(slug);
-  console.log(`kept ${slug}: pre1h ${returns.pre_1h}% post1h ${returns.post_1h}% preBuys ${split.pre_buys} firstBuy +${split.first_buy_after?.seconds ?? "-"}s`);
+  console.log(`kept ${slug}: pre1h ${returns.pre_1h}% post1h ${returns.post_1h}% preBuys ${preOk ? split.pre_buys : "n/a"} noticeSec ${split.notice_second.buys} firstBuy +${split.first_buy_after?.seconds ?? "-"}s`);
 }
 
 writeFileSync(new URL("data/exclusions.json", root), JSON.stringify({ rules: RULES, excluded }, null, 1));

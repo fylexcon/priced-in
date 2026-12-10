@@ -4,7 +4,6 @@
   "notice_type": "Spot Listing",
   "min_pre24h_pool_volume_usd": 1000,
   "pre_window_s": 3600,
-  "post_scan_s": 300,
   "stable_categories": [
    "Stablecoins",
    "USD Stablecoin",
@@ -13,6 +12,8 @@
  },
  "excluded": [
   {
+   "ticker": "UP2",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-up2-2026-05-13/",
    "reason": "could not parse notice page"
   },
   {
@@ -20,7 +21,9 @@
    "t": "2026-04-14T05:00:00Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cc-2026-04-14/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "creator-capital"
+   "coin_ids": [
+    "creator-capital"
+   ]
   },
   {
    "ticker": "ZAMA",
@@ -36,10 +39,11 @@
    "ticker": "SOON",
    "t": "2026-04-17T05:00:02Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-soon-2026-04-17/",
-   "reason": "no completed candles around the notice time",
+   "reason": "Solana pool too thin before the notice (<$1000 in 24h)",
    "coin_id": "soon-2",
    "mint": "4eDf52YYzL6i6gbZ6FXqrLUPXbtP61f1gPSFM66M4XHe",
-   "pool": "6UVtHQEjyUYVbQRB7BUWTXNL4JSB3CKLkpP6sCardEjU"
+   "pool": "J9VisqTqEwccBTMhsRmffSSZ1HqWnQaLrpQ9RZo1X5ET",
+   "pre24h_volume_usd": 118
   },
   {
    "ticker": "PIEVERSE",
@@ -74,7 +78,9 @@
    "t": "2026-04-30T02:30:06Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-mega-2026-04-30/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "make-europe-great-again"
+   "coin_ids": [
+    "make-europe-great-again"
+   ]
   },
   {
    "ticker": "B3",
@@ -111,7 +117,12 @@
    "t": "2026-06-05T09:30:00Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-baby-2026-06-05/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "baby"
+   "coin_ids": [
+    "baby",
+    "baby-samo-coin",
+    "deer-seized-by-us-government",
+    "niche-baby"
+   ]
   },
   {
    "ticker": "CTR",
@@ -136,7 +147,13 @@
    "t": "2026-06-30T03:00:55Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-ai-2026-06-30/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "ai-community"
+   "coin_ids": [
+    "ai-community",
+    "american-intelligence",
+    "any-inu",
+    "artificial-inu",
+    "artificial-inu-2"
+   ]
   },
   {
    "ticker": "NEX",
@@ -184,7 +201,7 @@
    "ticker": "META2",
    "t": "2026-07-29T04:16:29Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-meta2-2026-07-29/",
-   "reason": "no completed candles around the notice time",
+   "reason": "no completed candle in the 30 min before the notice",
    "coin_id": "meta-2-2",
    "mint": "METAwkXcqyXKy1AtsSgJ8JiUHwGCafnZL38n3vYmeta",
    "pool": "CUPoiqkK4hxyCiJcLC4yE9AtJP1MoV1vFV2vx3jqwWeS"
@@ -201,16 +218,19 @@
    "t": "2026-07-31T05:00:08Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cfx-2026-07-31/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "cf-industries-xstock"
+   "coin_ids": [
+    "cf-industries-xstock"
+   ]
   },
   {
    "ticker": "HOME",
    "t": "2026-08-04T04:30:17Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-home-2026-08-04/",
-   "reason": "no completed candles around the notice time",
+   "reason": "Solana pool too thin before the notice (<$1000 in 24h)",
    "coin_id": "home",
    "mint": "J3umBWqhSjd13sag1E1aUojViWvPYA5dFNyqpKuX3WXj",
-   "pool": "GRkGpkFd4Vw4xUCSquvvfr3o9MaE2L6ncVAetfuWejQR"
+   "pool": "GRkGpkFd4Vw4xUCSquvvfr3o9MaE2L6ncVAetfuWejQR",
+   "pre24h_volume_usd": 295
   },
   {
    "ticker": "QUID",
@@ -229,7 +249,10 @@
    "t": "2026-08-06T01:55:15Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cap-2026-08-06/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "cap-3"
+   "coin_ids": [
+    "cap-3",
+    "capcat"
+   ]
   },
   {
    "ticker": "BSB",
@@ -254,7 +277,9 @@
    "t": "2026-08-10T02:05:54Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-eden-2026-08-10/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "edenlayer"
+   "coin_ids": [
+    "edenlayer"
+   ]
   },
   {
    "ticker": "XAN",
@@ -321,7 +346,9 @@
    "t": "2026-08-23T01:14:10Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-fold-2026-08-23/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "clarity-protocol"
+   "coin_ids": [
+    "clarity-protocol"
+   ]
   },
   {
    "ticker": "LIT",
@@ -347,7 +374,9 @@
    "t": "2026-09-08T03:21:45Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cp-2026-09-08/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "captain-pumpzilla"
+   "coin_ids": [
+    "captain-pumpzilla"
+   ]
   },
   {
    "ticker": "HEMI",
@@ -360,7 +389,9 @@
    "t": "2026-09-10T04:30:01Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-rez-2026-09-10/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "renzo"
+   "coin_ids": [
+    "renzo"
+   ]
   },
   {
    "ticker": "BFC",
@@ -392,7 +423,9 @@
    "t": "2026-10-02T04:37:22Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-pod-2026-10-02/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "orcapod-fun"
+   "coin_ids": [
+    "orcapod-fun"
+   ]
   },
   {
    "ticker": "NMR",
@@ -411,7 +444,9 @@
    "t": "2026-10-09T08:06:47Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-kaia-2026-10-09/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "illusive-ai"
+   "coin_ids": [
+    "illusive-ai"
+   ]
   },
   {
    "ticker": "RSR",
@@ -436,7 +471,9 @@
    "t": "2026-10-19T07:40:01Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-ct-2026-10-19/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "crypto-twitter-2"
+   "coin_ids": [
+    "crypto-twitter-2"
+   ]
   },
   {
    "ticker": "MPLX",
@@ -467,7 +504,9 @@
    "t": "2026-11-10T04:50:01Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-hype-2026-11-10/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "wormhole-bridged-hype"
+   "coin_ids": [
+    "wormhole-bridged-hype"
+   ]
   },
   {
    "ticker": "REQ",
@@ -498,7 +537,9 @@
    "t": "2026-11-24T02:39:18Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-dbr-2026-11-24/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "debridge"
+   "coin_ids": [
+    "debridge"
+   ]
   },
   {
    "ticker": "ACU",
@@ -538,7 +579,7 @@
    "coin_id": "sushi",
    "mint": "ChVzxWRmrTeSgwd3Ui3UumcN8KX7VK3WaD4KGeSKpypj",
    "pool": "9SWy6nbSVZ44XuixEvHpona663pZPpVgzXQ3N7muG4ou",
-   "pre24h_volume_usd": 927
+   "pre24h_volume_usd": 20
   },
   {
    "ticker": "TRB",
@@ -563,7 +604,11 @@
    "t": "2026-12-02T10:12:07Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-meme2-2026-12-02/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "1-meme-can-change-your-life"
+   "coin_ids": [
+    "1-meme-can-change-your-life",
+    "most-elegant-monkey-ever",
+    "mpx6900"
+   ]
   },
   {
    "ticker": "FDUSD",
@@ -576,15 +621,19 @@
    "ticker": "OUSD",
    "t": "2026-12-04T04:22:55Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-ousd-2026-12-04/",
-   "reason": "stablecoin",
-   "coin_id": "open-usd"
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_ids": [
+    "open-usd"
+   ]
   },
   {
    "ticker": "STABLE",
    "t": "2026-12-04T04:22:55Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-stable-2026-12-04/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "stable-3"
+   "coin_ids": [
+    "stable-3"
+   ]
   },
   {
    "ticker": "STRK",
@@ -603,7 +652,10 @@
    "t": "2026-12-09T07:55:13Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-joe-2026-12-09/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "emotiguy"
+   "coin_ids": [
+    "emotiguy",
+    "joe-2"
+   ]
   },
   {
    "ticker": "VERONA",
@@ -616,7 +668,9 @@
    "t": "2026-12-09T11:40:01Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-iotx-2026-12-09/",
    "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
-   "coin_id": "samsara-xstock"
+   "coin_ids": [
+    "samsara-xstock"
+   ]
   }
  ]
 }

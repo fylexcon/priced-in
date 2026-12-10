@@ -1,21 +1,36 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllEvents, getEvent } from "@/lib/events";
 import {
+  formatChainName,
+  formatCount,
   formatSignedPercent,
   formatUsd,
-  formatUtcTimestamp,
+  formatUtcTimestampWithSeconds,
+  returnTone,
+  shortenAddress,
 } from "@/lib/format";
-import { Footer } from "@/app/components/Footer";
+import { CandleChart } from "@/app/components/CandleChart";
 
 export function generateStaticParams() {
   return getAllEvents().map((event) => ({ slug: event.slug }));
 }
 
-function returnTone(value: number): string {
-  if (value > 0) return "pos";
-  if (value < 0) return "neg";
-  return "";
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const event = getEvent(slug);
+  if (!event) {
+    return { title: "Event Not Found — Priced In" };
+  }
+  return {
+    title: `${event.symbol} (${event.exchange}) — Priced In`,
+    description: `${event.symbol} moved ${formatSignedPercent(event.returns.pre_1h)} in the hour before Upbit's notice and ${formatSignedPercent(event.returns.post_1h)} in the hour after.`,
+  };
 }
 
 export default async function EventPage({
@@ -31,114 +46,228 @@ export default async function EventPage({
   }
 
   const geckoTerminalUrl = `https://www.geckoterminal.com/solana/pools/${event.pool.address}`;
-  const solscanTxUrl = `https://solscan.io/tx/${event.first_buy_after.tx}`;
+  const solscanMintUrl = `https://solscan.io/token/${event.mint}`;
+  const topBuyers = (event.pre_hour?.buyers ?? []).slice(0, 10);
 
   return (
-    <>
-      <main className="main">
-        <Link href="/" className="back-link">
-          &larr; All events
-        </Link>
+    <main className="main">
+      <Link href="/" className="back-link">
+        &larr; All Upbit listings
+      </Link>
 
-        <header className="detail-header">
+      <header className="detail-header">
+        <div className="detail-title-row">
           <h1>
-            {event.symbol} &mdash; {event.name}
+            {event.symbol} <span className="detail-name">{event.name}</span>
           </h1>
-          <p className="detail-meta">
-            {event.exchange} listing notice &middot; {formatUtcTimestamp(event.t)}
-          </p>
-        </header>
+          {event.bridged && (
+            <span className="bridged-tag">
+              bridged from {formatChainName(event.native_chain)}
+            </span>
+          )}
+        </div>
+        <p className="detail-meta">
+          {event.exchange} spot listing notice &middot;{" "}
+          <span className="mono-inline">
+            {formatUtcTimestampWithSeconds(event.t)}
+          </span>
+        </p>
 
-        <div id="chart-placeholder" className="chart-placeholder">
-          Price &amp; trade chart placeholder ({event.candles.length} candles
-          loaded)
+        <p className="event-headline">
+          {event.symbol} moved{" "}
+          <span className={returnTone(event.returns.pre_1h)}>
+            {formatSignedPercent(event.returns.pre_1h)}
+          </span>{" "}
+          in the hour before {event.exchange}&apos;s notice and{" "}
+          <span className={returnTone(event.returns.post_1h)}>
+            {formatSignedPercent(event.returns.post_1h)}
+          </span>{" "}
+          in the hour after.
+        </p>
+      </header>
+
+      <CandleChart
+        candles={event.candles}
+        noticeTimeIso={event.t}
+        priceBefore={event.returns.price_before}
+        symbol={event.symbol}
+      />
+
+      <section className="section" aria-label="Window returns">
+        <div className="returns-grid">
+          <div className="stat-tile">
+            <span className="stat-label">24h Before</span>
+            <span className={`stat-value ${returnTone(event.returns.pre_24h)}`}>
+              {formatSignedPercent(event.returns.pre_24h)}
+            </span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-label">1h Before</span>
+            <span className={`stat-value ${returnTone(event.returns.pre_1h)}`}>
+              {formatSignedPercent(event.returns.pre_1h)}
+            </span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-label">1h After</span>
+            <span className={`stat-value ${returnTone(event.returns.post_1h)}`}>
+              {formatSignedPercent(event.returns.post_1h)}
+            </span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-label">6h After</span>
+            <span className={`stat-value ${returnTone(event.returns.post_6h)}`}>
+              {formatSignedPercent(event.returns.post_6h)}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section className="callout-card" aria-label="First minute activity">
+        <div className="callout-primary">
+          {event.first_minute ? (
+            <>
+              First minute after the notice:{" "}
+              <strong>{formatCount(event.first_minute.buys)} buys</strong>,{" "}
+              <strong>{formatUsd(event.first_minute.usd)}</strong> (
+              {formatUsd(event.first_minute.same_second_usd)} in the notice&apos;s
+              own block second, which can&apos;t be ordered against the notice)
+            </>
+          ) : (
+            <>First minute after the notice: n/a</>
+          )}
+        </div>
+        <div className="callout-meta">
+          <span>
+            Pre-hour buys:{" "}
+            <strong>{formatCount(event.pre_hour?.buys ?? null)}</strong> (
+            {formatUsd(event.pre_hour?.buy_usd ?? null)} across{" "}
+            {formatCount(event.pre_hour?.trades ?? null)} trades)
+          </span>
+          {event.first_buy_after ? (
+            <span>
+              First block second with buys after T:{" "}
+              <strong>+{event.first_buy_after.seconds}s</strong> (
+              {formatCount(event.first_buy_after.buys)} buys,{" "}
+              {formatUsd(event.first_buy_after.usd)}; largest{" "}
+              <a
+                href={`https://solscan.io/tx/${event.first_buy_after.tx}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mono-inline"
+              >
+                {shortenAddress(event.first_buy_after.tx, 5, 4)}
+              </a>
+              )
+            </span>
+          ) : (
+            <span>First buy after T: n/a</span>
+          )}
+        </div>
+      </section>
+
+      <section className="section" aria-label="Top pre-hour buyers">
+        <div className="section-head">
+          <h2>Top Pre-Hour Buyers</h2>
+          <span className="section-hint">
+            Top {topBuyers.length} wallets by USD buy volume in [T-1h, T)
+          </span>
         </div>
 
-        <div className="cards">
-          <section className="card">
-            <h2>Returns</h2>
-            <dl>
-              <dt>24h Before</dt>
-              <dd className={returnTone(event.returns.pre_24h)}>
-                {formatSignedPercent(event.returns.pre_24h)}
-              </dd>
-              <dt>1h Before</dt>
-              <dd className={returnTone(event.returns.pre_1h)}>
-                {formatSignedPercent(event.returns.pre_1h)}
-              </dd>
-              <dt>1h After</dt>
-              <dd className={returnTone(event.returns.post_1h)}>
-                {formatSignedPercent(event.returns.post_1h)}
-              </dd>
-              <dt>6h After</dt>
-              <dd className={returnTone(event.returns.post_6h)}>
-                {formatSignedPercent(event.returns.post_6h)}
-              </dd>
-            </dl>
-          </section>
+        {topBuyers.length === 0 ? (
+          <div className="empty-box">
+            No pre-hour buyers recorded in the hour before the notice.
+          </div>
+        ) : (
+          <div className="table-wrap">
+            <table className="buyers-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th title="Transaction sender as reported by CoinGecko">Sender</th>
+                  <th className="num">Buy Volume</th>
+                  <th className="num">Txs</th>
+                  <th>First Tx</th>
+                </tr>
+              </thead>
+              <tbody>
+                {topBuyers.map((buyer, index) => {
+                  const firstTx = buyer.txs[0] ?? null;
+                  return (
+                    <tr key={buyer.wallet}>
+                      <td className="rank-cell">{index + 1}</td>
+                      <td className="mono-cell">
+                        <a
+                          href={`https://solscan.io/account/${buyer.wallet}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {shortenAddress(buyer.wallet, 5, 5)}
+                        </a>
+                      </td>
+                      <td className="num">{formatUsd(buyer.usd)}</td>
+                      <td className="num">{formatCount(buyer.txs.length)}</td>
+                      <td className="mono-cell">
+                        {firstTx ? (
+                          <a
+                            href={`https://solscan.io/tx/${firstTx}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {shortenAddress(firstTx, 6, 5)}
+                          </a>
+                        ) : (
+                          "n/a"
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="note">
+          Buying before an announcement is not proof of prior knowledge.
+        </p>
+      </section>
 
-          <section className="card">
-            <h2>Pre-Notice Hour</h2>
-            <dl>
-              <dt>Trades</dt>
-              <dd>{event.pre_hour.trades}</dd>
-              <dt>Buys</dt>
-              <dd>{event.pre_hour.buys}</dd>
-              <dt>Buy Volume</dt>
-              <dd>{formatUsd(event.pre_hour.buy_usd)}</dd>
-            </dl>
-          </section>
-
-          <section className="card">
-            <h2>First Buy After Notice</h2>
-            <dl>
-              <dt>Delay</dt>
-              <dd>{event.first_buy_after.seconds}s</dd>
-              <dt>Size</dt>
-              <dd>{formatUsd(event.first_buy_after.usd)}</dd>
-              <dt>Transaction</dt>
-              <dd className="mono">
-                <a
-                  href={solscanTxUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {event.first_buy_after.tx}
-                </a>
-              </dd>
-            </dl>
-          </section>
-
-          <section className="card">
-            <h2>Token &amp; Pool</h2>
-            <dl>
-              <dt>Slug</dt>
-              <dd className="mono">{event.slug}</dd>
-              <dt>Mint</dt>
-              <dd className="mono">{event.mint}</dd>
-              <dt>Pool</dt>
-              <dd>
-                {event.pool.name} ({event.pool.dex})
-              </dd>
-              <dt>Pool Address</dt>
-              <dd className="mono">{event.pool.address}</dd>
-            </dl>
-          </section>
+      <section className="section links-card" aria-label="External links">
+        <h2>References</h2>
+        <div className="links-grid">
+          <a
+            href={event.notice_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ref-link"
+          >
+            <span className="ref-label">Official Notice</span>
+            <span className="ref-value">CryptoListing.ws &nearr;</span>
+          </a>
+          <a
+            href={geckoTerminalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ref-link"
+          >
+            <span className="ref-label">Primary Pool ({event.pool.dex})</span>
+            <span className="ref-value">
+              {event.pool.name} &middot;{" "}
+              {shortenAddress(event.pool.address, 5, 4)} &nearr;
+            </span>
+          </a>
+          <a
+            href={solscanMintUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ref-link"
+          >
+            <span className="ref-label">Solana Mint</span>
+            <span className="ref-value mono-inline">
+              {shortenAddress(event.mint, 6, 6)} &nearr;
+            </span>
+          </a>
         </div>
-
-        <div className="links-list">
-          <a href={event.notice_url} target="_blank" rel="noopener noreferrer">
-            Official listing notice
-          </a>
-          <a href={geckoTerminalUrl} target="_blank" rel="noopener noreferrer">
-            Pool on GeckoTerminal
-          </a>
-          <a href={solscanTxUrl} target="_blank" rel="noopener noreferrer">
-            First buy tx on Solscan
-          </a>
-        </div>
-      </main>
-      <Footer />
-    </>
+      </section>
+    </main>
   );
 }
