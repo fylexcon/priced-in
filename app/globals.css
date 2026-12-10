@@ -164,6 +164,13 @@ code {
   color: var(--muted);
 }
 
+.stat-meta {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
 /* Sections */
 .section {
   margin-top: 26px;

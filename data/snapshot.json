@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "complete": true,
+  "built_at": "2026-12-10T07:28:34.792Z",
+  "notice_count": 109,
+  "excluded_count": 94,
+  "included": [
+    "arx-upbit-2026-06-23",
+    "blend-upbit-2026-04-29",
+    "bmt-upbit-2026-08-21",
+    "cards-upbit-2026-11-05",
+    "geod-upbit-2026-07-27",
+    "io-upbit-2026-05-29",
+    "kmno-upbit-2026-08-07",
+    "mplx-upbit-2026-07-03",
+    "prl-upbit-2026-04-27",
+    "sanc-upbit-2026-11-13",
+    "slx-upbit-2026-06-01",
+    "spx-upbit-2026-06-16",
+    "strk-upbit-2026-11-19",
+    "useless-upbit-2026-09-08",
+    "wif-upbit-2026-05-06"
+  ]
+}

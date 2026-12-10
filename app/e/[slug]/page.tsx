@@ -16,6 +16,8 @@ import {
   buildEventMetadataDescription,
   buildEventTitle,
   buildShareText,
+  describeBaselineCandle,
+  describeReturnWindow,
   getEventCardPath,
   getEventPagePath,
   resolveSiteOrigin,
@@ -82,6 +84,7 @@ export default async function EventPage({
   const shareText = buildShareText(event);
   const cardPath = getEventCardPath(event.slug);
   const cardAlt = buildEventCardAlt(event);
+  const baseline = describeBaselineCandle(event);
 
   return (
     <main className="main">
@@ -101,7 +104,7 @@ export default async function EventPage({
           )}
         </div>
         <p className="detail-meta">
-          {event.exchange} spot listing notice &middot;{" "}
+          {event.exchange} spot listing &middot; archive detection{" "}
           <span className="mono-inline">
             {formatUtcTimestampWithSeconds(event.t)}
           </span>
@@ -112,12 +115,19 @@ export default async function EventPage({
           <span className={returnTone(event.returns.pre_1h)}>
             {formatSignedPercent(event.returns.pre_1h)}
           </span>{" "}
-          in the hour before {event.exchange}&apos;s notice and{" "}
+          in the hour before {event.exchange} listing archive detection and{" "}
           <span className={returnTone(event.returns.post_1h)}>
             {formatSignedPercent(event.returns.post_1h)}
           </span>{" "}
           in the hour after.
         </p>
+        {baseline && (
+          <p className="note">
+            Baseline 5m candle closed at{" "}
+            <span className="mono-inline">{baseline.closeUtc}</span> (
+            {baseline.ageText} before archive detection).
+          </p>
+        )}
 
         <ShareCardActions
           slug={event.slug}
@@ -141,11 +151,17 @@ export default async function EventPage({
             <span className={`stat-value ${returnTone(event.returns.pre_24h)}`}>
               {formatSignedPercent(event.returns.pre_24h)}
             </span>
+            <span className="stat-meta">
+              {describeReturnWindow(event, "pre_24h")}
+            </span>
           </div>
           <div className="stat-tile">
             <span className="stat-label">1h Before</span>
             <span className={`stat-value ${returnTone(event.returns.pre_1h)}`}>
               {formatSignedPercent(event.returns.pre_1h)}
+            </span>
+            <span className="stat-meta">
+              {describeReturnWindow(event, "pre_1h")}
             </span>
           </div>
           <div className="stat-tile">
@@ -153,28 +169,35 @@ export default async function EventPage({
             <span className={`stat-value ${returnTone(event.returns.post_1h)}`}>
               {formatSignedPercent(event.returns.post_1h)}
             </span>
+            <span className="stat-meta">
+              {describeReturnWindow(event, "post_1h")}
+            </span>
           </div>
           <div className="stat-tile">
             <span className="stat-label">6h After</span>
             <span className={`stat-value ${returnTone(event.returns.post_6h)}`}>
               {formatSignedPercent(event.returns.post_6h)}
             </span>
+            <span className="stat-meta">
+              {describeReturnWindow(event, "post_6h")}
+            </span>
           </div>
         </div>
       </section>
 
-      <section className="callout-card" aria-label="First minute activity">
+      <section className="callout-card" aria-label="Detection minute activity">
         <div className="callout-primary">
           {event.first_minute ? (
             <>
-              First minute after the notice:{" "}
+              Detection minute [T, T+60s):{" "}
               <strong>{formatCount(event.first_minute.buys)} buys</strong>,{" "}
               <strong>{formatUsd(event.first_minute.usd)}</strong> (
-              {formatUsd(event.first_minute.same_second_usd)} in the notice&apos;s
-              own block second, which can&apos;t be ordered against the notice)
+              {formatUsd(event.first_minute.same_second_usd)} in the detection
+              block second T, which can&apos;t be ordered against archive
+              detection)
             </>
           ) : (
-            <>First minute after the notice: n/a</>
+            <>Detection minute [T, T+60s): n/a</>
           )}
         </div>
         <div className="callout-meta">
@@ -186,7 +209,7 @@ export default async function EventPage({
           </span>
           {event.first_buy_after ? (
             <span>
-              First block second with buys after T:{" "}
+              First observed buy in [T+1s, T+59s]:{" "}
               <strong>+{event.first_buy_after.seconds}s</strong> (
               {formatCount(event.first_buy_after.buys)} buys,{" "}
               {formatUsd(event.first_buy_after.usd)}; largest{" "}
@@ -200,8 +223,10 @@ export default async function EventPage({
               </a>
               )
             </span>
+          ) : event.first_minute ? (
+            <span>No buys observed in [T+1s, T+59s]</span>
           ) : (
-            <span>First buy after T: n/a</span>
+            <span>First observed buy in [T+1s, T+59s]: n/a</span>
           )}
           {event.rpc_checks && event.rpc_checks.length > 0 ? (
             <span title="Each tx re-read from Solana (getTransaction, finalized): succeeded, and its block time is on the stated side of T">
@@ -225,7 +250,7 @@ export default async function EventPage({
 
         {topBuyers.length === 0 ? (
           <div className="empty-box">
-            No pre-hour buyers recorded in the hour before the notice.
+            No pre-hour buyers recorded in the hour before archive detection.
           </div>
         ) : (
           <div className="table-wrap">
@@ -333,7 +358,7 @@ export default async function EventPage({
             rel="noopener noreferrer"
             className="ref-link"
           >
-            <span className="ref-label">Official Notice</span>
+            <span className="ref-label">Archive Notice Record</span>
             <span className="ref-value">CryptoListing.ws ↗</span>
           </a>
           <a

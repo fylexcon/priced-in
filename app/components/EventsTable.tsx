@@ -147,7 +147,7 @@ export function EventsTable({ rows }: { rows: EventTableRow[] }) {
                 className="th-btn"
                 onClick={() => handleSort("t")}
               >
-                Notice Time (UTC) {indicator("t")}
+                Detected (UTC) {indicator("t")}
               </button>
             </th>
             <th className="num" aria-sort={ariaSort("post_6h")}>
@@ -174,7 +174,7 @@ export function EventsTable({ rows }: { rows: EventTableRow[] }) {
                 className="th-btn th-btn-num"
                 onClick={() => handleSort("first_minute_usd")}
               >
-                First-Minute Buys {indicator("first_minute_usd")}
+                Detection-Min Buys {indicator("first_minute_usd")}
               </button>
             </th>
           </tr>

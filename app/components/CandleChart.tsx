@@ -149,8 +149,8 @@ class NoticeLineRenderer implements IPrimitivePaneRenderer {
       context.stroke();
       context.setLineDash([]);
 
-      // Label pill "Upbit notice"
-      const label = "Upbit notice";
+      // Label pill "Archive detection"
+      const label = "Archive detection";
       context.font =
         '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       const textWidth = context.measureText(label).width;
@@ -445,15 +445,15 @@ export function CandleChart({
         <div className="chart-legend">
           <span className="legend-item">
             <span className="legend-swatch legend-pre" />
-            <span>[T-1h, T) Pre-notice</span>
+            <span>[T-1h, T) Pre-detection</span>
           </span>
           <span className="legend-item">
             <span className="legend-line" />
-            <span>Upbit notice (T)</span>
+            <span>Archive detection (T)</span>
           </span>
           <span className="legend-item">
             <span className="legend-swatch legend-post" />
-            <span>[T, T+1h) Post-notice</span>
+            <span>[T, T+1h) Post-detection</span>
           </span>
         </div>
         <div className="chart-controls" role="group" aria-label="Chart range">
@@ -476,7 +476,8 @@ export function CandleChart({
       <div ref={containerRef} className="chart-canvas" />
       <div className="chart-caption">
         Completed 5-minute candles (USD), placed at their UTC opening times.
-        The candle containing the notice can include trades on both sides.
+        T is CryptoListing.ws archive detection time; the candle containing T
+        can include trades on both sides.
       </div>
     </section>
   );

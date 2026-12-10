@@ -13,7 +13,7 @@ export const size = {
 
 export const contentType = "image/png";
 export const alt =
-  "Priced In — Upbit Solana listing moves before vs after official notices";
+  "Priced In — Upbit Solana listing moves before vs after archive detection";
 
 function toneColor(value: number | null | undefined): string {
   const tone = returnTone(value);
@@ -118,19 +118,20 @@ export default function HomeOpengraphImage() {
             style={{
               display: "flex",
               flexWrap: "wrap",
-              fontSize: 40,
+              fontSize: 34,
               fontWeight: 700,
               lineHeight: 1.24,
               letterSpacing: "-0.02em",
               color: "#eef2f8",
             }}
           >
-            In {stats.count} Upbit listings of Solana tokens, median 1h before
-            notice was {formatSignedPercent(stats.medianPre1h)}; median 1h
-            after was {formatSignedPercent(stats.medianPost1h)}.
+            Across {stats.comparableCount} paired events in our {stats.count}
+            -token eligible archived sample, median 1h before detection was{" "}
+            {formatSignedPercent(stats.medianPre1h)}; median 1h after was{" "}
+            {formatSignedPercent(stats.medianPost1h)}.
           </div>
-          <div style={{ display: "flex", fontSize: 19, color: "#8d9ab0" }}>
-            Consecutive Upbit spot notices ({stats.count} kept,{" "}
+          <div style={{ display: "flex", fontSize: 18, color: "#8d9ab0" }}>
+            Archived Upbit spot notices ({stats.count} kept,{" "}
             {exclusions.excluded.length} excluded with reasons) · 5-minute
             Solana DEX candles &amp; onchain swaps.
           </div>
@@ -159,7 +160,7 @@ export default function HomeOpengraphImage() {
                 color: "#8d9ab0",
               }}
             >
-              Median 1h Before
+              Median 1h Before (n={stats.comparableCount})
             </div>
             <div
               style={{
@@ -195,7 +196,7 @@ export default function HomeOpengraphImage() {
                 color: "#8d9ab0",
               }}
             >
-              Median 1h After
+              Median 1h After (n={stats.comparableCount})
             </div>
             <div
               style={{
@@ -208,6 +209,19 @@ export default function HomeOpengraphImage() {
             >
               {formatSignedPercent(stats.medianPost1h)}
             </div>
+            {stats.post1hCount !== stats.comparableCount && (
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: 13,
+                  color: "#8d9ab0",
+                  marginTop: 4,
+                }}
+              >
+                all {stats.post1hCount}:{" "}
+                {formatSignedPercent(stats.medianPost1hAll)}
+              </div>
+            )}
           </div>
 
           <div
@@ -278,7 +292,7 @@ export default function HomeOpengraphImage() {
                 color: "#8d9ab0",
               }}
             >
-              1st-Min Buys Total
+              Detection-Min Buys Total
             </div>
             <div
               style={{

@@ -9,7 +9,10 @@ import {
   returnTone,
   shortenAddress,
 } from "@/lib/format";
-import { buildMiniCandleChartModel } from "@/lib/share.mjs";
+import {
+  buildMiniCandleChartModel,
+  describeBaselineCandle,
+} from "@/lib/share.mjs";
 
 export const alt = "Priced In — Upbit Solana listing share card";
 export const size = {
@@ -43,6 +46,10 @@ export default async function EventOpenGraphImage({
   }
 
   const noticeTs = formatUtcTimestampWithSeconds(event.t);
+  const baseline = describeBaselineCandle(event);
+  const baselineNote = baseline
+    ? `base closed ${baseline.ageText} pre-T`
+    : "no completed baseline";
   const chartWidth = 492;
   const chartHeight = 166;
   const chartModel = buildMiniCandleChartModel(event.candles, event.t, {
@@ -65,7 +72,7 @@ export default async function EventOpenGraphImage({
     : "n/a";
   const noticeSecSub = event.notice_second
     ? `${formatCount(event.notice_second.buys)} buys in T block sec (unorderable)`
-    : "Notice-second data unavailable";
+    : "Detection-second data unavailable";
 
   const firstMinValue = event.first_minute
     ? formatUsd(event.first_minute.usd)
@@ -74,10 +81,10 @@ export default async function EventOpenGraphImage({
     ? `${formatCount(event.first_minute.buys)} buys`
     : null;
   const firstBuySub = event.first_buy_after
-    ? `First after T: +${event.first_buy_after.seconds}s · tx ${shortenAddress(event.first_buy_after.tx, 5, 4)}`
+    ? `1st in [T+1s, T+59s]: +${event.first_buy_after.seconds}s · tx ${shortenAddress(event.first_buy_after.tx, 5, 4)}`
     : event.first_minute
-      ? "No buys strictly after T in 1st min"
-      : "First-minute window incomplete";
+      ? "None observed in [T+1s, T+59s]"
+      : "Detection-minute window incomplete";
 
   return new ImageResponse(
     (
@@ -154,7 +161,7 @@ export default async function EventOpenGraphImage({
                 backgroundColor: "#f59e0b",
               }}
             />
-            <div style={{ display: "flex", color: "#fbbf24" }}>Notice T:</div>
+            <div style={{ display: "flex", color: "#fbbf24" }}>Detected T:</div>
             <div style={{ display: "flex", color: "#eef2f8" }}>{noticeTs}</div>
           </div>
         </div>
@@ -256,7 +263,7 @@ export default async function EventOpenGraphImage({
                   border: "1px solid #222a3a",
                   borderTop: "3px solid #f59e0b",
                   borderRadius: "12px",
-                  padding: "16px 20px",
+                  padding: "13px 18px",
                 }}
               >
                 <div
@@ -284,7 +291,7 @@ export default async function EventOpenGraphImage({
                 <div
                   style={{
                     display: "flex",
-                    fontSize: "44px",
+                    fontSize: "40px",
                     fontWeight: 700,
                     letterSpacing: "-1px",
                     color: toneColor(event.returns.pre_1h),
@@ -292,6 +299,15 @@ export default async function EventOpenGraphImage({
                   }}
                 >
                   {formatSignedPercent(event.returns.pre_1h)}
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: "12px",
+                    color: "#8d9ab0",
+                  }}
+                >
+                  {baselineNote}
                 </div>
               </div>
 
@@ -305,7 +321,7 @@ export default async function EventOpenGraphImage({
                   border: "1px solid #222a3a",
                   borderTop: "3px solid #2dd48f",
                   borderRadius: "12px",
-                  padding: "16px 20px",
+                  padding: "13px 18px",
                 }}
               >
                 <div
@@ -333,7 +349,7 @@ export default async function EventOpenGraphImage({
                 <div
                   style={{
                     display: "flex",
-                    fontSize: "44px",
+                    fontSize: "40px",
                     fontWeight: 700,
                     letterSpacing: "-1px",
                     color: toneColor(event.returns.post_1h),
@@ -341,6 +357,15 @@ export default async function EventOpenGraphImage({
                   }}
                 >
                   {formatSignedPercent(event.returns.post_1h)}
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: "12px",
+                    color: "#8d9ab0",
+                  }}
+                >
+                  {baselineNote}
                 </div>
               </div>
             </div>
@@ -448,7 +473,7 @@ export default async function EventOpenGraphImage({
                 5m OHLC candles · [T-2h .. T+2h]
               </div>
               <div style={{ display: "flex", color: "#fbbf24" }}>
-                | Notice T
+                | Detection T
               </div>
             </div>
 
@@ -657,7 +682,7 @@ export default async function EventOpenGraphImage({
                 color: "#fbbf24",
               }}
             >
-              Notice Second (T)
+              Detection Second (T)
             </div>
             <div
               style={{
@@ -692,18 +717,18 @@ export default async function EventOpenGraphImage({
                 color: "#8d9ab0",
               }}
             >
-              <div
-                style={{
-                  display: "flex",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.7px",
-                }}
-              >
-                First Minute
-              </div>
-              <div style={{ display: "flex", fontSize: "12px", color: "#6e7d96" }}>
-                [T, T+60s)
-              </div>
+                <div
+                  style={{
+                    display: "flex",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.7px",
+                  }}
+                >
+                  Detection Minute
+                </div>
+                <div style={{ display: "flex", fontSize: "12px", color: "#6e7d96" }}>
+                  [T, T+60s)
+                </div>
             </div>
             <div
               style={{

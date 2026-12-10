@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { computeStats, loadSnapshotEvents } from "./snapshot.mjs";
 
 export interface EventPool {
   address: string;
@@ -76,7 +77,7 @@ export interface ListingEvent {
   notice_second: { buys: number; usd: number } | null;
   first_buy_after: EventFirstBuyAfter | null;
   first_minute: EventFirstMinute | null;
-  trades_windows?: Record<"pre" | "post", { error: number | null; truncated: boolean; complete: boolean }>;
+  trades_windows?: Record<"pre" | "post", { error: number | string | null; truncated: boolean; complete: boolean }>;
   /** key txs re-checked on Solana via getTransaction at build time */
   rpc_checks?: { role: string; tx: string; slot?: number; block_time?: number; ok?: boolean; error?: string; block_time_matches: boolean | null; signer_matches_sender: boolean | null }[];
   trades_pages?: number;
@@ -115,6 +116,9 @@ export interface EventsStats {
   count: number;
   medianPre1h: number | null;
   medianPost1h: number | null;
+  medianPost1hAll: number | null;
+  pre1hCount: number;
+  post1hCount: number;
   movedMoreBefore: number;
   comparableCount: number;
   totalFirstMinuteUsd: number;
@@ -122,36 +126,15 @@ export interface EventsStats {
 
 const EVENTS_DIR = path.join(process.cwd(), "data", "events");
 const EXCLUSIONS_PATH = path.join(process.cwd(), "data", "exclusions.json");
-
-function median(values: number[]): number | null {
-  if (values.length === 0) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  if (sorted.length % 2 === 1) {
-    return sorted[mid];
-  }
-  return (sorted[mid - 1] + sorted[mid]) / 2;
-}
+const SNAPSHOT_PATH = path.join(process.cwd(), "data", "snapshot.json");
 
 /**
- * Reads and parses all listing event JSON files from `data/events/` at build time.
- * Returns events sorted by notice timestamp descending.
+ * Reads and parses all listing event JSON files listed in `data/snapshot.json` at build time,
+ * filtering out any event matching `data/exclusions.json`.
+ * Returns events sorted by archive detection timestamp descending.
  */
 export function getAllEvents(): ListingEvent[] {
-  if (!fs.existsSync(EVENTS_DIR)) {
-    return [];
-  }
-
-  const files = fs
-    .readdirSync(EVENTS_DIR)
-    .filter((file) => file.endsWith(".json"));
-
-  const events = files.map((file) => {
-    const raw = fs.readFileSync(path.join(EVENTS_DIR, file), "utf8");
-    return JSON.parse(raw) as ListingEvent;
-  });
-
-  return events.sort((a, b) => Date.parse(b.t) - Date.parse(a.t));
+  return loadSnapshotEvents(EVENTS_DIR, EXCLUSIONS_PATH, SNAPSHOT_PATH);
 }
 
 /**
@@ -183,46 +166,8 @@ export function getExclusions(): ExclusionsData {
 }
 
 /**
- * Computes aggregate statistics across listing events.
+ * Computes aggregate statistics across listing events (paired pre/post medians).
  */
 export function getStats(events: ListingEvent[]): EventsStats {
-  const pre1hValues = events
-    .map((e) => e.returns.pre_1h)
-    .filter((v): v is number => typeof v === "number" && !Number.isNaN(v));
-
-  const post1hValues = events
-    .map((e) => e.returns.post_1h)
-    .filter((v): v is number => typeof v === "number" && !Number.isNaN(v));
-
-  let movedMoreBefore = 0;
-  let comparableCount = 0;
-  for (const event of events) {
-    const pre = event.returns.pre_1h;
-    const post = event.returns.post_1h;
-    if (
-      typeof pre === "number" &&
-      !Number.isNaN(pre) &&
-      typeof post === "number" &&
-      !Number.isNaN(post)
-    ) {
-      comparableCount += 1;
-      if (Math.abs(pre) > Math.abs(post)) {
-        movedMoreBefore += 1;
-      }
-    }
-  }
-
-  const totalFirstMinuteUsd = events.reduce((sum, event) => {
-    const usd = event.first_minute?.usd;
-    return sum + (typeof usd === "number" && !Number.isNaN(usd) ? usd : 0);
-  }, 0);
-
-  return {
-    count: events.length,
-    medianPre1h: median(pre1hValues),
-    medianPost1h: median(post1hValues),
-    movedMoreBefore,
-    comparableCount,
-    totalFirstMinuteUsd,
-  };
+  return computeStats(events);
 }

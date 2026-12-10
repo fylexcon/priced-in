@@ -40,34 +40,45 @@ export default function HomePage() {
           <span className="brand-meta">Upbit &times; Solana DEX</span>
         </div>
         <h1 className="hero-headline">
-          In {stats.count} Upbit listings of Solana tokens, the median move in
-          the hour BEFORE the notice was{" "}
+          Across {stats.comparableCount} paired events in our {stats.count}
+          -token eligible archived sample, the median 1h move before archive
+          detection was{" "}
           <span className={returnTone(stats.medianPre1h)}>
             {formatSignedPercent(stats.medianPre1h)}
           </span>
-          ; in the hour AFTER,{" "}
+          ; in the hour after,{" "}
           <span className={returnTone(stats.medianPost1h)}>
             {formatSignedPercent(stats.medianPost1h)}
           </span>
           .
         </h1>
         <p className="site-subtitle">
-          Tracking Solana DEX price action and onchain buys around official
-          Upbit spot listing notices.
+          Tracking Solana DEX price action and onchain buys around Upbit spot
+          listing archive detections.
         </p>
 
         <div className="stats-strip">
           <div className="stat-tile">
-            <span className="stat-label">Median 1h Before</span>
+            <span className="stat-label">
+              Median 1h Before (n={stats.comparableCount})
+            </span>
             <span className={`stat-value ${returnTone(stats.medianPre1h)}`}>
               {formatSignedPercent(stats.medianPre1h)}
             </span>
           </div>
           <div className="stat-tile">
-            <span className="stat-label">Median 1h After</span>
+            <span className="stat-label">
+              Median 1h After (n={stats.comparableCount})
+            </span>
             <span className={`stat-value ${returnTone(stats.medianPost1h)}`}>
               {formatSignedPercent(stats.medianPost1h)}
             </span>
+            {stats.post1hCount !== stats.comparableCount && (
+              <span className="stat-meta">
+                all {stats.post1hCount}:{" "}
+                {formatSignedPercent(stats.medianPost1hAll)}
+              </span>
+            )}
           </div>
           <div className="stat-tile">
             <span className="stat-label">Moved More Before</span>
@@ -77,7 +88,7 @@ export default function HomePage() {
             </span>
           </div>
           <div className="stat-tile">
-            <span className="stat-label">1st-Minute Buys Total</span>
+            <span className="stat-label">Detection-Min Buys Total</span>
             <span className="stat-value">
               {formatUsd(stats.totalFirstMinuteUsd)}
             </span>
@@ -144,16 +155,16 @@ export default function HomePage() {
         <h2>Method</h2>
         <ul className="method-list">
           <li>
-            <strong>Notice time (T):</strong> Timestamp when the Upbit spot
-            listing notice was first detected on{" "}
+            <strong>Archive detection time (T):</strong> Timestamp when the
+            Upbit spot listing notice was detected by the{" "}
             <a
               href="https://cryptolisting.ws"
               target="_blank"
               rel="noopener noreferrer"
             >
               CryptoListing.ws
-            </a>
-            .
+            </a>{" "}
+            archive (not an exchange-signed publish timestamp).
           </li>
           <li>
             <strong>Pool selection:</strong> Highest-volume Solana DEX pool in
@@ -164,13 +175,25 @@ export default function HomePage() {
           </li>
           <li>
             <strong>Candles &amp; returns:</strong> Completed 5-minute OHLCV
-            candles only. Pre-notice baselines never peek into the candle
-            containing T; missing windows are shown as <code>n/a</code>.
+            candles only, up to 30 minutes stale at 1h cutoffs (3 hours at 24h).
+            Pre-detection baselines never peek into the candle containing T;
+            baseline close age and candle spans are shown per event, and missing
+            windows are shown as <code>n/a</code>.
           </li>
           <li>
             <strong>Onchain buys:</strong> Aggregated from CoinGecko onchain
-            trade history across Solana pools for the token&apos;s mint. First-minute totals
-            include the notice&apos;s block second, when trade order relative to the notice is unknown.
+            trade history across Solana pools for the token&apos;s mint.
+            Detection-minute totals cover <code>[T, T+60s)</code> including the
+            detection block second <code>T</code> (when trade order relative to
+            detection is unknown); first observed buy searches{" "}
+            <code>[T+1s, T+59s]</code>.
+          </li>
+          <li>
+            <strong>Limitations (survivorship &amp; pool selection):</strong>{" "}
+            Token matching uses current CoinGecko coin and Upbit ticker state,
+            and pool selection ranks only CoinGecko&apos;s top 3 currently
+            returned Solana pools, so delisted markets or historical pools
+            outside that shortlist can be excluded or missed.
           </li>
         </ul>
         <p className="caveat">

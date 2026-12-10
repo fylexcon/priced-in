@@ -9,19 +9,19 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
   title: "Priced In — Upbit Solana Listing Moves",
   description:
-    "Did Solana DEX prices move before or after Upbit's official listing notices?",
+    "Did Solana DEX prices move before or after Upbit spot listing archive detection?",
   openGraph: {
     siteName: "Priced In",
     type: "website",
     title: "Priced In — Upbit Solana Listing Moves",
     description:
-      "Did Solana DEX prices move before or after Upbit's official listing notices?",
+      "Did Solana DEX prices move before or after Upbit spot listing archive detection?",
   },
   twitter: {
     card: "summary_large_image",
     title: "Priced In — Upbit Solana Listing Moves",
     description:
-      "Did Solana DEX prices move before or after Upbit's official listing notices?",
+      "Did Solana DEX prices move before or after Upbit spot listing archive detection?",
   },
 };
 

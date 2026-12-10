@@ -30,6 +30,27 @@ export interface MiniCandleChartModel {
   maxPrice: number | null;
 }
 
+export type ReturnWindowKey = "pre_24h" | "pre_1h" | "post_1h" | "post_6h";
+
+export interface BaselineCandleDescription {
+  openSec: number;
+  closeSec: number;
+  closeUtc: string;
+  closeHmUtc: string;
+  ageSec: number;
+  ageText: string;
+}
+
+export function formatAgeCompact(seconds: number): string;
+export function describeBaselineCandle(
+  event: Pick<ListingEvent, "t" | "returns">,
+  step?: number
+): BaselineCandleDescription | null;
+export function describeReturnWindow(
+  event: Pick<ListingEvent, "t" | "returns">,
+  key: ReturnWindowKey,
+  step?: number
+): string;
 export function resolveSiteOrigin(env?: SiteOriginEnv): string;
 export function getEventPagePath(slug: string): string;
 export function getEventCardPath(slug: string): string;

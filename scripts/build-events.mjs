@@ -1,20 +1,50 @@
 // Priced In data pipeline (M1b).
 // Input:  data/notices.upbit.json (from scripts/fetch-notices.mjs)
-// Output: data/events/<slug>.json for every kept event, data/exclusions.json with a reason for each dropped notice.
+// Output: data/events/<slug>.json for every kept event, data/exclusions.json with a reason for each dropped notice,
+//         and data/snapshot.json manifest (written only on complete full runs with zero failures).
 // Raw API responses are cached in data/cache/ (gitignored), so re-runs cost no credits.
 // Usage: node scripts/build-events.mjs [--only=SANC,CARDS] [--refresh]
 // The CoinGecko key is read from .env and never printed.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import {
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  existsSync,
+  readdirSync,
+  unlinkSync,
+} from "node:fs";
 import { createHash } from "node:crypto";
 import { eventReturns, splitTrades } from "../lib/returns.mjs";
+import { isNoticeExcluded, shouldPublishFullSnapshot } from "../lib/snapshot.mjs";
+import {
+  fetchCgWithRetry,
+  isValidCachedPayload,
+  validateCoinsList,
+  validateSearchResponse,
+  validateTickersResponse,
+  validateCoinDetail,
+  validatePoolsResponse,
+  validateOhlcvResponse,
+  validateTradesPage,
+} from "../lib/pipeline.mjs";
 
 const root = new URL("../", import.meta.url);
 const env = existsSync(new URL(".env", root))
-  ? Object.fromEntries(readFileSync(new URL(".env", root), "utf8").split(/\r?\n/).filter((l) => l.includes("=") && !l.startsWith("#")).map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim().replace(/^["']|["']$/g, "")]))
+  ? Object.fromEntries(
+      readFileSync(new URL(".env", root), "utf8")
+        .split(/\r?\n/)
+        .filter((l) => l.includes("=") && !l.startsWith("#"))
+        .map((l) => [
+          l.slice(0, l.indexOf("=")).trim(),
+          l.slice(l.indexOf("=") + 1).trim().replace(/^["']|["']$/g, ""),
+        ])
+    )
   : {};
 const KEY = process.env.COINGECKO_API_KEY || env.COINGECKO_API_KEY;
 if (!KEY) throw new Error("Set COINGECKO_API_KEY in .env");
-const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, "").split("=")));
+const args = Object.fromEntries(
+  process.argv.slice(2).map((a) => a.replace(/^--/, "").split("="))
+);
 const ONLY = args.only ? new Set(args.only.split(",")) : null;
 
 // Fixed rules, set before looking at results.
@@ -29,194 +59,539 @@ const RULES = {
 const CG = "https://pro-api.coingecko.com/api/v3";
 mkdirSync(new URL("data/cache/", root), { recursive: true });
 mkdirSync(new URL("data/events/", root), { recursive: true });
-let calls = 0, cached = 0;
+let calls = 0,
+  cached = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function cg(path, { cache = true } = {}) {
-  const f = new URL(`data/cache/${createHash("sha1").update(path).digest("hex")}.json`, root);
-  if (cache && !args.refresh && existsSync(f)) { cached++; return JSON.parse(readFileSync(f, "utf8")); }
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch(CG + path, { headers: { "x-cg-pro-api-key": KEY, accept: "application/json" } });
-    calls++;
-    if (res.status === 429) { await sleep(2000 * (attempt + 1)); continue; }
-    const body = await res.json().catch(() => null);
-    if (!res.ok) return { __error: res.status };
-    if (cache) writeFileSync(f, JSON.stringify(body));
-    return body;
+async function cg(apiPath, { cache = true, validate = null } = {}) {
+  const f = new URL(
+    `data/cache/${createHash("sha1").update(apiPath).digest("hex")}.json`,
+    root
+  );
+  if (cache && !args.refresh && existsSync(f)) {
+    try {
+      const parsed = JSON.parse(readFileSync(f, "utf8"));
+      if (isValidCachedPayload(parsed, validate)) {
+        cached++;
+        return { ok: true, data: parsed };
+      }
+    } catch {
+      // Ignore corrupt cache file and re-fetch.
+    }
   }
-  return { __error: 429 };
+
+  const result = await fetchCgWithRetry({
+    url: CG + apiPath,
+    headers: { "x-cg-pro-api-key": KEY, accept: "application/json" },
+    validate,
+    sleepImpl: sleep,
+    maxAttempts: 3,
+    onCall: () => {
+      calls++;
+    },
+  });
+
+  if (result.ok && cache) {
+    writeFileSync(f, JSON.stringify(result.data));
+  }
+  return result;
 }
 
 // Solana RPC, used only here at build time (the live site makes no RPC calls). Public endpoint by default.
-const RPC = process.env.SOLANA_RPC_URL || env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
-let rpcCalls = 0, rpcFails = 0;
+const RPC =
+  process.env.SOLANA_RPC_URL ||
+  env.SOLANA_RPC_URL ||
+  "https://api.mainnet-beta.solana.com";
+let rpcCalls = 0,
+  rpcFails = 0;
 /** getTransaction with retries + exponential backoff; successful results are cached in data/cache/. */
 async function rpcTx(sig) {
-  const f = new URL(`data/cache/rpc-${createHash("sha1").update(sig).digest("hex")}.json`, root);
+  const f = new URL(
+    `data/cache/rpc-${createHash("sha1").update(sig).digest("hex")}.json`,
+    root
+  );
   if (existsSync(f)) return JSON.parse(readFileSync(f, "utf8"));
   for (let attempt = 0; attempt < 5; attempt++) {
     if (attempt) await sleep(1000 * 2 ** attempt);
     try {
       rpcCalls++;
-      const res = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTransaction", params: [sig, { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "finalized" }] }) });
+      const res = await fetch(RPC, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "getTransaction",
+          params: [
+            sig,
+            {
+              encoding: "json",
+              maxSupportedTransactionVersion: 1,
+              commitment: "finalized",
+            },
+          ],
+        }),
+      });
       if (!res.ok) continue; // 429 / 5xx: back off
       const j = await res.json();
       if (j.error) {
         // -32005/-32007/-32009/-32011-type node errors are transient; a request the node rejects as invalid is not
-        if (j.error.code === -32602 || j.error.code === -32015) { rpcFails++; return { error: `rpc ${j.error.code}: ${j.error.message.slice(0, 80)}` }; }
+        if (j.error.code === -32602 || j.error.code === -32015) {
+          rpcFails++;
+          return {
+            error: `rpc ${j.error.code}: ${j.error.message.slice(0, 80)}`,
+          };
+        }
         continue;
       }
       if (!j.result) return null; // not found
       const r = j.result;
-      const out = { slot: r.slot, block_time: r.blockTime, ok: r.meta?.err == null, signer: r.transaction?.message?.accountKeys?.[0] ?? null };
+      const out = {
+        slot: r.slot,
+        block_time: r.blockTime,
+        ok: r.meta?.err == null,
+        signer: r.transaction?.message?.accountKeys?.[0] ?? null,
+      };
       writeFileSync(f, JSON.stringify(out));
       await sleep(250);
       return out;
-    } catch { /* network reset: back off */ }
+    } catch {
+      /* network reset: back off */
+    }
   }
   rpcFails++;
   return { error: "rpc unavailable after retries" };
 }
 
+const failures = [];
+const recordFailure = (ticker, step, res) => {
+  failures.push({
+    ticker,
+    step,
+    error: res.error,
+    retryable: Boolean(res.retryable),
+  });
+};
+
 // 1. Symbol -> Solana coins, from one /coins/list call.
-const list = await cg("/coins/list?include_platform=true");
-const solBySymbol = new Map();
-for (const c of list) {
-  if (!c.platforms?.solana) continue;
-  const s = c.symbol.toUpperCase();
-  if (!solBySymbol.has(s)) solBySymbol.set(s, []);
-  solBySymbol.get(s).push(c);
-}
-
-const notices = JSON.parse(readFileSync(new URL("data/notices.upbit.json", root), "utf8"));
-const seen = new Set();
-const kept = [], excluded = [];
-const drop = (n, reason, extra = {}) => excluded.push({ ticker: n.ticker || (n.path?.match(/spot-listing-([a-z0-9]+)-\d{4}/)?.[1] ?? "").toUpperCase() || null, t: n.t, source: n.source || (n.path ? "https://cryptolisting.ws" + n.path : null), reason, ...extra });
-
-for (const n of notices) {
-  if (n.error || !n.t) { drop(n, "could not parse notice page"); continue; }
-  if (n.type !== RULES.notice_type) { drop(n, `not a ${RULES.notice_type} notice (${n.type})`); continue; }
-  if (ONLY && !ONLY.has(n.ticker)) continue;
-  if (seen.has(n.ticker)) { drop(n, "repeat notice for a ticker already listed earlier (new market only)"); continue; }
-  seen.add(n.ticker);
-
-  // Upbit sometimes suffixes tickers (MEME2, UP2, META2) when the symbol is taken.
-  const sym = n.ticker.replace(/2$/, "");
-  const cands = solBySymbol.get(n.ticker) || solBySymbol.get(sym) || [];
-  if (!cands.length) { drop(n, "no CoinGecko coin with this symbol has a Solana mint"); continue; }
-  let order = cands, ambiguous = cands.length > 1;
-  if (ambiguous) {
-    // Try candidates in /search rank order (unranked ones last); record the ambiguity.
-    const s = await cg(`/search?query=${encodeURIComponent(sym)}`);
-    const rank = new Map((s?.coins || []).map((c, i) => [c.id, i]));
-    order = [...cands].sort((a, b) => (rank.get(a.id) ?? 1e9) - (rank.get(b.id) ?? 1e9));
-  }
-  // The CoinGecko coin must actually trade on Upbit, or the Solana mint belongs to a different token with the same ticker.
-  let coinRef = null;
-  for (const c of order) {
-    const upbit = await cg(`/coins/${c.id}/tickers?exchange_ids=upbit&page=1`);
-    if ((upbit?.tickers || []).length) { coinRef = c; break; }
-  }
-  if (!coinRef) { drop(n, "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)", { coin_ids: order.map((c) => c.id) }); continue; }
-  const coin = await cg(`/coins/${coinRef.id}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false`);
-  if ((coin?.categories || []).some((c) => RULES.stable_categories.includes(c))) { drop(n, "stablecoin", { coin_id: coinRef.id }); continue; }
-  const mint = coinRef.platforms.solana;
-  const nativeChain = coin?.asset_platform_id ?? null; // null = own chain
-  const bridged = nativeChain !== "solana";
-  // n.t carries microseconds; Date.parse keeps milliseconds. T0 = the whole block second containing the notice.
-  const T = Date.parse(n.t) / 1000;
-  const T0 = Math.floor(T);
-
-  // 2. Pool rule: among the token's top 3 Solana pools, the most USD volume in the completed hourly candles
-  //    inside [T-24h, T) (the partial hour containing T is left out, for every pool alike).
-  const pools = await cg(`/onchain/networks/solana/tokens/${mint}/pools?page=1`);
-  const poolCands = [];
-  for (const p of (pools?.data || []).slice(0, 3)) {
-    const a = p.attributes.address;
-    const h = await cg(`/onchain/networks/solana/pools/${a}/ohlcv/hour?aggregate=1&before_timestamp=${T0}&limit=25&currency=usd&token=${mint}`);
-    const vol = (h?.data?.attributes?.ohlcv_list || []).filter(([ts]) => ts >= T0 - 86400 && ts + 3600 <= T0).reduce((s, k) => s + Number(k[5] || 0), 0);
-    poolCands.push({ address: a, name: p.attributes.name, dex: p.relationships?.dex?.data?.id, pre24h_volume_usd: Math.round(vol) });
-  }
-  poolCands.sort((a, b) => b.pre24h_volume_usd - a.pre24h_volume_usd);
-  const pool = poolCands[0];
-  if (!pool) { drop(n, "no Solana pool on CoinGecko", { coin_id: coinRef.id, mint }); continue; }
-  if (pool.pre24h_volume_usd < RULES.min_pre24h_pool_volume_usd) {
-    drop(n, `Solana pool too thin before the notice (<$${RULES.min_pre24h_pool_volume_usd} in 24h)`, { coin_id: coinRef.id, mint, pool: pool.address, pre24h_volume_usd: pool.pre24h_volume_usd });
-    continue;
+const listRes = await cg("/coins/list?include_platform=true", {
+  validate: validateCoinsList,
+});
+if (!listRes.ok) {
+  recordFailure(null, "coins_list", listRes);
+  console.error("Fatal CoinGecko /coins/list failure:", listRes);
+  process.exitCode = 1;
+} else {
+  const solBySymbol = new Map();
+  for (const c of listRes.data) {
+    if (!c.platforms?.solana) continue;
+    const s = c.symbol.toUpperCase();
+    if (!solBySymbol.has(s)) solBySymbol.set(s, []);
+    solBySymbol.get(s).push(c);
   }
 
-  // 3. 5-minute candles T-27h .. T+6h, priced in the token.
-  const o = await cg(`/onchain/networks/solana/pools/${pool.address}/ohlcv/minute?aggregate=5&before_timestamp=${T0 + 21600}&limit=400&currency=usd&token=${mint}`);
-  const candles = (o?.data?.attributes?.ohlcv_list || []).map((k) => k.map(Number)).sort((a, b) => a[0] - b[0]);
-  const returns = eventReturns(candles, T);
-  if (returns.price_before == null) {
-    drop(n, "no completed candle in the 30 min before the notice", { coin_id: coinRef.id, mint, pool: pool.address });
-    continue;
-  }
+  const notices = JSON.parse(
+    readFileSync(new URL("data/notices.upbit.json", root), "utf8")
+  );
+  const seen = new Set();
+  const kept = [];
+  const keptEvents = [];
+  const excluded = [];
+  const drop = (n, reason, extra = {}) =>
+    excluded.push({
+      ticker:
+        n.ticker ||
+        (n.path?.match(/spot-listing-([a-z0-9]+)-\d{4}/)?.[1] ?? "").toUpperCase() ||
+        null,
+      t: n.t,
+      source: n.source || (n.path ? "https://cryptolisting.ws" + n.path : null),
+      reason,
+      ...extra,
+    });
 
-  // 4. Trades across ALL the token's Solana pools, two windows queried separately so a busy post-notice
-  //    minute can't push pre-notice trades out of the page cap: [T-1h, T-1] and [T, T+59]. Ranges are inclusive.
-  //    Each leg becomes a signed amount of our token (+ received by the trader, - sent); legs that touch
-  //    neither side of our mint are skipped. A window with an API error or a page cap is marked incomplete
-  //    and its numbers are not published (pages come newest first, so a partial window misses the oldest trades).
-  const legs = [];
-  let pages = 0, skippedLegs = 0;
-  const windows = {};
-  for (const [name, from, to] of [["pre", T0 - RULES.pre_window_s, T0 - 1], ["post", T0, T0 + 59]]) {
-    let cursor = null, p = 0, error = null;
-    do {
-      const r = await cg(`/onchain/networks/solana/tokens/${mint}/trades/range?from=${from}&to=${to}&per_page=300` + (cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""));
-      if (r?.__error) { error = r.__error; break; }
-      for (const t of r?.data || []) {
-        const a = t.attributes;
-        const ts = Math.floor(Date.parse(a.block_timestamp) / 1000);
-        const base = { ts, tx: a.tx_hash, wallet: a.tx_from_address };
-        if (a.to_token_address === mint) legs.push({ ...base, delta: Number(a.to_token_amount), px: a.price_to_in_usd == null ? null : Number(a.price_to_in_usd) });
-        else if (a.from_token_address === mint) legs.push({ ...base, delta: -Number(a.from_token_amount), px: a.price_from_in_usd == null ? null : Number(a.price_from_in_usd) });
-        else skippedLegs++;
+  for (const n of notices) {
+    if (n.error || !n.t) {
+      drop(n, "could not parse notice page");
+      continue;
+    }
+    if (n.type !== RULES.notice_type) {
+      drop(n, `not a ${RULES.notice_type} notice (${n.type})`);
+      continue;
+    }
+    if (ONLY && !ONLY.has(n.ticker)) continue;
+    if (seen.has(n.ticker)) {
+      drop(
+        n,
+        "repeat notice for a ticker already listed earlier (new market only)"
+      );
+      continue;
+    }
+    seen.add(n.ticker);
+
+    // Upbit sometimes suffixes tickers (MEME2, UP2, META2) when the symbol is taken.
+    const sym = n.ticker.replace(/2$/, "");
+    const cands = solBySymbol.get(n.ticker) || solBySymbol.get(sym) || [];
+    if (!cands.length) {
+      drop(n, "no CoinGecko coin with this symbol has a Solana mint");
+      continue;
+    }
+    let order = cands,
+      ambiguous = cands.length > 1;
+    if (ambiguous) {
+      // Try candidates in /search rank order (unranked ones last); record the ambiguity.
+      const sRes = await cg(`/search?query=${encodeURIComponent(sym)}`, {
+        validate: validateSearchResponse,
+      });
+      if (!sRes.ok) {
+        recordFailure(n.ticker, "search", sRes);
+        continue;
       }
-      cursor = r?.meta?.next_cursor || null;
-      pages++;
-    } while (cursor && ++p < 100);
-    windows[name] = { error, truncated: !!cursor, complete: !error && !cursor };
-  }
-  const split = splitTrades(legs, T, RULES.pre_window_s);
-  const preOk = windows.pre.complete, postOk = windows.post.complete;
+      const rank = new Map(sRes.data.coins.map((c, i) => [c.id, i]));
+      order = [...cands].sort(
+        (a, b) => (rank.get(a.id) ?? 1e9) - (rank.get(b.id) ?? 1e9)
+      );
+    }
+    // The CoinGecko coin must actually trade on Upbit, or the Solana mint belongs to a different token with the same ticker.
+    let coinRef = null;
+    let tickersFailed = false;
+    for (const c of order) {
+      const upbitRes = await cg(
+        `/coins/${c.id}/tickers?exchange_ids=upbit&page=1`,
+        { validate: validateTickersResponse }
+      );
+      if (!upbitRes.ok) {
+        recordFailure(n.ticker, "tickers", upbitRes);
+        tickersFailed = true;
+        break;
+      }
+      if (upbitRes.data.tickers.length) {
+        coinRef = c;
+        break;
+      }
+    }
+    if (tickersFailed) continue;
+    if (!coinRef) {
+      drop(
+        n,
+        "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+        { coin_ids: order.map((c) => c.id) }
+      );
+      continue;
+    }
 
-  // 5. Verify key transactions on Solana: the largest tx of the first buy group after T and the first tx of the top 3 pre-hour senders.
-  const toCheck = [];
-  if (postOk && split.first_buy_after) toCheck.push(["first_buy_after", split.first_buy_after.tx, split.first_buy_after.wallet]);
-  if (preOk) for (const b of split.pre_buyers.slice(0, 3)) toCheck.push(["pre_hour_buyer", b.txs[0], b.wallet]);
-  const rpc_checks = [];
-  for (const [role, tx, sender] of toCheck) {
-    const r = await rpcTx(tx);
-    rpc_checks.push({ role, tx, ...(r || { error: "not found" }), block_time_matches: r?.block_time != null ? (role === "first_buy_after" ? r.block_time > T0 : r.block_time < T0) : null, signer_matches_sender: r?.signer ? r.signer === sender : null });
+    const coinRes = await cg(
+      `/coins/${coinRef.id}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false`,
+      { validate: validateCoinDetail }
+    );
+    if (!coinRes.ok) {
+      recordFailure(n.ticker, "coin_detail", coinRes);
+      continue;
+    }
+    const coin = coinRes.data;
+    if (
+      (coin.categories || []).some((c) => RULES.stable_categories.includes(c))
+    ) {
+      drop(n, "stablecoin", { coin_id: coinRef.id });
+      continue;
+    }
+    const mint = coinRef.platforms.solana;
+    const nativeChain = coin.asset_platform_id ?? null; // null = own chain
+    const bridged = nativeChain !== "solana";
+    // n.t carries microseconds; Date.parse keeps milliseconds. T0 = the whole block second containing the notice.
+    const T = Date.parse(n.t) / 1000;
+    const T0 = Math.floor(T);
+
+    // 2. Pool rule: among the token's top 3 Solana pools, the most USD volume in the completed hourly candles
+    //    inside [T-24h, T) (the partial hour containing T is left out, for every pool alike).
+    const poolsRes = await cg(
+      `/onchain/networks/solana/tokens/${mint}/pools?page=1`,
+      { validate: validatePoolsResponse }
+    );
+    if (!poolsRes.ok) {
+      recordFailure(n.ticker, "pools", poolsRes);
+      continue;
+    }
+    const poolCands = [];
+    let poolOhlcvFailed = false;
+    for (const p of poolsRes.data.data.slice(0, 3)) {
+      const a = p?.attributes?.address;
+      if (!a) {
+        recordFailure(n.ticker, "pools", {
+          error: "invalid_pool_entry",
+          retryable: true,
+        });
+        poolOhlcvFailed = true;
+        break;
+      }
+      const hRes = await cg(
+        `/onchain/networks/solana/pools/${a}/ohlcv/hour?aggregate=1&before_timestamp=${T0}&limit=25&currency=usd&token=${mint}`,
+        { validate: validateOhlcvResponse }
+      );
+      if (!hRes.ok) {
+        recordFailure(n.ticker, "pool_ohlcv_hour", hRes);
+        poolOhlcvFailed = true;
+        break;
+      }
+      const vol = hRes.data.data.attributes.ohlcv_list
+        .filter(([ts]) => ts >= T0 - 86400 && ts + 3600 <= T0)
+        .reduce((s, k) => s + Number(k[5] || 0), 0);
+      poolCands.push({
+        address: a,
+        name: p.attributes.name,
+        dex: p.relationships?.dex?.data?.id,
+        pre24h_volume_usd: Math.round(vol),
+      });
+    }
+    if (poolOhlcvFailed) continue;
+
+    poolCands.sort((a, b) => b.pre24h_volume_usd - a.pre24h_volume_usd);
+    const pool = poolCands[0];
+    if (!pool) {
+      drop(n, "no Solana pool on CoinGecko", { coin_id: coinRef.id, mint });
+      continue;
+    }
+    if (pool.pre24h_volume_usd < RULES.min_pre24h_pool_volume_usd) {
+      drop(
+        n,
+        `Solana pool too thin before the notice (<$${RULES.min_pre24h_pool_volume_usd} in 24h)`,
+        {
+          coin_id: coinRef.id,
+          mint,
+          pool: pool.address,
+          pre24h_volume_usd: pool.pre24h_volume_usd,
+        }
+      );
+      continue;
+    }
+
+    // 3. 5-minute candles T-27h .. T+6h, priced in the token.
+    const oRes = await cg(
+      `/onchain/networks/solana/pools/${pool.address}/ohlcv/minute?aggregate=5&before_timestamp=${T0 + 21600}&limit=400&currency=usd&token=${mint}`,
+      { validate: validateOhlcvResponse }
+    );
+    if (!oRes.ok) {
+      recordFailure(n.ticker, "ohlcv_minute", oRes);
+      continue;
+    }
+    const candles = oRes.data.data.attributes.ohlcv_list
+      .map((k) => k.map(Number))
+      .sort((a, b) => a[0] - b[0]);
+    const returns = eventReturns(candles, T);
+    if (returns.price_before == null) {
+      drop(n, "no completed candle in the 30 min before the notice", {
+        coin_id: coinRef.id,
+        mint,
+        pool: pool.address,
+      });
+      continue;
+    }
+
+    // 4. Trades across ALL the token's Solana pools, two windows queried separately so a busy post-detection
+    //    minute can't push pre-detection trades out of the page cap: [T-1h, T-1] and [T, T+59]. Ranges are inclusive.
+    //    Each leg becomes a signed amount of our token (+ received by the trader, - sent); legs that touch
+    //    neither side of our mint are skipped. A window with an API/schema error or a page cap is marked incomplete
+    //    and its numbers are not published (pages come newest first, so a partial window misses the oldest trades).
+    const legs = [];
+    let pages = 0,
+      skippedLegs = 0;
+    const windows = {};
+    for (const [name, from, to] of [
+      ["pre", T0 - RULES.pre_window_s, T0 - 1],
+      ["post", T0, T0 + 59],
+    ]) {
+      let cursor = null,
+        p = 0,
+        error = null;
+      do {
+        const r = await cg(
+          `/onchain/networks/solana/tokens/${mint}/trades/range?from=${from}&to=${to}&per_page=300` +
+            (cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""),
+          { validate: validateTradesPage }
+        );
+        if (!r.ok) {
+          error = r.error;
+          recordFailure(n.ticker, `trades_${name}`, r);
+          break;
+        }
+        const page = r.data;
+        for (const t of page.data) {
+          const a = t?.attributes;
+          if (!a) continue;
+          const ts = Math.floor(Date.parse(a.block_timestamp) / 1000);
+          const base = { ts, tx: a.tx_hash, wallet: a.tx_from_address };
+          if (a.to_token_address === mint)
+            legs.push({
+              ...base,
+              delta: Number(a.to_token_amount),
+              px:
+                a.price_to_in_usd == null ? null : Number(a.price_to_in_usd),
+            });
+          else if (a.from_token_address === mint)
+            legs.push({
+              ...base,
+              delta: -Number(a.from_token_amount),
+              px:
+                a.price_from_in_usd == null
+                  ? null
+                  : Number(a.price_from_in_usd),
+            });
+          else skippedLegs++;
+        }
+        cursor = page.meta?.next_cursor || null;
+        pages++;
+      } while (cursor && ++p < 100);
+      windows[name] = error
+        ? { error, truncated: false, complete: false }
+        : { error: null, truncated: !!cursor, complete: !cursor };
+    }
+    const split = splitTrades(legs, T, RULES.pre_window_s);
+    const preOk = windows.pre.complete,
+      postOk = windows.post.complete;
+
+    // 5. Verify key transactions on Solana: the largest tx of the first buy group after T and the first tx of the top 3 pre-hour senders.
+    const toCheck = [];
+    if (postOk && split.first_buy_after)
+      toCheck.push([
+        "first_buy_after",
+        split.first_buy_after.tx,
+        split.first_buy_after.wallet,
+      ]);
+    if (preOk)
+      for (const b of split.pre_buyers.slice(0, 3))
+        toCheck.push(["pre_hour_buyer", b.txs[0], b.wallet]);
+    const rpc_checks = [];
+    for (const [role, tx, sender] of toCheck) {
+      const r = await rpcTx(tx);
+      rpc_checks.push({
+        role,
+        tx,
+        ...(r || { error: "not found" }),
+        block_time_matches:
+          r?.block_time != null
+            ? role === "first_buy_after"
+              ? r.block_time > T0
+              : r.block_time < T0
+            : null,
+        signer_matches_sender: r?.signer ? r.signer === sender : null,
+      });
+    }
+
+    const slug = `${n.ticker.toLowerCase()}-upbit-${n.t.slice(0, 10)}`;
+    const ev = {
+      slug,
+      symbol: n.ticker,
+      name: coin.name || coinRef.name,
+      coin_id: coinRef.id,
+      exchange: RULES.exchange,
+      t: n.t,
+      notice_detected_utc: n.detected_utc,
+      notice_url: n.source,
+      mint,
+      native_chain: nativeChain,
+      bridged,
+      pool,
+      pool_candidates: poolCands,
+      ambiguous_symbol: ambiguous,
+      returns,
+      // wallet = tx_from_address as reported by CoinGecko (the transaction sender), not a verified token owner.
+      pre_hour: preOk
+        ? {
+            trades: split.pre_trades,
+            flat: split.pre_flat,
+            buys: split.pre_buys,
+            buy_usd: split.pre_buy_usd,
+            buyers: split.pre_buyers.slice(0, 10),
+          }
+        : null,
+      notice_second: postOk ? split.notice_second : null,
+      first_buy_after: postOk ? split.first_buy_after : null,
+      first_minute: postOk ? split.first_minute : null,
+      rpc_checks,
+      rpc_source: "Solana JSON-RPC getTransaction (finalized)",
+      trades_windows: windows,
+      trades_pages: pages,
+      trades_usd_missing: split.usd_missing,
+      trades_skipped_legs: skippedLegs,
+      // from T-27h so the candle behind pre_24h (allowed up to 3h stale) is included
+      candles: candles.filter(
+        (k) => k[0] >= T0 - 86400 - 3 * 3600 && k[0] <= T0 + 21600
+      ),
+      data_source:
+        "CoinGecko API (onchain pool OHLCV, token trades range, coins)",
+      built_at: new Date().toISOString(),
+    };
+    if (ONLY) {
+      writeFileSync(
+        new URL(`data/events/${slug}.json`, root),
+        JSON.stringify(ev, null, 1)
+      );
+    }
+    kept.push(slug);
+    keptEvents.push(ev);
+    console.log(
+      `kept ${slug}: pre1h ${returns.pre_1h}% post1h ${returns.post_1h}% preBuys ${preOk ? split.pre_buys : "n/a"} detSec ${postOk ? split.notice_second.buys : "n/a"} firstBuy +${postOk ? (split.first_buy_after?.seconds ?? "-") : "n/a"}s`
+    );
   }
 
-  const slug = `${n.ticker.toLowerCase()}-upbit-${n.t.slice(0, 10)}`;
-  const ev = {
-    slug, symbol: n.ticker, name: coin?.name || coinRef.name, coin_id: coinRef.id, exchange: RULES.exchange,
-    t: n.t, notice_detected_utc: n.detected_utc, notice_url: n.source,
-    mint, native_chain: nativeChain, bridged, pool, pool_candidates: poolCands, ambiguous_symbol: ambiguous,
-    returns,
-    // wallet = tx_from_address as reported by CoinGecko (the transaction sender), not a verified token owner.
-    pre_hour: preOk ? { trades: split.pre_trades, flat: split.pre_flat, buys: split.pre_buys, buy_usd: split.pre_buy_usd, buyers: split.pre_buyers.slice(0, 10) } : null,
-    notice_second: postOk ? split.notice_second : null,
-    first_buy_after: postOk ? split.first_buy_after : null,
-    first_minute: postOk ? split.first_minute : null,
-    rpc_checks, rpc_source: "Solana JSON-RPC getTransaction (finalized)",
-    trades_windows: windows, trades_pages: pages, trades_usd_missing: split.usd_missing, trades_skipped_legs: skippedLegs,
-    // from T-27h so the candle behind pre_24h (allowed up to 3h stale) is included
-    candles: candles.filter((k) => k[0] >= T0 - 86400 - 3 * 3600 && k[0] <= T0 + 21600),
-    data_source: "CoinGecko API (onchain pool OHLCV, token trades range, coins)",
-    built_at: new Date().toISOString(),
-  };
-  writeFileSync(new URL(`data/events/${slug}.json`, root), JSON.stringify(ev, null, 1));
-  kept.push(slug);
-  console.log(`kept ${slug}: pre1h ${returns.pre_1h}% post1h ${returns.post_1h}% preBuys ${preOk ? split.pre_buys : "n/a"} noticeSec ${split.notice_second.buys} firstBuy +${split.first_buy_after?.seconds ?? "-"}s`);
+  const overlap = keptEvents.filter((ev) => isNoticeExcluded(ev, excluded));
+  if (ONLY) {
+    console.log(
+      `--only mode: left data/exclusions.json, data/snapshot.json, and untouched event files unchanged.`
+    );
+    if (failures.length > 0) {
+      console.error("Failures during --only run:", failures);
+      process.exitCode = 1;
+    }
+  } else if (failures.length > 0) {
+    console.error(
+      `Run encountered ${failures.length} upstream/schema failure(s); NOT overwriting data/exclusions.json or data/snapshot.json:`,
+      failures
+    );
+    process.exitCode = 1;
+  } else if (overlap.length > 0) {
+    console.error(
+      `Exclusion consistency check failed (${overlap.length} overlapping event(s)); NOT overwriting data/exclusions.json or data/snapshot.json:`,
+      overlap.map((e) => e.slug)
+    );
+    process.exitCode = 1;
+  } else if (shouldPublishFullSnapshot({ only: Boolean(ONLY), failures })) {
+    const keptSet = new Set(kept);
+    const eventsDirUrl = new URL("data/events/", root);
+    for (const ev of keptEvents) {
+      writeFileSync(
+        new URL(`${ev.slug}.json`, eventsDirUrl),
+        JSON.stringify(ev, null, 1)
+      );
+    }
+    for (const file of readdirSync(eventsDirUrl)) {
+      if (!file.endsWith(".json")) continue;
+      const fileSlug = file.slice(0, -5);
+      if (!keptSet.has(fileSlug)) {
+        unlinkSync(new URL(file, eventsDirUrl));
+      }
+    }
+    writeFileSync(
+      new URL("data/exclusions.json", root),
+      JSON.stringify({ rules: RULES, excluded }, null, 1)
+    );
+    const snapshot = {
+      version: 1,
+      complete: true,
+      built_at: new Date().toISOString(),
+      notice_count: notices.length,
+      excluded_count: excluded.length,
+      included: [...kept].sort(),
+    };
+    writeFileSync(
+      new URL("data/snapshot.json", root),
+      JSON.stringify(snapshot, null, 2) + "\n"
+    );
+  }
+
+  console.log(
+    `RPC ${RPC.includes("mainnet-beta") ? "public mainnet" : "custom"}: ${rpcCalls} calls, ${rpcFails} txs failed after retries`
+  );
+  console.log(
+    `\nkept ${kept.length}, excluded ${excluded.length}, failures ${failures.length}; CoinGecko calls ${calls} (cached hits ${cached})`
+  );
 }
-
-writeFileSync(new URL("data/exclusions.json", root), JSON.stringify({ rules: RULES, excluded }, null, 1));
-console.log(`RPC ${RPC.includes("mainnet-beta") ? "public mainnet" : "custom"}: ${rpcCalls} calls, ${rpcFails} txs failed after retries`);
-console.log(`\nkept ${kept.length}, excluded ${excluded.length}; CoinGecko calls ${calls} (cached hits ${cached})`);
