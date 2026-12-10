@@ -55,12 +55,21 @@ async function checkEvent(ev0) {
   if (!ev.mint) return { ...out, verdict: "not a Solana token on CoinGecko" };
 
   const T = Math.floor(new Date(ev.t).getTime() / 1000);
-  // 1. Top Solana pool for the mint
+  // 1. Pool rule (fixed, set before looking at results): among the token's top 3 Solana pools,
+  //    take the one with the most USD volume in [T-24h, T), from hourly candles priced in the token.
   const pools = await cg(`/onchain/networks/solana/tokens/${ev.mint}/pools?page=1`);
-  const pool = pools?.data?.[0];
-  out.pool = pool ? { address: pool.attributes?.address, name: pool.attributes?.name, reserve_usd: pool.attributes?.reserve_in_usd } : null;
-  if (!pool) return { ...out, verdict: "no Solana pool" };
-  const addr = pool.attributes.address;
+  const cands = (pools?.data || []).slice(0, 3);
+  out.pool_candidates = [];
+  for (const p of cands) {
+    const a = p.attributes?.address;
+    const h = await cg(`/onchain/networks/solana/pools/${a}/ohlcv/hour?aggregate=1&before_timestamp=${T}&limit=24&currency=usd&token=${ev.mint}`);
+    const vol = (h?.data?.attributes?.ohlcv_list || []).filter(([ts]) => ts + 3600 <= T).reduce((s, k) => s + Number(k[5] || 0), 0);
+    out.pool_candidates.push({ address: a, name: p.attributes?.name, dex: p.relationships?.dex?.data?.id, pre24h_volume_usd: Math.round(vol), error: h?.error || null });
+  }
+  const best = out.pool_candidates.sort((x, y) => y.pre24h_volume_usd - x.pre24h_volume_usd)[0];
+  out.pool = best || null;
+  if (!best || !best.pre24h_volume_usd) return { ...out, verdict: "no Solana pool active before T" };
+  const addr = best.address;
 
   // 2. 5-minute candles from T-24h to T+6h, priced in the token (not the pool's base by default).
   // Candle timestamps are the candle OPEN time. The price "at" a cutoff is the close of the last
