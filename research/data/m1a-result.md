@@ -24,3 +24,13 @@ Event: Upbit spot listing notice for SANC (Sanctum). T = 2026-11-13T02:25:01Z (C
 - The sharper, shareable finding: **the first $50k of Solana buys landed in the same second as the notice** (same slot). That is reaction speed, not prior knowledge. It suggests a second card number: "first Solana buy after the notice: +0 s / slot".
 - Accuracy rules confirmed: use completed candles; filter `[T-1h, T)` strictly (the API range is inclusive); sum a wallet's legs across pools per transaction.
 - Cost: ~9 calls per event → 15 events ≈ 135 calls. Negligible against 500k/month.
+
+## Correction after the independent pipeline review (10 Dec 2026)
+
+An independent review of lib/returns.mjs and scripts/build-events.mjs found the following, and we fixed it:
+
+- **Pool legs are netted by token amount for each transaction.** Before, the first leg set the direction and the USD of every leg was added. Cached SANC tx `58aSCvGw…` bought and sold exactly 29,299.96 CLOUD, yet was counted as a $3,357 buy. It is now "flat".
+- **The notice's own block second is reported separately.** Block times are whole seconds and T is sub-second, so trades in that second can't be ordered against the notice. "First buy" now means the first block second *after* T, reported as a group, because order inside a block is unknown.
+- **Incomplete trade windows are not published.** That covers an API error or hitting the page cap. Pool volume now uses only completed hourly candles inside [T-24h, T).
+
+Effect on SANC: the first-minute total was 401 buys / $259,636 and is now the figure in data/events/sanc-upbit-2026-11-13.json ($242,283). Pre-hour buys are unchanged ($193). For all 15 events: the same events are kept, no pool choice changed, and pre_24h/pre_1h/post_1h are unchanged.
