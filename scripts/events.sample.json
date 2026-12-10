@@ -1,0 +1,23 @@
+[
+  {
+    "symbol": "SANC",
+    "t": "2026-11-13T02:31:00Z",
+    "event": "Upbit lists Sanctum (SANC) on KRW/BTC/USDT markets",
+    "source": "https://solanacompass.com/news/upbit-lists-sanctums-sanc-on-krw-btc-and-usdt-markets-as-the-former-cloud-token-doubles-on-solana",
+    "note": "Date inferred from the article (price flat through 12 Nov, announcement at 02:31 UTC). Verify against Upbit's notice before using."
+  },
+  {
+    "symbol": "CARDS",
+    "t": "2026-11-05T00:00:00Z",
+    "event": "Upbit lists Collector Crypt (CARDS)",
+    "source": "https://solanacompass.com/news/upbit-lists-collector-crypts-cards-on-krw-btc-and-usdt-markets-as-solana-dex-volume-spikes",
+    "note": "Only the date is known (5 Nov 2026); exact minute not verified. Used to test the pipeline, not for a result."
+  },
+  {
+    "symbol": "SKR",
+    "t": "2026-01-01T00:00:00Z",
+    "event": "Upbit lists Solana Mobile Seeker (SKR)",
+    "source": "https://yellow.com/news/upbit-lists-solana-mobiles-seeker-skr-as-token-surges-72-on-debut",
+    "note": "Timestamp is a placeholder; fill in from the Upbit notice. Tests coin resolution and news coverage only."
+  }
+]
