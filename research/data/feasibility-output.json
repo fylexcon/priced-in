@@ -1,0 +1,169 @@
+{
+  "summary": {
+    "run_at": "2026-12-10T06:55:16.554Z",
+    "events": 1,
+    "cg_calls_total": 11,
+    "credits_used_account_wide": 10,
+    "median_latency_ms": 544
+  },
+  "results": [
+    {
+      "event": {
+        "symbol": "SANC",
+        "t": "2026-11-13T02:25:01Z",
+        "event": "Upbit spot listing notice: Sanctum (SANC)",
+        "source": "https://cryptolisting.ws/listings/upbit-spot-listing-sanc-2026-11-13/",
+        "cross_check": "https://en.coinotag.com/breakingnews/upbit-will-list-sanc-20261113022501",
+        "note": "M1a event. Detection 02:25:01.362 UTC (observer time). Solana Compass said 02:31 (6 min late)."
+      },
+      "coin_id": "sanctum-2",
+      "mint": "CLoUDKc4Ane7HeQcPpE3YHnznRxhMimJ4MyaUqyHFzAu",
+      "pool_candidates": [
+        {
+          "address": "F1KKNyUCsQcZLRjwQ4abX6Ri8gDAQ46nHwSHFKA5sFQv",
+          "name": "CLOUD / USDC",
+          "dex": "meteora",
+          "pre24h_volume_usd": 27755,
+          "error": null
+        },
+        {
+          "address": "FDMeG7GkvGixYyevUZ9y33xWsStk3B3Xk8v9X1CdoLcs",
+          "name": "CLOUD / SOL",
+          "dex": "orca",
+          "pre24h_volume_usd": 6808,
+          "error": null
+        },
+        {
+          "address": "8LUhFWKnxPVnucemkqxuDpwU2jaNgSi8eqk6Vzy3G1DN",
+          "name": "CLOUD / INF",
+          "dex": "meteora",
+          "pre24h_volume_usd": 391,
+          "error": null
+        }
+      ],
+      "pool": {
+        "address": "F1KKNyUCsQcZLRjwQ4abX6Ri8gDAQ46nHwSHFKA5sFQv",
+        "name": "CLOUD / USDC",
+        "dex": "meteora",
+        "pre24h_volume_usd": 27755,
+        "error": null
+      },
+      "candles": {
+        "count": 400,
+        "first": 1794241500,
+        "last": 1794558300,
+        "error": null
+      },
+      "returns": {
+        "pre_24h_to_T": -0.42,
+        "pre_1h_to_T": -0.47,
+        "post_T_to_1h": 146.67,
+        "post_T_to_6h": 123.39
+      },
+      "pre_hour": {
+        "http_error": null,
+        "pages": 1,
+        "raw": 9,
+        "in_window": 2,
+        "buys": 0,
+        "top_buyers": []
+      },
+      "news": {
+        "count_page1": 20,
+        "newest": "2026-11-27T04:15:01Z",
+        "oldest_on_page": "2026-09-24T15:07:52Z",
+        "sample": [
+          {
+            "title": "Sanctum Wallet now supports over 1 million Solana tokens.",
+            "posted_at": "2026-11-27T04:15:01Z",
+            "url": "https://lookonchain.com/feeds/84477",
+            "source": "Lookonchain"
+          },
+          {
+            "title": "Bithumb adds KRW trading pairs for ON, SANC, and SQD.",
+            "posted_at": "2026-11-24T04:02:38Z",
+            "url": "https://lookonchain.com/feeds/83834",
+            "source": "Lookonchain"
+          },
+          {
+            "title": "Bithumb to List ON, SANC and SQD Tokens on Korean Won Market",
+            "posted_at": "2026-11-24T03:45:41Z",
+            "url": "https://www.panewslab.com/en/articles/01a20ba9-2000-7505-a2fc-1e330205161f",
+            "source": "PANews (EN)"
+          }
+        ]
+      },
+      "solana_rpc": {
+        "ok": false
+      },
+      "jupiter": {
+        "status": 200,
+        "ms": 1217,
+        "price": 0.05102891854986409
+      },
+      "cg_calls": 9
+    }
+  ],
+  "log": [
+    {
+      "path": "/key",
+      "status": 200,
+      "ms": 748
+    },
+    {
+      "path": "/search?query=SANC",
+      "status": 200,
+      "ms": 859
+    },
+    {
+      "path": "/coins/sanctum-2?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false",
+      "status": 200,
+      "ms": 383
+    },
+    {
+      "path": "/onchain/networks/solana/tokens/CLoUDKc4Ane7HeQcPpE3YHnznRxhMimJ4MyaUqyHFzAu/pools?page=1",
+      "status": 200,
+      "ms": 1671
+    },
+    {
+      "path": "/onchain/networks/solana/pools/F1KKNyUCsQcZLRjwQ4abX6Ri8gDAQ46nHwSHFKA5sFQv/ohlcv/hour?aggregate=1&before_timestamp=1794536701&limit=24&currency=usd&token=CLoUDKc4Ane7HeQcPpE3YHnznRxhMimJ4MyaUqyHFzAu",
+      "status": 200,
+      "ms": 562
+    },
+    {
+      "path": "/onchain/networks/solana/pools/8LUhFWKnxPVnucemkqxuDpwU2jaNgSi8eqk6Vzy3G1DN/ohlcv/hour?aggregate=1&before_timestamp=1794536701&limit=24&currency=usd&token=CLoUDKc4Ane7HeQcPpE3YHnznRxhMimJ4MyaUqyHFzAu",
+      "status": 200,
+      "ms": 330
+    },
+    {
+      "path": "/onchain/networks/solana/pools/FDMeG7GkvGixYyevUZ9y33xWsStk3B3Xk8v9X1CdoLcs/ohlcv/hour?aggregate=1&before_timestamp=1794536701&limit=24&currency=usd&token=CLoUDKc4Ane7HeQcPpE3YHnznRxhMimJ4MyaUqyHFzAu",
+      "status": 200,
+      "ms": 358
+    },
+    {
+      "path": "/onchain/networks/solana/pools/F1KKNyUCsQcZLRjwQ4abX6Ri8gDAQ46nHwSHFKA5sFQv/ohlcv/minute?aggregate=5&before_timestamp=1794558301&limit=400&currency=usd&token=CLoUDKc4Ane7HeQcPpE3YHnznRxhMimJ4MyaUqyHFzAu",
+      "status": 200,
+      "ms": 422
+    },
+    {
+      "path": "/onchain/networks/solana/pools/F1KKNyUCsQcZLRjwQ4abX6Ri8gDAQ46nHwSHFKA5sFQv/trades/range?from=1794533101&to=1794536701&per_page=300&token=CLoUDKc4Ane7HeQcPpE3YHnznRxhMimJ4MyaUqyHFzAu",
+      "status": 200,
+      "ms": 321
+    },
+    {
+      "path": "/news?coin_id=sanctum-2&type=news&per_page=20&page=1",
+      "status": 200,
+      "ms": 383
+    },
+    {
+      "path": "RPC getSignaturesForAddress",
+      "status": 429,
+      "ms": 881
+    },
+    {
+      "path": "/key",
+      "status": 200,
+      "ms": 544
+    }
+  ]
+}

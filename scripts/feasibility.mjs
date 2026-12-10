@@ -123,7 +123,7 @@ async function checkEvent(ev0) {
 
   // 5. Solana: signatures on the pool (proves RPC reads work); Jupiter price for the mint
   const sigs = await rpc("getSignaturesForAddress", [addr, { limit: 5 }]);
-  out.solana_rpc = { ok: Array.isArray(sigs?.result), latest: sigs?.result?.[0]?.signature };
+  out.solana_rpc = { ok: Array.isArray(sigs?.result), latest: sigs?.result?.[0]?.signature, error: sigs?.error || (sigs ? null : "no/invalid JSON (rate limit?)") };
   try {
     const t0 = performance.now();
     const jr = await fetch(`https://api.jup.ag/price/v3?ids=${ev.mint}`);
