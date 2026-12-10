@@ -1,5 +1,8 @@
 // Site-wide constants. Keep claims here factual: no user counts, testimonials or quotes.
-export const REPO_URL = "https://github.com/fylexcon/priced-in";
+import { publicRepoUrl } from "./repo-url.mjs";
+
+/** null unless PUBLIC_REPO_URL is set (repo stays private until then; no link that would 404). */
+export const REPO_URL: string | null = publicRepoUrl();
 export const COINGECKO_API_URL = "https://www.coingecko.com/en/api";
 /** Set to a public video URL once the demo is recorded; the landing slot stays hidden until then. */
 export const DEMO_VIDEO_URL: string | null = null;

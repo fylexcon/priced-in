@@ -56,6 +56,12 @@ test("unknown pages and events return the branded 404", async () => {
   }
 });
 
+test("GitHub link is hidden while PUBLIC_REPO_URL is unset", async () => {
+  // PUBLIC_REPO_URL is read at build time; when the build ran without it, no page may link to GitHub.
+  if (process.env.PUBLIC_REPO_URL) return;
+  for (const p of ["/", "/app", "/methodology"]) assert.doesNotMatch(await (await fetch(origin + p)).text(), /href="https:\/\/github\.com/, p);
+});
+
 test("form endpoints degrade to 'opens soon' without env vars", async () => {
   for (const p of ["/api/feedback", "/api/subscribe"]) {
     const g = await fetch(origin + p);

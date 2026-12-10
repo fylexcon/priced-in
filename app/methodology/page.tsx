@@ -157,7 +157,7 @@ export default function MethodologyPage() {
             <ul>{c.items.map((i) => <li key={i}>{i}</li>)}</ul>
           </div>
         ))}
-        <p>Full history and the pipeline code are on <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+        {REPO_URL && <p>Full history and the pipeline code are on <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub</a>.</p>}
       </section>
     </main>
   );

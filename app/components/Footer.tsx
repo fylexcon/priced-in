@@ -33,7 +33,7 @@ export function Footer() {
             <Link href="/methodology">Methodology</Link>
             <Link href="/methodology#data-sources">Data sources</Link>
             <Link href="/methodology#status">Status &amp; changelog</Link>
-            <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+            {REPO_URL && <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>}
           </div>
         </nav>
       </div>

@@ -51,6 +51,8 @@ The feedback form (`/api/feedback`) and the "Get updates" signup (`/api/subscrib
 | `FEEDBACK_FROM_EMAIL` | Optional sender, defaults to `Priced In <onboarding@resend.dev>` |
 | `RESEND_AUDIENCE_ID` | Audience that signups are added to |
 
+`PUBLIC_REPO_URL` (optional, build time): the GitHub link in the footer and on the methodology page appears only when this is set, so visitors never hit a 404 while the repository is private.
+
 Both endpoints validate input, drop honeypot submissions, and rate-limit per client in memory. The client address is used only as a hashed in-memory key. A feedback email is optional and only used as reply-to; signup requires an explicit consent tick.
 
 ## How CoinGecko API is used
