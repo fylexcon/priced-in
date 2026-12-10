@@ -37,7 +37,7 @@ Recording fallback: build and run the same snapshot locally using the README. Ke
 
 ## Submission checklist
 
-- [ ] Verify the deployed homepage and event PNG on the production domain. Add the live app link to the README and entry.
+- [x] Verify the deployed homepage and event PNG on the production domain. Add the live app link to the README and entry.
 - [ ] Record the demo, confirm the video is at most three minutes, and add its public link to the README and entry.
 - [ ] Get Selim's go-ahead for public visibility and verify the repository opens while signed out.
 - [ ] Submit the entry with the links and screenshot set.
