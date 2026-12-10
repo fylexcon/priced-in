@@ -47,6 +47,38 @@ async function cg(path, { cache = true } = {}) {
   return { __error: 429 };
 }
 
+// Solana RPC, used only here at build time (the live site makes no RPC calls). Public endpoint by default.
+const RPC = process.env.SOLANA_RPC_URL || env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
+let rpcCalls = 0, rpcFails = 0;
+/** getTransaction with retries + exponential backoff; successful results are cached in data/cache/. */
+async function rpcTx(sig) {
+  const f = new URL(`data/cache/rpc-${createHash("sha1").update(sig).digest("hex")}.json`, root);
+  if (existsSync(f)) return JSON.parse(readFileSync(f, "utf8"));
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (attempt) await sleep(1000 * 2 ** attempt);
+    try {
+      rpcCalls++;
+      const res = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTransaction", params: [sig, { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "finalized" }] }) });
+      if (!res.ok) continue; // 429 / 5xx: back off
+      const j = await res.json();
+      if (j.error) {
+        // -32005/-32007/-32009/-32011-type node errors are transient; a request the node rejects as invalid is not
+        if (j.error.code === -32602 || j.error.code === -32015) { rpcFails++; return { error: `rpc ${j.error.code}: ${j.error.message.slice(0, 80)}` }; }
+        continue;
+      }
+      if (!j.result) return null; // not found
+      const r = j.result;
+      const out = { slot: r.slot, block_time: r.blockTime, ok: r.meta?.err == null, signer: r.transaction?.message?.accountKeys?.[0] ?? null };
+      writeFileSync(f, JSON.stringify(out));
+      await sleep(250);
+      return out;
+    } catch { /* network reset: back off */ }
+  }
+  rpcFails++;
+  return { error: "rpc unavailable after retries" };
+}
+
 // 1. Symbol -> Solana coins, from one /coins/list call.
 const list = await cg("/coins/list?include_platform=true");
 const solBySymbol = new Map();
@@ -152,6 +184,16 @@ for (const n of notices) {
   const split = splitTrades(legs, T, RULES.pre_window_s);
   const preOk = windows.pre.complete, postOk = windows.post.complete;
 
+  // 5. Verify key transactions on Solana: the largest tx of the first buy group after T and the first tx of the top 3 pre-hour senders.
+  const toCheck = [];
+  if (postOk && split.first_buy_after) toCheck.push(["first_buy_after", split.first_buy_after.tx, split.first_buy_after.wallet]);
+  if (preOk) for (const b of split.pre_buyers.slice(0, 3)) toCheck.push(["pre_hour_buyer", b.txs[0], b.wallet]);
+  const rpc_checks = [];
+  for (const [role, tx, sender] of toCheck) {
+    const r = await rpcTx(tx);
+    rpc_checks.push({ role, tx, ...(r || { error: "not found" }), block_time_matches: r?.block_time != null ? (role === "first_buy_after" ? r.block_time > T0 : r.block_time < T0) : null, signer_matches_sender: r?.signer ? r.signer === sender : null });
+  }
+
   const slug = `${n.ticker.toLowerCase()}-upbit-${n.t.slice(0, 10)}`;
   const ev = {
     slug, symbol: n.ticker, name: coin?.name || coinRef.name, coin_id: coinRef.id, exchange: RULES.exchange,
@@ -163,6 +205,7 @@ for (const n of notices) {
     notice_second: postOk ? split.notice_second : null,
     first_buy_after: postOk ? split.first_buy_after : null,
     first_minute: postOk ? split.first_minute : null,
+    rpc_checks, rpc_source: "Solana JSON-RPC getTransaction (finalized)",
     trades_windows: windows, trades_pages: pages, trades_usd_missing: split.usd_missing, trades_skipped_legs: skippedLegs,
     // from T-27h so the candle behind pre_24h (allowed up to 3h stale) is included
     candles: candles.filter((k) => k[0] >= T0 - 86400 - 3 * 3600 && k[0] <= T0 + 21600),
@@ -175,4 +218,5 @@ for (const n of notices) {
 }
 
 writeFileSync(new URL("data/exclusions.json", root), JSON.stringify({ rules: RULES, excluded }, null, 1));
+console.log(`RPC ${RPC.includes("mainnet-beta") ? "public mainnet" : "custom"}: ${rpcCalls} calls, ${rpcFails} txs failed after retries`);
 console.log(`\nkept ${kept.length}, excluded ${excluded.length}; CoinGecko calls ${calls} (cached hits ${cached})`);

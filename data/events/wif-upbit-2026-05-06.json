@@ -948,6 +948,49 @@
   "usd": 972838,
   "same_second_usd": 214656
  },
+ "rpc_checks": [
+  {
+   "role": "first_buy_after",
+   "tx": "62BJ58s5FpXmRJr19GBsvAbYoMvxA1zcKaJAcyQpJL8J6fqGMv7SydXmdbjqQSSPjefmTBqnbz8C8FHtdmW9Pxvu",
+   "slot": 417898027,
+   "block_time": 1778043601,
+   "ok": true,
+   "signer": "4GQeEya6ZTwvXre4Br6ZfDyfe2WQMkcDz2QbkJZazVqS",
+   "block_time_matches": true,
+   "signer_matches_sender": true
+  },
+  {
+   "role": "pre_hour_buyer",
+   "tx": "39guriZVEdfUKWj1R4RiK7XgMdCvssQG1S6Kq4CCytYzfpEhFicFd2UzqCsoYKhwY5KGMnUeFcXRfRUdmyAPQehf",
+   "slot": 417889027,
+   "block_time": 1778040006,
+   "ok": true,
+   "signer": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+   "block_time_matches": true,
+   "signer_matches_sender": true
+  },
+  {
+   "role": "pre_hour_buyer",
+   "tx": "2Q7GGuJ2eHGnhEa7iuiTZZVZYY5xYWh818MQwunXkr67K3DPrbeM38vhtHt48ZcECZe7Pnqg8KHo9fqomRqfp7Lc",
+   "slot": 417889158,
+   "block_time": 1778040057,
+   "ok": true,
+   "signer": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+   "block_time_matches": true,
+   "signer_matches_sender": true
+  },
+  {
+   "role": "pre_hour_buyer",
+   "tx": "26kneZBLqxqagKycJ1SjdkWz3LRcXGNCFCw7ampY2w8iFiEYwgPjHnxPVZfAnHCZy9m72R4Rs7Xy7PT12bxN3c62",
+   "slot": 417889385,
+   "block_time": 1778040148,
+   "ok": true,
+   "signer": "CreQJ2t94QK5dsxUZGXfPJ8Nx7wA9LHr5chxjSMkbNft",
+   "block_time_matches": true,
+   "signer_matches_sender": true
+  }
+ ],
+ "rpc_source": "Solana JSON-RPC getTransaction (finalized)",
  "trades_windows": {
   "pre": {
    "error": null,
@@ -4142,5 +4185,5 @@
   ]
  ],
  "data_source": "CoinGecko API (onchain pool OHLCV, token trades range, coins)",
- "built_at": "2026-12-10T07:22:49.829Z"
+ "built_at": "2026-12-10T07:28:34.336Z"
 }

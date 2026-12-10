@@ -77,6 +77,8 @@ export interface ListingEvent {
   first_buy_after: EventFirstBuyAfter | null;
   first_minute: EventFirstMinute | null;
   trades_windows?: Record<"pre" | "post", { error: number | null; truncated: boolean; complete: boolean }>;
+  /** key txs re-checked on Solana via getTransaction at build time */
+  rpc_checks?: { role: string; tx: string; slot?: number; block_time?: number; ok?: boolean; error?: string; block_time_matches: boolean | null; signer_matches_sender: boolean | null }[];
   trades_pages?: number;
   trades_usd_missing?: number;
   trades_skipped_legs?: number;

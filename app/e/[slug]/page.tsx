@@ -162,6 +162,15 @@ export default async function EventPage({
           ) : (
             <span>First buy after T: n/a</span>
           )}
+          {event.rpc_checks && event.rpc_checks.length > 0 ? (
+            <span title="Each tx re-read from Solana (getTransaction, finalized): succeeded, and its block time is on the stated side of T">
+              Checked on Solana:{" "}
+              <strong>
+                {event.rpc_checks.filter((c) => c.ok && c.block_time_matches).length}/{event.rpc_checks.length}
+              </strong>{" "}
+              key transactions
+            </span>
+          ) : null}
         </div>
       </section>
 
