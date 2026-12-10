@@ -1,6 +1,6 @@
 # Priced In submission draft
 
-**Live app:** https://longtail-analytics.vercel.app  
+**Live app:** https://pricedin-app.vercel.app  
 **Demo video:** to be added after recording  
 **Screenshots:** [Dashboard](../docs/screenshots/dashboard.png) · [Sanctum event](../docs/screenshots/event-sanc.png) · [SANC card](../docs/screenshots/share-card-sanc.png) · [USELESS card](../docs/screenshots/share-card-useless.png)
 

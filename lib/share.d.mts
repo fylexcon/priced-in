@@ -4,6 +4,7 @@ export interface SiteOriginEnv {
   NEXT_PUBLIC_SITE_URL?: string;
   VERCEL_PROJECT_PRODUCTION_URL?: string;
   VERCEL_URL?: string;
+  VERCEL_ENV?: string;
   PORT?: string;
 }
 
@@ -51,6 +52,7 @@ export function describeReturnWindow(
   key: ReturnWindowKey,
   step?: number
 ): string;
+export const CANONICAL_SITE_URL: string;
 export function resolveSiteOrigin(env?: SiteOriginEnv): string;
 export function getEventPagePath(slug: string): string;
 export function getEventCardPath(slug: string): string;

@@ -27,20 +27,17 @@ export function ShareCardActions({
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.location?.origin) {
-      setOrigin(window.location.origin);
+      // Share the canonical domain; only fall back to the current origin for local/dev servers.
+      if (/localhost|127\.0\.0\.1/.test(fallbackOrigin)) setOrigin(window.location.origin);
     }
-  }, []);
+  }, [fallbackOrigin]);
 
   const eventUrl = buildEventUrl(slug, origin);
   const xIntentUrl = buildXIntentUrl(shareText, eventUrl);
   const cardPath = getEventCardPath(slug);
 
   async function handleCopyLink() {
-    const liveOrigin =
-      typeof window !== "undefined" && window.location?.origin
-        ? window.location.origin
-        : origin;
-    const urlToCopy = buildEventUrl(slug, liveOrigin);
+    const urlToCopy = buildEventUrl(slug, origin);
 
     try {
       if (navigator.clipboard?.writeText) {

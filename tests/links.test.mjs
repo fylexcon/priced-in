@@ -73,3 +73,14 @@ test("form endpoints degrade to 'opens soon' without env vars", async () => {
     assert.equal(bad.status, 400, `${p} rejects malformed JSON`);
   }
 });
+
+test("sitemap.xml and robots.txt list every page on one origin", async () => {
+  const sm = await fetch(origin + "/sitemap.xml");
+  assert.equal(sm.status, 200);
+  const xml = await sm.text();
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  for (const p of ["/", "/app", "/methodology", ...slugs.map((s) => `/e/${s}`)]) assert.ok(locs.some((l) => new URL(l).pathname === p), `sitemap has ${p}`);
+  assert.equal(new Set(locs.map((l) => new URL(l).origin)).size, 1, "single origin");
+  const robots = await (await fetch(origin + "/robots.txt")).text();
+  assert.match(robots, /Sitemap: https?:\/\/[^\s]+\/sitemap\.xml/);
+});

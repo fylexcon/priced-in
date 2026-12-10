@@ -6,7 +6,7 @@ The bundled snapshot covers 109 archived notices and includes a 15-token eligibl
 
 **Example:** Sanctum (SANC) moved −0.47% in the hour before archive detection (`2026-11-13 02:25:01 UTC`, with its baseline 5-minute candle closing at `02:15:00 UTC`, `10m 01s` before detection) and +146.67% in the hour after, measured in the CLOUD/USDC pool. [Event data](data/events/sanc-upbit-2026-11-13.json) · [Archive notice record](https://cryptolisting.ws/listings/upbit-spot-listing-sanc-2026-11-13/)
 
-**Live app:** [longtail-analytics.vercel.app](https://longtail-analytics.vercel.app) · **Demo video:** to be added once recorded.  
+**Live app:** [pricedin-app.vercel.app](https://pricedin-app.vercel.app) · **Demo video:** to be added once recorded.  
 Built from scratch during the Long Tail hackathon (from 1 Dec 2026).
 
 ## Screenshots
