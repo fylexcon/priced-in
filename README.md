@@ -49,11 +49,15 @@ The feedback form (`/api/feedback`) and the "Get updates" signup (`/api/subscrib
 | `RESEND_API_KEY` | Both endpoints |
 | `FEEDBACK_TO_EMAIL` | Inbox that receives feedback |
 | `FEEDBACK_FROM_EMAIL` | Optional sender, defaults to `Priced In <onboarding@resend.dev>` |
-| `RESEND_AUDIENCE_ID` | Audience that signups are added to |
+| `RESEND_AUDIENCE_ID` | Audience that receives pending signups |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional shared rate limiter. Also accepts the Vercel integration's `KV_REST_API_URL` and `KV_REST_API_TOKEN`. |
+| `FEEDBACK_DAILY_LIMIT` | Optional cap for feedback emails per 24-hour window. Defaults to 50. |
 
 `PUBLIC_REPO_URL` (optional, build time): the GitHub link in the footer and on the methodology page appears only when this is set, so visitors never hit a 404 while the repository is private.
 
-Both endpoints validate input, drop honeypot submissions, and rate-limit per client in memory. The client address is used only as a hashed in-memory key. A feedback email is optional and only used as reply-to; signup requires an explicit consent tick.
+Both endpoints accept same-origin JSON requests of up to 8 KiB. They validate input, drop honeypot submissions, and rate-limit per client and endpoint using keyed hashes of visitor addresses. The limits and feedback cap are shared when Redis is configured. With credentials left empty they apply per instance. Incomplete credentials or an unavailable Redis server pause submissions.
+
+Resend processes form submissions. A feedback reply address is optional. Update signups require consent and are saved in Resend as unsubscribed pending confirmation. This flow sends no confirmation messages. Confirm addresses before activating them for product updates.
 
 ## How CoinGecko API is used
 

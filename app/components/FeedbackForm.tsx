@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { usePathname } from "next/navigation";
-import { postJson, useEndpointEnabled } from "./useEndpointEnabled";
+import { postJson, useEndpointEnabled, useRetryAfter } from "./useEndpointEnabled";
 
 const LABELS = ["Not useful", "Weak", "OK", "Useful", "Very useful"];
 const FALLBACK_ERROR = "Could not send right now. Please try again later.";
@@ -12,6 +12,7 @@ export function FeedbackForm({ compact = false }: { compact?: boolean }) {
   const pathname = usePathname();
   const id = useId();
   const [enabled, setEnabled] = useEndpointEnabled("/api/feedback");
+  const { retryAfter, setRetryAfter, retryMessage } = useRetryAfter();
   const [rating, setRating] = useState(0);
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
@@ -21,6 +22,7 @@ export function FeedbackForm({ compact = false }: { compact?: boolean }) {
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (sending || retryAfter) return;
     setError("");
     if (rating < 1) return setError("Choose a rating first.");
     if (message.trim().length < 3) return setError("Write at least 3 characters.");
@@ -28,7 +30,8 @@ export function FeedbackForm({ compact = false }: { compact?: boolean }) {
     setSending(true);
     const r = await postJson("/api/feedback", { rating, message, email, page: pathname, website });
     setSending(false);
-    if (r.status === 503) return setEnabled(false);
+    if (r.unavailable) return setEnabled(false);
+    if (r.retryAfter) return setRetryAfter(r.retryAfter);
     if (!r.ok) return setError(r.error || FALLBACK_ERROR);
     setSent(true);
   }
@@ -70,15 +73,16 @@ export function FeedbackForm({ compact = false }: { compact?: boolean }) {
       <textarea id={`${id}-msg`} name="message" rows={compact ? 3 : 4} maxLength={2000} value={message} onChange={(e) => setMessage(e.target.value)} required />
       <label htmlFor={`${id}-email`} className="feedback-label">Email <span className="optional">(optional, only to reply to you)</span></label>
       <input id={`${id}-email`} name="email" type="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} />
+      <p className="feedback-note">Messages and optional reply emails are processed by Resend.</p>
       {/* Honeypot: hidden from people and assistive tech; submissions that fill it are dropped server-side. */}
       <div className="hp" aria-hidden="true">
         <label htmlFor={`${id}-website`}>Website</label>
         <input id={`${id}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
       <div className="feedback-actions">
-        <button type="submit" className="primary-link" disabled={sending}>{sending ? "Sending…" : "Send feedback"}</button>
+        <button type="submit" className="primary-link" disabled={sending || retryAfter > 0}>{sending ? "Sending…" : "Send feedback"}</button>
       </div>
-      {error && <p className="feedback-error" role="alert">{error}</p>}
+      {(retryMessage || error) && <p className="feedback-error" role="alert">{retryMessage || error}</p>}
     </form>
   );
 }

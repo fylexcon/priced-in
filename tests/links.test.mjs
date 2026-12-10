@@ -20,7 +20,7 @@ before(async () => {
   const port = await freePort();
   origin = `http://localhost:${port}`;
   // Strip form env vars so the test checks the graceful "opens soon" path regardless of local .env.
-  const env = { ...process.env, PORT: String(port), RESEND_API_KEY: "", FEEDBACK_TO_EMAIL: "", RESEND_AUDIENCE_ID: "" };
+  const env = { ...process.env, PORT: String(port), VERCEL: "", RESEND_API_KEY: "", FEEDBACK_TO_EMAIL: "", RESEND_AUDIENCE_ID: "" };
   server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port)], { cwd: root, env, stdio: "ignore" });
   for (let i = 0; i < 100; i++) {
     try { if ((await fetch(origin + "/")).ok) return; } catch { /* not up yet */ }
@@ -67,9 +67,10 @@ test("form endpoints degrade to 'opens soon' without env vars", async () => {
     const g = await fetch(origin + p);
     assert.equal(g.status, 200, p);
     assert.deepEqual(await g.json(), { enabled: false });
-    const r = await fetch(origin + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ rating: 5, message: "hello", email: "a@b.co", consent: true }) });
+    const headers = { origin, "content-type": "application/json" };
+    const r = await fetch(origin + p, { method: "POST", headers, body: JSON.stringify({ rating: 5, message: "hello", email: "a@b.co", consent: true }) });
     assert.equal(r.status, 503, p);
-    const bad = await fetch(origin + p, { method: "POST", headers: { "content-type": "application/json" }, body: "{not json" });
+    const bad = await fetch(origin + p, { method: "POST", headers, body: "{not json" });
     assert.equal(bad.status, 400, `${p} rejects malformed JSON`);
   }
 });

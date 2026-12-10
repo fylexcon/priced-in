@@ -1,12 +1,13 @@
 "use client";
 
 import { useId, useState } from "react";
-import { postJson, useEndpointEnabled } from "./useEndpointEnabled";
+import { postJson, useEndpointEnabled, useRetryAfter } from "./useEndpointEnabled";
 
 /** "Get updates" signup: one email field plus explicit consent, posted to /api/subscribe (Resend audience). */
 export function SubscribeForm() {
   const id = useId();
   const [enabled, setEnabled] = useEndpointEnabled("/api/subscribe");
+  const { retryAfter, setRetryAfter, retryMessage } = useRetryAfter();
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [sending, setSending] = useState(false);
@@ -15,14 +16,17 @@ export function SubscribeForm() {
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (sending || retryAfter) return;
     setError("");
-    if (!/^\S+@\S+\.\S{2,}$/.test(email.trim())) return setError("Enter a valid email address.");
+    const emailInput = e.currentTarget.elements.namedItem("email") as HTMLInputElement;
+    if (!emailInput.validity.valid) return setError("Enter a valid email address.");
     if (!consent) return setError("Tick the box to confirm you want product update emails.");
     const website = String(new FormData(e.currentTarget).get("website") ?? "");
     setSending(true);
     const r = await postJson("/api/subscribe", { email, consent, website });
     setSending(false);
-    if (r.status === 503) return setEnabled(false);
+    if (r.unavailable) return setEnabled(false);
+    if (r.retryAfter) return setRetryAfter(r.retryAfter);
     if (!r.ok) return setError(r.error || "Could not sign you up right now. Please try again later.");
     setDone(true);
   }
@@ -39,8 +43,8 @@ export function SubscribeForm() {
   if (done) {
     return (
       <div className="subscribe-card" role="status">
-        <p className="feedback-title">You&apos;re on the list.</p>
-        <p className="feedback-note">We only email product updates. Every email has an unsubscribe link.</p>
+        <p className="feedback-title">Sign-up saved. Confirmation is pending.</p>
+        <p className="feedback-note">We&apos;ll ask you to confirm before we email you. Emails are processed by Resend.</p>
       </div>
     );
   }
@@ -49,17 +53,17 @@ export function SubscribeForm() {
       <label htmlFor={`${id}-email`} className="feedback-label">Email</label>
       <div className="subscribe-row">
         <input id={`${id}-email`} name="email" type="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <button type="submit" className="primary-link" disabled={sending}>{sending ? "Signing up…" : "Get updates"}</button>
+        <button type="submit" className="primary-link" disabled={sending || retryAfter > 0}>{sending ? "Signing up…" : "Get updates"}</button>
       </div>
       <label className="consent">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-        <span>Email me product updates. We only email product updates; unsubscribe any time.</span>
+        <span>I want product updates after I confirm. Resend processes my email address.</span>
       </label>
       <div className="hp" aria-hidden="true">
         <label htmlFor={`${id}-website`}>Website</label>
         <input id={`${id}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
-      {error && <p className="feedback-error" role="alert">{error}</p>}
+      {(retryMessage || error) && <p className="feedback-error" role="alert">{retryMessage || error}</p>}
     </form>
   );
 }

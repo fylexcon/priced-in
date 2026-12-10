@@ -1,8 +1,7 @@
-import { createRateLimiter, feedbackConfig, handleFeedback } from "@/lib/feedback.mjs";
-import { enabledResponse, handleFormPost } from "@/lib/form-route";
+import { feedbackConfig, handleFeedback } from "@/lib/feedback.mjs";
+import { enabledResponse, handleFormPost } from "@/lib/form-route.mjs";
 
 // Server-only: RESEND_API_KEY, FEEDBACK_TO_EMAIL, FEEDBACK_FROM_EMAIL are read here and never reach the browser.
-const allow = createRateLimiter();
 
 /** Lets the widget show "opens soon" instead of a form that can't send. */
 export async function GET() {
@@ -10,5 +9,5 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  return handleFormPost(request, (body, deps) => handleFeedback(body, deps), allow);
+  return handleFormPost(request, "feedback", handleFeedback);
 }
