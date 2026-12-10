@@ -43,8 +43,10 @@ export default function RootLayout({
           <header className="topbar">
             <Link href="/" className="wordmark">Priced In</Link>
             <nav aria-label="Site">
-              <Link href="/#methodology">Methodology</Link>
-              <Link href="/app">Explore events <span aria-hidden="true">↗</span></Link>
+              <Link href="/#how-it-works" className="nav-optional">How it works</Link>
+              <Link href="/methodology">Methodology</Link>
+              <Link href="/#faq" className="nav-optional">FAQ</Link>
+              <Link href="/app" className="nav-cta">Events <span aria-hidden="true">→</span></Link>
             </nav>
           </header>
           <div className="main-wrap">{children}</div>

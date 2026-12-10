@@ -1,0 +1,69 @@
+// Crawls the built site: every internal link, image and stylesheet must return 200,
+// key routes are asserted explicitly, unknown paths must 404, and the form endpoints
+// must report "opens soon" (not crash) when their env vars are missing.
+// Needs a production build first: `npm run build && npm run test:links`.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { existsSync, readdirSync } from "node:fs";
+import { createServer } from "node:net";
+import { crawl } from "../lib/crawl.mjs";
+
+const root = new URL("../", import.meta.url);
+const slugs = readdirSync(new URL("data/events/", root)).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
+let server, origin;
+
+const freePort = () => new Promise((res) => { const s = createServer().listen(0, () => { const { port } = s.address(); s.close(() => res(port)); }); });
+
+before(async () => {
+  assert.ok(existsSync(new URL(".next/BUILD_ID", root)), "run `npm run build` before the link test");
+  const port = await freePort();
+  origin = `http://localhost:${port}`;
+  // Strip form env vars so the test checks the graceful "opens soon" path regardless of local .env.
+  const env = { ...process.env, PORT: String(port), RESEND_API_KEY: "", FEEDBACK_TO_EMAIL: "", RESEND_AUDIENCE_ID: "" };
+  server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port)], { cwd: root, env, stdio: "ignore" });
+  for (let i = 0; i < 100; i++) {
+    try { if ((await fetch(origin + "/")).ok) return; } catch { /* not up yet */ }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  throw new Error("next start did not come up");
+});
+
+after(() => server?.kill());
+
+test("every internal link, image and stylesheet reachable from the site returns 200", async () => {
+  const { pages, failures } = await crawl(origin, ["/", "/app", "/methodology"]);
+  assert.deepEqual(failures, []);
+  for (const s of slugs) assert.equal(pages.get(`/e/${s}`), 200, `event page /e/${s} is linked and returns 200`);
+  assert.ok(pages.size > slugs.length + 10, `crawled ${pages.size} URLs`);
+});
+
+test("explicit routes: pages, share cards, OG images", async () => {
+  const paths = ["/", "/app", "/methodology", "/opengraph-image", ...slugs.flatMap((s) => [`/e/${s}`, `/e/${s}/opengraph-image`])];
+  for (const p of paths) {
+    const r = await fetch(origin + p, { redirect: "manual" });
+    assert.equal(r.status, 200, p);
+    if (p.endsWith("opengraph-image")) assert.equal(r.headers.get("content-type"), "image/png", p);
+    await r.arrayBuffer();
+  }
+});
+
+test("unknown pages and events return the branded 404", async () => {
+  for (const p of ["/does-not-exist", "/e/not-a-real-event"]) {
+    const r = await fetch(origin + p);
+    assert.equal(r.status, 404, p);
+    assert.match(await r.text(), /Page not found/);
+  }
+});
+
+test("form endpoints degrade to 'opens soon' without env vars", async () => {
+  for (const p of ["/api/feedback", "/api/subscribe"]) {
+    const g = await fetch(origin + p);
+    assert.equal(g.status, 200, p);
+    assert.deepEqual(await g.json(), { enabled: false });
+    const r = await fetch(origin + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ rating: 5, message: "hello", email: "a@b.co", consent: true }) });
+    assert.equal(r.status, 503, p);
+    const bad = await fetch(origin + p, { method: "POST", headers: { "content-type": "application/json" }, body: "{not json" });
+    assert.equal(bad.status, 400, `${p} rejects malformed JSON`);
+  }
+});

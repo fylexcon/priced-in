@@ -4,13 +4,10 @@ import { getAllEvents, getExclusions, getStats, type ListingEvent } from "@/lib/
 import { formatSignedPercent, formatUsd } from "@/lib/format";
 import { describeBaselineCandle } from "@/lib/share.mjs";
 import { CoinGeckoBadge } from "./components/Footer";
+import { FeedbackForm } from "./components/FeedbackForm";
+import { SubscribeForm } from "./components/SubscribeForm";
+import { COINGECKO_ENDPOINTS, DEMO_VIDEO_URL } from "@/lib/site";
 
-const endpoints = [
-  ["Token pools", "/onchain/networks/solana/tokens/{mint}/pools", "Find candidate Solana DEX pools."],
-  ["Hourly OHLCV", "/onchain/networks/solana/pools/{pool}/ohlcv/hour", "Rank the returned pools by completed hourly USD volume."],
-  ["Five-minute OHLCV", "/onchain/networks/solana/pools/{pool}/ohlcv/minute", "Measure price paths and returns using five-minute candles."],
-  ["Historical trades", "/onchain/networks/solana/tokens/{mint}/trades/range", "Measure buys across Solana pools using net token gains per transaction."],
-];
 
 function PriceTrace({ event, id }: { event: ListingEvent; id: string }) {
   const detection = Date.parse(event.t) / 1000;
@@ -57,7 +54,10 @@ export default function HomePage() {
         <div className="hero-copy">
           <h1>Was it already<br /> priced in?</h1>
           <p>See how Solana DEX prices moved around Upbit spot listing archive detection.</p>
-          <Link href="/app" className="primary-link">Explore events <span aria-hidden="true">↗</span></Link>
+          <div className="hero-ctas">
+            <Link href="/app" className="primary-link">Explore events <span aria-hidden="true">→</span></Link>
+            <Link href="/methodology" className="secondary-link">Read the methodology</Link>
+          </div>
         </div>
         <figure className="hero-market">
           <div className="hero-metrics">
@@ -76,13 +76,14 @@ export default function HomePage() {
         <div><dt>Eligible events</dt><dd>{stats.count}</dd></div>
         <div><dt>Paired events</dt><dd>{stats.comparableCount}</dd></div>
       </dl>
-      <section className="landing-section" id="methodology">
+      <section className="landing-section" id="how-it-works">
         <h2>How it works</h2>
         <ol className="method-steps">
           <li><h3>Find the notice</h3><p>Use the time CryptoListing.ws detected each Upbit spot listing notice as the reference point.</p></li>
           <li><h3>Find the market</h3><p>Match the token to a Solana mint and rank CoinGecko’s three returned pools by pre-detection volume.</p></li>
           <li><h3>Measure both sides</h3><p>Compare completed five-minute candles and trace onchain buys around archive detection.</p></li>
         </ol>
+        <p className="section-more"><Link href="/methodology">Full methodology, limits and exclusions <span aria-hidden="true">→</span></Link></p>
       </section>
       {featured && (
         <section className="landing-section featured-event">
@@ -94,7 +95,7 @@ export default function HomePage() {
               <div><dt>1h after</dt><dd>{formatSignedPercent(featured.returns.post_1h)}</dd></div>
             </dl>
             {baseline && <p>Baseline 5m candle closed at {baseline.closeUtc} ({baseline.ageText} before archive detection).</p>}
-            <Link href={`/e/${featured.slug}`} className="primary-link">Open Sanctum event <span aria-hidden="true">↗</span></Link>
+            <Link href={`/e/${featured.slug}`} className="primary-link">Open Sanctum event <span aria-hidden="true">→</span></Link>
           </div>
           <figure>
             <PriceTrace event={featured} id="featured-fill" />
@@ -102,25 +103,45 @@ export default function HomePage() {
           </figure>
         </section>
       )}
-      <section className="landing-section">
-        <h2>Product demo</h2>
-        <div className="demo-frame"><span aria-hidden="true">▷</span><p>Demo video coming soon</p></div>
-      </section>
+      {DEMO_VIDEO_URL && (
+        <section className="landing-section">
+          <h2>Product demo</h2>
+          <div className="demo-frame"><iframe src={DEMO_VIDEO_URL} title="Priced In demo video" loading="lazy" allowFullScreen /></div>
+        </section>
+      )}
       <section className="landing-section" id="data">
         <div className="landing-section-head"><h2>Data</h2><CoinGeckoBadge /></div>
         <dl className="endpoint-list">
-          {endpoints.map(([label, path, description]) => (
-            <div key={path}><dt>{label}</dt><dd><p>{description}</p><code>{path}</code></dd></div>
+          {COINGECKO_ENDPOINTS.map(({ label, path, use }) => (
+            <div key={path}><dt>{label}</dt><dd><p>{use}</p><code>{path}</code></dd></div>
           ))}
         </dl>
+        <p className="section-more">Plus the CryptoListing.ws notice archive and Solana RPC checks. <Link href="/methodology#data-sources">All sources <span aria-hidden="true">→</span></Link></p>
       </section>
-      <section className="landing-section faq">
+      <section className="landing-section faq" id="faq">
         <h2>Frequently asked questions</h2>
+        <details><summary>What does Priced In measure?</summary><p>For each Upbit spot listing of a Solana token, how the token&apos;s main Solana DEX pool price moved in equal windows before and after the notice was detected, and how much onchain buying happened around that moment. It describes past timing. It does not predict anything.</p></details>
+        <details><summary>Where does the data come from?</summary><p>Notice times come from the CryptoListing.ws archive. Token matching, pools, price candles and historical trades come from the CoinGecko API. Selected transactions are re-checked on Solana mainnet. Everything is computed once from a fixed snapshot; the site makes no live calls. See <Link href="/methodology#data-sources">data sources</Link>.</p></details>
         <details><summary>What does archive detection mean?</summary><p>T is the timestamp when CryptoListing.ws detected the Upbit spot listing notice in its archive. The exchange’s signed publish timestamp is unavailable.</p></details>
         <details><summary>How are the returns calculated?</summary><p>Returns use completed five-minute candles at each cutoff, up to 30 minutes stale at one-hour cutoffs and three hours at 24 hours. The baseline closes before the candle containing T. Each event shows the baseline age and exact candle close spans.</p></details>
         <details><summary>Which events are included in the medians?</summary><p>The paired comparison uses {stats.comparableCount} events with both one-hour windows. The median after archive detection across all {stats.post1hCount} events with that window is {formatSignedPercent(stats.medianPost1hAll)}.</p></details>
         <details><summary>Where can the sample miss activity?</summary><p>Token matching uses current CoinGecko coin and Upbit ticker state. Pool selection ranks only CoinGecko’s top three currently returned Solana pools, with a minimum of {formatUsd(exclusions.rules.min_pre24h_pool_volume_usd)} in pre-detection volume. Delisted markets and historical pools outside that shortlist can be missed.</p></details>
         <details><summary>Can a buy establish prior knowledge?</summary><p>Trading records show timing. Buys in the block second containing T cannot be ordered relative to archive detection. Buying before an announcement is not proof of prior knowledge.</p></details>
+        <details><summary>How fresh is the data?</summary><p>The current snapshot covers {archiveSnapshot.notice_count} archived Upbit notices and was built on {archiveSnapshot.built_at.slice(0, 10)}. It is rebuilt manually; the <Link href="/methodology#status">status section</Link> lists the build time and changes.</p></details>
+        <details><summary>Is this financial advice?</summary><p>No. Priced In is a research tool about the timing of past moves in a small sample. It is not a trading signal, and nothing here is a recommendation to buy or sell anything.</p></details>
+        <details><summary>Why only Solana and only Upbit?</summary><p>Upbit notices are a clear, timestamped event, and Solana DEX trades are public and fine-grained enough to measure around them. Other exchanges and chains are not covered yet.</p></details>
+      </section>
+      <section className="landing-section contact-grid" id="feedback">
+        <div>
+          <h2>Didn&apos;t find your answer?</h2>
+          <p>Tell us what is unclear, wrong or missing. A rating and a short message are enough.</p>
+          <FeedbackForm />
+        </div>
+        <div id="updates">
+          <h2 className="h2-small">Get updates</h2>
+          <p>Hear when new listings, exchanges or chains are added.</p>
+          <SubscribeForm />
+        </div>
       </section>
     </main>
   );

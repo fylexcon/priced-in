@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import { getAllEvents, getExclusions, getStats } from "@/lib/events";
+import { FeedbackForm } from "../components/FeedbackForm";
 import {
   formatSignedPercent,
   formatUsd,
@@ -7,6 +10,11 @@ import {
 } from "@/lib/format";
 import { PairedReturnsChart } from "./PairedReturnsChart";
 import { EventsTable, type EventTableRow } from "../components/EventsTable";
+
+export const metadata: Metadata = {
+  title: "Listing events — Priced In",
+  description: "Every eligible Upbit spot listing of a Solana token, with DEX price moves before and after archive detection.",
+};
 
 export default function DashboardPage() {
   const events = getAllEvents();
@@ -187,6 +195,15 @@ export default function DashboardPage() {
         <p className="caveat">
           Buying before an announcement is not proof of prior knowledge.
         </p>
+        <p><Link href="/methodology">Full methodology, limits and changelog →</Link></p>
+      </section>
+
+      <section className="section" id="feedback" aria-labelledby="app-feedback-title">
+        <div className="section-head">
+          <h2 id="app-feedback-title">Feedback</h2>
+          <span className="section-hint">Spotted something wrong or missing? Tell us.</span>
+        </div>
+        <FeedbackForm compact />
       </section>
     </main>
   );

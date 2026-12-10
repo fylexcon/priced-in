@@ -34,6 +34,25 @@ Open [localhost:3000](http://localhost:3000). Try the [Sanctum event](http://loc
 
 The app, charts, and share cards build from committed JSON listed in `data/snapshot.json` (and filtered against `data/exclusions.json`). They work without credentials or CoinGecko and Solana RPC calls at visit time. To rebuild the dataset, copy `.env.example` to `.env`, set `COINGECKO_API_KEY` to a key with access to the historical onchain endpoints, and run `npm run data` before building the app. Partial `--only` runs and runs with upstream/schema failures never overwrite `data/exclusions.json` or `data/snapshot.json`. `SOLANA_RPC_URL` can point to a private endpoint and defaults to Solana's public mainnet endpoint. A Helius URL can include the Helius key. Keep both values private. `npm run notices` fetches and validates the available Upbit archive notices into the input JSON ahead of a refresh. [Environment template](.env.example) · [Pipeline](scripts/build-events.mjs) · [Notice fetcher](scripts/fetch-notices.mjs) · [Snapshot manifest](data/snapshot.json)
 
+### Tests
+
+- `npm test`: unit tests (returns math, pipeline guards, share cards, feedback and signup endpoints with the Resend API mocked, link crawler).
+- `npm run test:links`: after `npm run build`, starts the production server and crawls every internal link, image, event page and share card, checks the 404 page, and checks that the form endpoints degrade without env vars.
+- `npm run check`: all of the above.
+
+### Feedback and update emails
+
+The feedback form (`/api/feedback`) and the "Get updates" signup (`/api/subscribe`) send through [Resend](https://resend.com). Set these server-side env vars (never `NEXT_PUBLIC_`); without them the forms show an "opens soon" state:
+
+| Variable | Used for |
+|---|---|
+| `RESEND_API_KEY` | Both endpoints |
+| `FEEDBACK_TO_EMAIL` | Inbox that receives feedback |
+| `FEEDBACK_FROM_EMAIL` | Optional sender, defaults to `Priced In <onboarding@resend.dev>` |
+| `RESEND_AUDIENCE_ID` | Audience that signups are added to |
+
+Both endpoints validate input, drop honeypot submissions, and rate-limit per client in memory. The client address is used only as a hashed in-memory key. A feedback email is optional and only used as reply-to; signup requires an explicit consent tick.
+
 ## How CoinGecko API is used
 
 The pipeline matches listing tickers to Solana mints via CoinGecko's coin list and confirms that the matched coin has an Upbit ticker. It ranks up to three returned pools by completed hourly USD volume in the day before archive detection and requires at least $1,000 of volume in the selected pool. The event chart and returns come from that pool's five-minute OHLCV candles. Historical trades for the mint across Solana pools provide transaction-level buy counts and USD volume. The pipeline combines legs by signature and counts net token gains as buys. [Pipeline](scripts/build-events.mjs) · [Return and trade calculations](lib/returns.mjs)
