@@ -37,7 +37,7 @@ Website: [pricedin-app.vercel.app](https://pricedin-app.vercel.app) · **Powered
 
 - **Real data, not a mockup.** The committed snapshot covers **109** archived notices, **15** included events with their 5-minute candles and buys, and **94** exclusions with reasons ([`data/`](data)). The pipeline re-read **59** key transactions on Solana mainnet, and all 59 succeeded on the stated side of `T`.
 - **Tested.** **57** unit tests cover the return math, pipeline guards, notice parsing, share cards and the form endpoints (`npm test`), plus a link crawl of the production build that opens every event page and share card (`npm run test:links`).
-- **Built in the open.** [23 commits](https://github.com/fylexcon/priced-in/commits/main) and [1 merged pull request](https://github.com/fylexcon/priced-in/pulls?q=is%3Apr+is%3Amerged) since Dec 10, with the research, kill tests and build plan in [`research/`](research).
+- **Built in the open.** [25+ commits](https://github.com/fylexcon/priced-in/commits/main) and [2 merged pull requests](https://github.com/fylexcon/priced-in/pulls?q=is%3Apr+is%3Amerged) since Dec 10, with the research, kill tests and build plan in [`research/`](research).
 
 ## Architecture
 
