@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { formatSignedPercent } from "@/lib/format";
 import type { EventTableRow } from "../components/EventsTable";
 
@@ -20,15 +21,15 @@ export function PairedReturnsChart({ rows }: { rows: EventTableRow[] }) {
         <figcaption>Each line connects one event’s returns before and after archive detection. Exact values are in the table above.</figcaption>
         <div className="paired-chart-scale">
           <svg className="paired-plot" viewBox={`0 0 600 ${height}`} role="img" aria-label={`Paired returns for ${paired.length} events on a shared scale`}>
-            <line x1={scale(0)} x2={scale(0)} y1="0" y2={height} stroke="#766787" strokeDasharray="3 4" />
+            <line className="paired-zero" x1={scale(0)} x2={scale(0)} y1="0" y2={height} stroke="#766787" strokeDasharray="3 4" />
             {paired.map(({ symbol, pre, post }, index) => {
               const y = 10 + index * 11;
               return (
-                <g key={symbol}>
+                <g key={symbol} className="paired-row" style={{ "--i": index } as CSSProperties}>
                   <title>{`${symbol}: ${formatSignedPercent(pre)} before, ${formatSignedPercent(post)} after`}</title>
-                  <line x1={scale(pre)} x2={scale(post)} y1={y} y2={y} stroke="#796493" />
-                  <circle cx={scale(pre)} cy={y} r="3" fill="#dcd3e7" />
-                  <circle cx={scale(post)} cy={y} r="3" fill="#c1a7ff" />
+                  <line className="paired-link" x1={scale(pre)} x2={scale(post)} y1={y} y2={y} stroke="#796493" pathLength="1" />
+                  <circle className="paired-pre" cx={scale(pre)} cy={y} r="3" fill="#dcd3e7" />
+                  <circle className="paired-post" cx={scale(post)} cy={y} r="3" fill="#c1a7ff" />
                 </g>
               );
             })}

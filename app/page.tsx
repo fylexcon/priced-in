@@ -24,6 +24,11 @@ function PriceTrace({ event, id }: { event: ListingEvent; id: string }) {
     y: 174 - (close - min) / range * 143,
   }));
   const line = points.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  // The close nearest archive detection; marked once by a fading ring when the chart draws in.
+  const key = points.reduce<{ x: number; y: number } | null>(
+    (best, point) => (!best || Math.abs(point.x - 290) < Math.abs(best.x - 290) ? point : best),
+    null
+  );
   return (
     <svg className="price-trace" viewBox="0 0 580 202" role="img" aria-label="Sanctum five-minute candle closes from two hours before to two hours after archive detection">
       <defs>
@@ -33,9 +38,10 @@ function PriceTrace({ event, id }: { event: ListingEvent; id: string }) {
         </linearGradient>
       </defs>
       {[0, 40, 80, 120, 160, 200].map((y) => <line key={y} x1="0" x2="580" y1={y} y2={y} stroke="currentColor" />)}
-      {line && <polygon points={`${points[0].x},201 ${line} ${points.at(-1)?.x},201`} fill={`url(#${id})`} />}
+      {line && <polygon className="trace-area" points={`${points[0].x},201 ${line} ${points.at(-1)?.x},201`} fill={`url(#${id})`} />}
       <line className="trace-detection" x1="290" x2="290" y1="0" y2="201" stroke="#c8a7ff" strokeWidth="2" />
       <polyline className="trace-price" points={line} pathLength="1" fill="none" stroke="#b288ff" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      {key && <circle className="trace-key" cx={key.x.toFixed(1)} cy={key.y.toFixed(1)} r="6" fill="none" stroke="#d9c2ff" strokeWidth="2" opacity="0" aria-hidden="true" />}
     </svg>
   );
 }

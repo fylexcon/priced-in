@@ -989,7 +989,8 @@ body { font-family: var(--font-inter), system-ui, sans-serif; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
 .dashboard h1 { font-size: clamp(2.6rem, 4.2vw, 3.8rem); }
@@ -1103,29 +1104,205 @@ body { font-family: var(--font-inter), system-ui, sans-serif; }
 .changelog-entry h3 { font: 600 .95rem var(--mono); color: var(--link); margin: 10px 0 4px; }
 .demo-frame iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .landing-hero .hero-copy,
-  .landing-hero .hero-market,
-  .dashboard .stat-tile {
-    animation: archive-enter 420ms ease-out both;
-  }
-  .landing-hero .hero-market { animation-delay: 80ms; }
-  .dashboard .stat-tile:nth-child(2) { animation-delay: 45ms; }
-  .dashboard .stat-tile:nth-child(3) { animation-delay: 90ms; }
-  .dashboard .stat-tile:nth-child(4) { animation-delay: 135ms; }
-  .hero-market .trace-price {
-    stroke-dasharray: 1 1;
-    animation: archive-trace 640ms 180ms cubic-bezier(.23,.64,.37,1) both;
-  }
+/* ---- Motion ----
+   Everything below runs only when the visitor allows motion. Scroll-reveal and
+   chart wait states use classes that JS adds, so content is never hidden without JS. */
+:root {
+  --ease-out-expo: cubic-bezier(.19, 1, .22, 1);
+  --ease-draw: cubic-bezier(.45, .05, .25, 1);
+  --hover-ms: 300ms;
 }
 
-@keyframes archive-enter {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+@view-transition { navigation: auto; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Page change: a short crossfade of the page body (header and footer stay put). */
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 240ms; }
+  ::view-transition-old(.page-fade) { animation: motion-fade-out 180ms ease-in both; }
+  ::view-transition-new(.page-fade) { animation: motion-fade-in 300ms var(--ease-out-expo) 40ms both; }
+
+  /* Entrances: hero copy first, the visual 140 ms later. */
+  .landing-hero .hero-copy > *,
+  .landing-hero .hero-market,
+  .archive-strip,
+  .dashboard .site-header h1,
+  .dashboard .site-subtitle,
+  .dashboard .stat-tile,
+  .event-page > .back-link,
+  .event-page > .detail-header,
+  .event-page > .chart-card,
+  .doc-page > .section-label,
+  .doc-page > h1,
+  .doc-page > .doc-lead,
+  .doc-page > .doc-toc {
+    animation: motion-enter 850ms var(--ease-out-expo) both;
+  }
+  .landing-hero .hero-copy > :nth-child(2) { animation-delay: 70ms; }
+  .landing-hero .hero-copy > :nth-child(3) { animation-delay: 140ms; }
+  .landing-hero .hero-market { animation-duration: 900ms; animation-delay: 140ms; }
+  .archive-strip { animation-delay: 320ms; }
+  .dashboard .site-subtitle { animation-delay: 70ms; }
+  .dashboard .stat-tile:nth-child(1) { animation-delay: 140ms; }
+  .dashboard .stat-tile:nth-child(2) { animation-delay: 240ms; }
+  .dashboard .stat-tile:nth-child(3) { animation-delay: 340ms; }
+  .dashboard .stat-tile:nth-child(4) { animation-delay: 440ms; }
+  .event-page > .detail-header { animation-delay: 60ms; }
+  .event-page > .chart-card { animation-delay: 140ms; }
+  .doc-page > h1 { animation-delay: 60ms; }
+  .doc-page > .doc-lead { animation-delay: 120ms; }
+  .doc-page > .doc-toc { animation-delay: 180ms; }
+
+  /* Scroll-reveal, added by JS once per element. */
+  .reveal { opacity: 0; transform: translate3d(0, 24px, 0); }
+  .reveal.is-revealed {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 800ms var(--ease-out-expo) var(--reveal-delay, 0ms),
+      transform 900ms var(--ease-out-expo) var(--reveal-delay, 0ms);
+  }
+
+  /* Price trace: the line draws in, then the detection level and fill appear,
+     then the close nearest detection pulses once. The hero plays on load; the
+     featured chart waits (paused) until it scrolls into view. */
+  .hero-market .price-trace .trace-price,
+  .price-trace.chart-wait .trace-price {
+    stroke-dasharray: 1 1;
+    animation: motion-draw 1500ms var(--ease-draw) 380ms both;
+  }
+  .hero-market .price-trace .trace-area,
+  .price-trace.chart-wait .trace-area { animation: motion-fade-in 700ms ease-out 1300ms both; }
+  .hero-market .price-trace .trace-detection,
+  .price-trace.chart-wait .trace-detection {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: motion-rise 700ms var(--ease-out-expo) 1450ms both;
+  }
+  .hero-market .price-trace .trace-key,
+  .price-trace.chart-wait .trace-key {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: motion-pulse 1100ms ease-out 1950ms both;
+  }
+  .landing-hero .hero-market::after {
+    transform-origin: 50% 100%;
+    animation: motion-rise 800ms var(--ease-out-expo) 1400ms both;
+  }
+  .price-trace.chart-wait :is(.trace-price, .trace-area, .trace-detection, .trace-key) { animation-play-state: paused; }
+  .price-trace.chart-wait.chart-play :is(.trace-price, .trace-area, .trace-detection, .trace-key) { animation-play-state: running; }
+
+  /* Paired returns: each event's line draws from before to after, its end dot
+     lands, then the zero line pulses once. */
+  .paired-plot.chart-wait .paired-zero {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: motion-fade-in 500ms ease-out both, motion-stroke-pulse 900ms ease-in-out 1700ms 1 both;
+  }
+  .paired-plot.chart-wait .paired-link {
+    stroke-dasharray: 1 1;
+    animation: motion-draw 700ms var(--ease-draw) calc(200ms + var(--i, 0) * 18ms) both;
+  }
+  .paired-plot.chart-wait :is(.paired-pre, .paired-post) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: motion-dot 420ms var(--ease-out-expo) calc(200ms + var(--i, 0) * 18ms) both;
+  }
+  .paired-plot.chart-wait .paired-post { animation-delay: calc(820ms + var(--i, 0) * 18ms); }
+  .paired-plot.chart-wait :is(.paired-zero, .paired-link, .paired-pre, .paired-post) { animation-play-state: paused; }
+  .paired-plot.chart-wait.chart-play :is(.paired-zero, .paired-link, .paired-pre, .paired-post) { animation-play-state: running; }
+
+  /* Candle chart (canvas): a cover wipes away left to right, then the
+     detection legend mark pulses once. */
+  .chart-canvas { position: relative; }
+  .chart-canvas.chart-wait::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: #15111f;
+    transform-origin: 100% 50%;
+    pointer-events: none;
+    animation: motion-wipe 1500ms var(--ease-draw) 200ms both paused;
+  }
+  .chart-canvas.chart-wait.chart-play::after { animation-play-state: running; }
+  .chart-card:has(.chart-play) .legend-line { animation: motion-thicken 900ms ease-in-out 1750ms 1 both; }
+
+  /* Hover and press. */
+  .primary-link,
+  .share-btn,
+  .chart-btn,
+  .back-link,
+  .topbar nav a,
+  .secondary-link {
+    transition:
+      transform var(--hover-ms) var(--ease-out-expo),
+      background-color var(--hover-ms) ease,
+      border-color var(--hover-ms) ease,
+      color var(--hover-ms) ease;
+  }
+  .primary-link:hover,
+  .share-btn:hover { transform: translate3d(0, -2px, 0); }
+  .chart-btn:hover { transform: translate3d(0, -1px, 0); }
+  .back-link:hover { transform: translate3d(-3px, 0, 0); }
+  :is(.primary-link, .share-btn, .chart-btn):active { transform: scale(.97); transition-duration: 120ms; }
+
+  :is(.primary-link, .nav-cta, .section-more a) > span[aria-hidden="true"] {
+    display: inline-block;
+    transition: transform 320ms var(--ease-out-expo);
+  }
+  :is(.primary-link, .nav-cta, .section-more a):hover > span[aria-hidden="true"] { transform: translate3d(4px, 0, 0); }
+
+  .ref-link {
+    transition:
+      transform 340ms var(--ease-out-expo),
+      border-color var(--hover-ms) ease,
+      background-color var(--hover-ms) ease;
+  }
+  .ref-link:hover { transform: translate3d(0, -3px, 0); }
+  .ref-link:active { transform: translate3d(0, -1px, 0); transition-duration: 120ms; }
+  .share-preview-link { transition: border-color var(--hover-ms) ease; }
+  .share-preview-img { transition: transform 360ms var(--ease-out-expo); }
+  .share-preview-link:hover .share-preview-img { transform: scale(1.015); }
+
+  tbody tr,
+  tbody td { transition: background-color 280ms ease; }
 }
-@keyframes archive-trace {
+
+@keyframes motion-enter {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes motion-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes motion-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes motion-draw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
+}
+@keyframes motion-rise {
+  from { opacity: 0; transform: scaleY(0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes motion-pulse {
+  0% { opacity: 0; transform: scale(.4); }
+  25% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2.6); }
+}
+@keyframes motion-stroke-pulse {
+  0%, 100% { transform: none; }
+  45% { transform: scale(2.4, 1); }
+}
+@keyframes motion-thicken {
+  0%, 100% { transform: none; }
+  45% { transform: scale(1, 2.2); }
+}
+@keyframes motion-dot {
+  from { opacity: 0; transform: scale(0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes motion-wipe {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
 }
 
 @media (max-width: 760px) {
