@@ -1166,10 +1166,11 @@ body { font-family: var(--font-inter), system-ui, sans-serif; }
   /* Price trace: the line draws in, then the detection level and fill appear,
      then the close nearest detection pulses once. The hero plays on load; the
      featured chart waits (paused) until it scrolls into view. */
-  .hero-market .price-trace .trace-price,
-  .price-trace.chart-wait .trace-price {
-    stroke-dasharray: 1 1;
-    animation: motion-draw 1500ms var(--ease-draw) 380ms both;
+  .hero-market .price-trace .trace-reveal,
+  .price-trace.chart-wait .trace-reveal {
+    transform-box: fill-box;
+    transform-origin: 0 50%;
+    animation: motion-reveal-x 1500ms var(--ease-draw) 380ms both;
   }
   .hero-market .price-trace .trace-area,
   .price-trace.chart-wait .trace-area { animation: motion-fade-in 700ms ease-out 1300ms both; }
@@ -1189,8 +1190,8 @@ body { font-family: var(--font-inter), system-ui, sans-serif; }
     transform-origin: 50% 100%;
     animation: motion-rise 800ms var(--ease-out-expo) 1400ms both;
   }
-  .price-trace.chart-wait :is(.trace-price, .trace-area, .trace-detection, .trace-key) { animation-play-state: paused; }
-  .price-trace.chart-wait.chart-play :is(.trace-price, .trace-area, .trace-detection, .trace-key) { animation-play-state: running; }
+  .price-trace.chart-wait :is(.trace-reveal, .trace-area, .trace-detection, .trace-key) { animation-play-state: paused; }
+  .price-trace.chart-wait.chart-play :is(.trace-reveal, .trace-area, .trace-detection, .trace-key) { animation-play-state: running; }
 
   /* Paired returns: each event's line draws from before to after, its end dot
      lands, then the zero line pulses once. */
@@ -1299,6 +1300,10 @@ body { font-family: var(--font-inter), system-ui, sans-serif; }
 @keyframes motion-dot {
   from { opacity: 0; transform: scale(0); }
   to { opacity: 1; transform: none; }
+}
+@keyframes motion-reveal-x {
+  from { transform: scaleX(0); }
+  to { transform: none; }
 }
 @keyframes motion-wipe {
   from { transform: scaleX(1); }
