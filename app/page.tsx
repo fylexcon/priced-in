@@ -63,23 +63,25 @@ export default function HomePage() {
       <section className="landing-hero">
         <div className="hero-copy">
           <h1>Was it already<br /> priced in?</h1>
-          <p>See how Solana DEX prices moved around Upbit spot listing archive detection.</p>
+          <p>Compare Solana token prices before and after the archive first saw each Upbit listing notice.</p>
           <div className="hero-ctas">
             <Link href="/app" className="primary-link">Explore events <span aria-hidden="true">→</span></Link>
             <Link href="/methodology" className="secondary-link">Read the methodology</Link>
           </div>
         </div>
-        <figure className="hero-market">
+        <div className="hero-market">
+          <p className="sample-label">Sample medians · {stats.comparableCount} paired events</p>
           <div className="hero-metrics">
             <div><span>Median 1h before</span><strong>{formatSignedPercent(stats.medianPre1h)}</strong></div>
             <div><span>Median 1h after</span><strong>{formatSignedPercent(stats.medianPost1h)}</strong></div>
           </div>
-          {featured && <PriceTrace event={featured} id="hero-fill" />}
-          <figcaption>
-            {stats.comparableCount} paired events in the {stats.count}-token eligible archived sample.
-            {featured && <span>Chart shows Sanctum · center line marks archive detection.</span>}
-          </figcaption>
-        </figure>
+          {featured && (
+            <figure className="hero-example">
+              <figcaption><strong>Example · Sanctum</strong>Five-minute prices. The center line marks when the archive first saw the notice.</figcaption>
+              <PriceTrace event={featured} id="hero-fill" />
+            </figure>
+          )}
+        </div>
       </section>
       <dl className="archive-strip" aria-label="Current dataset snapshot">
         <div><dt>Archived notices</dt><dd>{archiveSnapshot.notice_count}</dd></div>
