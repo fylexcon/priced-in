@@ -1103,6 +1103,31 @@ body { font-family: var(--font-inter), system-ui, sans-serif; }
 .changelog-entry h3 { font: 600 .95rem var(--mono); color: var(--link); margin: 10px 0 4px; }
 .demo-frame iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; }
 
+@media (prefers-reduced-motion: no-preference) {
+  .landing-hero .hero-copy,
+  .landing-hero .hero-market,
+  .dashboard .stat-tile {
+    animation: archive-enter 420ms ease-out both;
+  }
+  .landing-hero .hero-market { animation-delay: 80ms; }
+  .dashboard .stat-tile:nth-child(2) { animation-delay: 45ms; }
+  .dashboard .stat-tile:nth-child(3) { animation-delay: 90ms; }
+  .dashboard .stat-tile:nth-child(4) { animation-delay: 135ms; }
+  .hero-market .trace-price {
+    stroke-dasharray: 1 1;
+    animation: archive-trace 640ms 180ms cubic-bezier(.23,.64,.37,1) both;
+  }
+}
+
+@keyframes archive-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes archive-trace {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
 @media (max-width: 760px) {
   .topbar nav .nav-optional { display: none; }
   .contact-grid, .status-list > div { grid-template-columns: 1fr; }

@@ -35,7 +35,7 @@ function PriceTrace({ event, id }: { event: ListingEvent; id: string }) {
       {[0, 40, 80, 120, 160, 200].map((y) => <line key={y} x1="0" x2="580" y1={y} y2={y} stroke="currentColor" />)}
       {line && <polygon points={`${points[0].x},201 ${line} ${points.at(-1)?.x},201`} fill={`url(#${id})`} />}
       <line className="trace-detection" x1="290" x2="290" y1="0" y2="201" stroke="#c8a7ff" strokeWidth="2" />
-      <polyline points={line} fill="none" stroke="#b288ff" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <polyline className="trace-price" points={line} pathLength="1" fill="none" stroke="#b288ff" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
