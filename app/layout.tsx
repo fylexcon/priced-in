@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { resolveSiteOrigin } from "@/lib/share.mjs";
 import { Footer } from "./components/Footer";
+import { MotionRoot } from "./components/MotionRoot";
 import "./globals.css";
 
 const inter = localFont({ src: "./fonts/inter.woff2", weight: "100 900", variable: "--font-inter" });
@@ -49,8 +51,11 @@ export default function RootLayout({
               <Link href="/app" className="nav-cta">Events <span aria-hidden="true">→</span></Link>
             </nav>
           </header>
-          <div className="main-wrap">{children}</div>
+          <ViewTransition default="page-fade">
+            <div className="main-wrap">{children}</div>
+          </ViewTransition>
           <Footer />
+          <MotionRoot />
         </div>
       </body>
     </html>
