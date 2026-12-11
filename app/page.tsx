@@ -36,11 +36,15 @@ function PriceTrace({ event, id }: { event: ListingEvent; id: string }) {
           <stop stopColor="#a36cff" stopOpacity=".32" />
           <stop offset="1" stopColor="#a36cff" stopOpacity="0" />
         </linearGradient>
+        {/* Wipes the line in from the left; at rest it covers the whole chart. */}
+        <clipPath id={`${id}-reveal`} clipPathUnits="userSpaceOnUse">
+          <rect className="trace-reveal" x="-10" y="-10" width="600" height="222" />
+        </clipPath>
       </defs>
       {[0, 40, 80, 120, 160, 200].map((y) => <line key={y} x1="0" x2="580" y1={y} y2={y} stroke="currentColor" />)}
       {line && <polygon className="trace-area" points={`${points[0].x},201 ${line} ${points.at(-1)?.x},201`} fill={`url(#${id})`} />}
       <line className="trace-detection" x1="290" x2="290" y1="0" y2="201" stroke="#c8a7ff" strokeWidth="2" />
-      <polyline className="trace-price" points={line} pathLength="1" fill="none" stroke="#b288ff" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <polyline className="trace-price" points={line} clipPath={`url(#${id}-reveal)`} fill="none" stroke="#b288ff" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       {key && <circle className="trace-key" cx={key.x.toFixed(1)} cy={key.y.toFixed(1)} r="6" fill="none" stroke="#d9c2ff" strokeWidth="2" opacity="0" aria-hidden="true" />}
     </svg>
   );
