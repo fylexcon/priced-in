@@ -128,13 +128,9 @@ export function PairedReturnsChart({ rows }: { rows: EventTableRow[] }) {
   const largestAfter = paired.reduce((best, item) =>
     item.post > best.post ? item : best
   );
-  const beforeContrastPool =
-    movedMoreBeforeItems.length > 0 ? movedMoreBeforeItems : paired;
-  const strongestBeforeContrast = beforeContrastPool.reduce((best, item) =>
-    item.shift < best.shift ? item : best
-  );
-  const showContrastStrip =
-    largestAfter.slug !== strongestBeforeContrast.slug;
+  const strongestBeforeContrast = movedMoreBeforeItems.length
+    ? movedMoreBeforeItems.reduce((best, item) => item.shift < best.shift ? item : best)
+    : null;
 
   return (
     <section
@@ -155,13 +151,11 @@ export function PairedReturnsChart({ rows }: { rows: EventTableRow[] }) {
 
       <figure className={styles.card}>
         <figcaption className={styles.caption}>
-          Every paired event plotted on one shared percentage scale around the
-          dashed 0% baseline. Open rings mark the 1h move before archive
-          detection; violet dots mark the 1h move after. Select any row to open
-          its 5-minute chart and onchain buys.
+          Each row compares the hour before archive detection (open ring) with the hour after
+          (filled dot). The dashed line marks zero. Select a token to see its chart and buys.
         </figcaption>
 
-        {showContrastStrip && (
+        {strongestBeforeContrast && largestAfter.slug !== strongestBeforeContrast.slug && (
           <div
             className={styles.contrastStrip}
             aria-label="Contrasting events"
@@ -176,7 +170,7 @@ export function PairedReturnsChart({ rows }: { rows: EventTableRow[] }) {
             >
               <span className={styles.contrastMeta}>
                 <span className={styles.contrastLabel}>
-                  Biggest move after detection
+                  Highest return after detection
                 </span>
                 <span className={styles.contrastTitle}>
                   <strong className={styles.contrastSymbol}>
@@ -213,7 +207,7 @@ export function PairedReturnsChart({ rows }: { rows: EventTableRow[] }) {
               <span className={styles.contrastMeta}>
                 <span className={styles.contrastLabel}>
                   {strongestBeforeContrast.post < 0
-                    ? "Moved before, fell after"
+                    ? "Fell after detection"
                     : "Moved more before detection"}
                 </span>
                 <span className={styles.contrastTitle}>

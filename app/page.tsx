@@ -19,6 +19,7 @@ function PriceTrace({ event, id }: { event: ListingEvent; id: string }) {
   const candles = event.candles
     .map(([open, , , , close]) => ({ time: open + 300, close }))
     .filter(({ time }) => Math.abs(time - detection) <= windowSeconds);
+  if (!candles.length) return <p>No five-minute candles in this window.</p>;
   const closes = candles.map(({ close }) => close);
   const min = Math.min(...closes);
   const range = Math.max(...closes) - min || 1;
@@ -86,9 +87,9 @@ export default function HomePage() {
         <div className="hero-copy">
           <span className="study-kicker">Solana · Upbit listing study</span>
           <h1>Was it already<br /> <em>priced in?</em></h1>
-          <p>Compare the hour before and after each Upbit listing notice was detected. See what actually traded on Solana.</p>
+          <p>Did Solana token prices move before the news? Compare the hour before and after the archive detected each Upbit listing notice.</p>
           <div className="hero-ctas">
-            <Link href="/app" className="primary-link">Explore events <span aria-hidden="true">→</span></Link>
+            <Link href="/app" className="primary-link">Explore {stats.count} events <span aria-hidden="true">→</span></Link>
             <Link href="/methodology" className="secondary-link">Read the methodology</Link>
           </div>
           <CoinGeckoBadge />
@@ -121,7 +122,7 @@ export default function HomePage() {
           <div>
             <p className="section-label">Share the evidence</p>
             <h2>{featured.name}</h2>
-            <p>A listing in one image. Take the timing, the returns and the first minute of trading with you.</p>
+            <p>Download the chart with the notice time, one-hour returns and first-minute buys.</p>
             <dl className="featured-returns">
               <div><dt>1h before</dt><dd>{formatSignedPercent(featured.returns.pre_1h)}</dd></div>
               <div><dt>1h after</dt><dd>{formatSignedPercent(featured.returns.post_1h)}</dd></div>
@@ -145,7 +146,7 @@ export default function HomePage() {
       )}
       <section className="landing-section" id="data">
         <div className="landing-section-head"><h2>Data</h2><a className="primary-link" href="/events.csv" download>Download {stats.count} events · CSV ↓</a></div>
-        <p>The export includes the mint, pool, notice time, returns and buys for each listing. Empty cells mean missing data.</p>
+        <p>The export includes the mint, pool, archive detection time, returns and buys for each listing. Empty cells mean missing data.</p>
         <dl className="endpoint-list">
           {COINGECKO_ENDPOINTS.map(({ label, path, use }) => (
             <div key={path}><dt>{label}</dt><dd><p>{use}</p><code>{path}</code></dd></div>

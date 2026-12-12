@@ -204,6 +204,7 @@
 
 .sortGroup {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 3px;
   background: var(--bg);
@@ -677,7 +678,7 @@
 
   .sortBtn {
     font-size: 0.72rem;
-    padding: 4px 8px;
+    padding: 7px 6px;
   }
 
   .headerRow {

@@ -57,14 +57,13 @@ export default function DashboardPage() {
       <header className="site-header">
         <h1>Listing events</h1>
         <p className="site-subtitle">
-          Solana DEX price moves and onchain buys around Upbit spot listing
-          archive detection. {stats.comparableCount} of {stats.count} eligible
-          events have both 1h before and 1h after windows.
+          Compare Solana prices and buys around the time the archive detected each Upbit listing notice.
+          Both one-hour returns are available for {stats.comparableCount} of {stats.count} events.
         </p>
 
         <nav className={styles.jumpNav} aria-label="On this page">
           <a href="#paired-returns" className={styles.jumpPrimary}>
-            <span>Before/after comparison plot</span>
+            <span>Compare returns</span>
             <span aria-hidden="true">↓</span>
           </a>
           <a href="#events-table" className={styles.jumpLink}>
@@ -87,7 +86,7 @@ export default function DashboardPage() {
             <span className={`stat-value ${returnTone(stats.medianPre1h)}`}>
               {formatSignedPercent(stats.medianPre1h)}
             </span>
-            <span className="stat-meta">before archive saw notice</span>
+            <span className="stat-meta">before archive detection</span>
           </div>
           <div className="stat-tile">
             <span className="stat-label">
@@ -116,11 +115,11 @@ export default function DashboardPage() {
             )}
           </div>
           <div className="stat-tile">
-            <span className="stat-label">Detection-Min Buys Total</span>
+            <span className="stat-label">First-minute buys</span>
             <span className="stat-value">
               {formatUsd(stats.totalFirstMinuteUsd)}
             </span>
-            <span className="stat-meta">onchain buys in [T, T+60s)</span>
+            <span className="stat-meta">from detection through the next 60s · {rows.filter((row) => row.first_minute_usd !== null).length} events</span>
           </div>
         </div>
       </header>
