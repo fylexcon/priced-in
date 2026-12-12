@@ -1,6 +1,7 @@
 import { MotionRoot } from "@/app/components/MotionRoot";
 import { closeSegments } from "@/lib/trace.mjs";
 import Link from "next/link";
+import type { Metadata } from "next";
 import archiveSnapshot from "@/data/snapshot.json";
 import { getAllEvents, getExclusions, getStats, type ListingEvent } from "@/lib/events";
 import { formatSignedPercent, formatUsd } from "@/lib/format";
@@ -14,6 +15,15 @@ import { DatasetStatusStrip, getDatasetStatus } from "./components/DatasetStatus
 import { SETTLE_SECONDS } from "@/lib/live.mjs";
 import { COINGECKO_ENDPOINTS, DEMO_VIDEO_URL } from "@/lib/site";
 
+// The home page's X card is the dataset headline card; event pages keep their own cards.
+export const metadata: Metadata = {
+  twitter: {
+    card: "summary_large_image",
+    title: "Priced In — Upbit Solana Listing Moves",
+    description: "Compare Solana DEX returns at one-hour cutoffs around Upbit listing detection and buys in the preceding hour and detection minute.",
+    images: [{ url: "/summary-card.png", width: 1200, height: 675, alt: "Priced In headline card: how many Upbit listings moved more after archive detection than before, with median returns at one-hour cutoffs" }],
+  },
+};
 
 function PriceTrace({ event, id }: { event: ListingEvent; id: string }) {
   const detection = Date.parse(event.t) / 1000;
@@ -156,7 +166,7 @@ export default function HomePage() {
         <p>Each row includes the mint, pool, detection time, returns, buys, baseline close, actual candle spans, paired eligibility and the archived notice link. Empty cells mean missing data.</p>
         <div className="summary-share">
           <a href="/summary-card.png" aria-label="Open the dataset headline card">
-            <img width="1200" height="675" src="/summary-card.png" alt={`Priced In headline card: ${headline.claim} Median ${headline.preText} before and ${headline.postText} after.`} loading="lazy" />
+            <img width="1200" height="675" src="/summary-card.png" alt={`Priced In headline card: ${headline.claim} Median ${headline.preText} at the 1h cutoff before and ${headline.postText} at the 1h cutoff after.`} loading="lazy" />
           </a>
           <div>
             <p className="section-label">Share the headline</p>

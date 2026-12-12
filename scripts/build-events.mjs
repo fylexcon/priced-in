@@ -227,6 +227,13 @@ if (INCREMENTAL) {
     Date.now() / 1000,
     RULES.notice_type
   );
+  if (!KEY) {
+    // No key (e.g. the repository secret is not set yet): ready notices stay pending instead of failing the run.
+    for (const [n, a] of plan) if (a === "process") plan.set(n, "no_key");
+    if ([...plan.values()].includes("no_key")) {
+      console.log("::warning::COINGECKO_API_KEY is not set; ready notices are left pending");
+    }
+  }
   const counts = {};
   for (const a of plan.values()) counts[a] = (counts[a] ?? 0) + 1;
   console.log("incremental plan:", counts);
@@ -294,6 +301,12 @@ if (!listRes.ok) {
     seen.add(n.ticker);
     if (action === "pending") {
       pending.push(pendingRecord(n, PENDING_REASON));
+      continue;
+    }
+    if (action === "no_key") {
+      pending.push(
+        pendingRecord(n, "COINGECKO_API_KEY is not set; screened at the first rebuild after it is added", "retry")
+      );
       continue;
     }
 

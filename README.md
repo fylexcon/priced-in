@@ -60,7 +60,7 @@ Priced In screened **109** archived Upbit notices and kept **15** tokens with a 
 ## Building in public
 
 - **Real data, not a mockup.** The committed snapshot covers **109** archived notices, **15** included events with their 5-minute candles and buys, and **94** exclusions with reasons ([`data/`](data)). The pipeline re-read **59** key transactions on Solana mainnet, and all 59 succeeded on the stated side of `T`.
-- **59 unit tests** cover return math, pipeline guards, notice parsing, share cards and form endpoints (`npm test`). The **8 production checks** verify the CSV, the dashboard HTML, every event page and every share card (`npm run test:links`).
+- **76 unit tests** cover return math, pipeline guards, notice parsing, the incremental rebuild, share cards and form endpoints (`npm test`). The **8 production checks** verify the CSV, the dashboard HTML, every event page and every share card (`npm run test:links`).
 - **Build history** is available in the [commits](https://github.com/fylexcon/priced-in/commits/main), [merged pull requests](https://github.com/fylexcon/priced-in/pulls?q=is%3Apr+is%3Amerged) and [research notes](research).
 
 ## Architecture

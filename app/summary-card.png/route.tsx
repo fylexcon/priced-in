@@ -38,8 +38,8 @@ export function GET() {
         <div style={{ display: "flex", fontSize: 46, fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.02em" }}>{h.claim}</div>
 
         <div style={{ display: "flex", gap: 20 }}>
-          <Metric label={`Median, 1h before detection`} value={h.preText} color={tone(h.preText)} />
-          <Metric label={`Median, 1h after detection`} value={h.postText} color={tone(h.postText)} />
+          <Metric label="Median at the 1h cutoff before" value={h.preText} color={tone(h.preText)} />
+          <Metric label="Median at the 1h cutoff after" value={h.postText} color={tone(h.postText)} />
         </div>
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 18, color: muted }}>

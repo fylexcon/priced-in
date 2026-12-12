@@ -43,7 +43,7 @@ export function PendingList({ status }: { status: Status }) {
           {p.source ? <a href={p.source} target="_blank" rel="noopener noreferrer">{p.ticker}</a> : p.ticker}
           {": "}
           {p.status === "retry"
-            ? <>pending, a data request failed; retried at the next rebuild</>
+            ? <span title={p.reason}>pending, screening could not run yet; retried at the next rebuild</span>
             : <>pending, returns available after <time dateTime={p.available_after ?? undefined}>{p.availableAfterText}</time> if the notice is eligible</>}
         </li>
       ))}
