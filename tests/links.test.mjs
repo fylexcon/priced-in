@@ -31,6 +31,18 @@ before(async () => {
 
 after(() => server?.kill());
 
+test("CSV preserves the full sample and leaves unavailable returns blank", async () => {
+  const response = await fetch(origin + "/events.csv");
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type"), /^text\/csv/);
+  const [header, ...records] = (await response.text()).trim().split(/\r?\n/);
+  assert.equal(header.split(",")[4], "pre_1h_pct");
+  assert.equal(records.length, slugs.length);
+  const rows = records.map(row => row.split(","));
+  assert.equal(rows.filter(row => row[4] && row[5]).length, 14);
+  for (const slug of slugs) assert.ok(rows.some(row => row[9].includes("/e/" + slug)));
+});
+
 test("every internal link, image and stylesheet reachable from the site returns 200", async () => {
   const { pages, failures } = await crawl(origin, ["/", "/app", "/methodology"]);
   assert.deepEqual(failures, []);
