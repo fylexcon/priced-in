@@ -1,0 +1,778 @@
+.section {
+  scroll-margin-top: 20px;
+}
+
+.sectionNav {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.backToTable {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 550;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.backToTable:hover {
+  color: var(--link-hover);
+  text-decoration: none;
+}
+
+.card {
+  margin: 0;
+  padding: 20px 22px 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  min-width: 0;
+}
+
+.caption {
+  margin: 0 0 14px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  max-width: 76ch;
+}
+
+.contrastStrip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.contrastCard {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(11, 9, 17, 0.55);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.contrastCard:hover,
+.contrastCard:focus-visible {
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+
+.contrastAfter {
+  border-left: 3px solid var(--link);
+}
+
+.contrastAfter:hover,
+.contrastAfter:focus-visible {
+  border-color: var(--border-strong);
+  border-left-color: var(--link);
+}
+
+.contrastBefore {
+  border-left: 3px solid var(--accent);
+}
+
+.contrastBefore:hover,
+.contrastBefore:focus-visible {
+  border-color: rgba(245, 158, 11, 0.5);
+  border-left-color: var(--accent);
+}
+
+.contrastMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.contrastLabel {
+  font-size: 0.7rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.contrastTitle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.contrastSymbol {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.contrastName {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.contrastValues {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.contrastArrow {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--text-soft);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.swatchPre {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid #dcd3e7;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.swatchPost {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c1a7ff;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.swatchBeforeDominant {
+  width: 14px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--accent);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.swatchZero {
+  width: 0;
+  height: 11px;
+  border-left: 1.5px dashed rgba(193, 167, 255, 0.65);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.sortGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 2px;
+  max-width: 100%;
+}
+
+.sortBtn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 550;
+  padding: 4px 9px;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.sortBtn:hover {
+  color: var(--text);
+}
+
+.sortBtnActive {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* Shared plot header and rows */
+.plotFrame {
+  margin-top: 8px;
+  min-width: 0;
+}
+
+.headerRow {
+  display: grid;
+  grid-template-columns: minmax(156px, 204px) 84px 90px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: end;
+  padding: 6px 10px 8px;
+  border-bottom: 1px solid var(--border-strong);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.headerNum {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.axisTrack {
+  position: relative;
+  height: 18px;
+  min-width: 0;
+}
+
+.axisTick {
+  position: absolute;
+  bottom: 0;
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+  white-space: nowrap;
+  line-height: 1;
+  transform: translateX(-50%);
+}
+
+.axisTickStart {
+  transform: translateX(0);
+}
+
+.axisTickEnd {
+  transform: translateX(-100%);
+}
+
+.axisTickZero {
+  color: var(--text-soft);
+  font-weight: 650;
+}
+
+.plot {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.item {
+  border-bottom: 1px solid rgba(48, 38, 64, 0.72);
+}
+
+.item:last-child {
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.rowLink {
+  display: grid;
+  grid-template-columns: minmax(156px, 204px) 84px 90px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+  padding: 0 10px;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 4px;
+  position: relative;
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.rowLink:hover,
+.rowLink:focus-visible,
+.rowLinkActive {
+  background: var(--surface-hover);
+  text-decoration: none;
+  box-shadow: inset 3px 0 0 var(--link);
+}
+
+.rowLinkBefore:hover,
+.rowLinkBefore:focus-visible,
+.rowLinkBefore.rowLinkActive {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.rowLink:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+
+.eventCell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-block: 6px;
+  min-width: 0;
+}
+
+.symbolLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.symbol {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  transition: color 160ms ease;
+}
+
+.rowLink:hover .symbol,
+.rowLink:focus-visible .symbol,
+.rowLinkActive .symbol {
+  color: var(--link-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.symbolArrow {
+  font-size: 0.74rem;
+  color: var(--link);
+  opacity: 0;
+  transform: translateX(-3px);
+  transition:
+    opacity 160ms ease,
+    transform 220ms var(--ease-out-expo, ease-out);
+}
+
+.rowLink:hover .symbolArrow,
+.rowLink:focus-visible .symbolArrow,
+.rowLinkActive .symbolArrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.beforeTag {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.13);
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.name {
+  font-size: 0.76rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.numCell {
+  font-family: var(--mono);
+  font-size: 0.81rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Quantitative dumbbell track */
+.track {
+  position: relative;
+  align-self: stretch;
+  min-height: 44px;
+  min-width: 0;
+  transition: opacity 200ms ease;
+}
+
+.negZone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(255, 141, 159, 0.045);
+  pointer-events: none;
+}
+
+.gridLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px solid rgba(173, 162, 186, 0.12);
+  pointer-events: none;
+}
+
+.zeroLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1.5px dashed rgba(193, 167, 255, 0.52);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.connector {
+  position: absolute;
+  top: 50%;
+  height: 2.5px;
+  border-radius: 999px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, rgba(220, 211, 231, 0.65), #b28eff);
+  z-index: 2;
+  transition:
+    height 160ms ease,
+    box-shadow 160ms ease,
+    filter 160ms ease;
+}
+
+.connectorReverse {
+  background: linear-gradient(90deg, #b28eff, rgba(220, 211, 231, 0.65));
+}
+
+.connectorBeforeDominant {
+  height: 3px;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.rowLink:hover .connector,
+.rowLink:focus-visible .connector,
+.rowLinkActive .connector {
+  height: 3.5px;
+  box-shadow: 0 0 10px rgba(193, 167, 255, 0.45);
+}
+
+.rowLinkBefore:hover .connector,
+.rowLinkBefore:focus-visible .connector,
+.rowLinkBefore.rowLinkActive .connector {
+  height: 4px;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+}
+
+.dotPos {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.dotPosPre {
+  z-index: 3;
+}
+
+.dotPosPost {
+  z-index: 4;
+}
+
+.preDot,
+.postDot {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transition:
+    transform 180ms var(--ease-out-expo, ease-out),
+    box-shadow 180ms ease;
+}
+
+.preDot {
+  background: var(--surface);
+  border: 2px solid #dcd3e7;
+  box-shadow: 0 0 0 1.5px rgba(21, 17, 31, 0.85);
+}
+
+.postDot {
+  background: #c1a7ff;
+  box-shadow: 0 0 0 1.5px rgba(21, 17, 31, 0.9);
+}
+
+.rowLink:hover .preDot,
+.rowLink:focus-visible .preDot,
+.rowLinkActive .preDot {
+  transform: scale(1.26);
+  border-color: var(--text);
+}
+
+.rowLink:hover .postDot,
+.rowLink:focus-visible .postDot,
+.rowLinkActive .postDot {
+  transform: scale(1.3);
+  background: #dcc7ff;
+  box-shadow:
+    0 0 0 2px var(--surface-hover),
+    0 0 10px rgba(193, 167, 255, 0.7);
+}
+
+/* Softly dim non-active rows when pointer or keyboard focuses one event */
+.plot:has(.rowLink:hover) .rowLink:not(:hover) .track,
+.plot:has(.rowLink:focus-visible) .rowLink:not(:focus-visible) .track,
+.plotHasExternal .rowLink:not(.rowLinkActive) .track {
+  opacity: 0.45;
+}
+
+.footerNote {
+  margin: 12px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.footerNote strong {
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+/* Scroll-triggered draw-in hooked into MotionRoot's .paired-plot.chart-wait / .chart-play */
+@media (prefers-reduced-motion: no-preference) {
+  .plot:global(.chart-wait) .zeroLine {
+    animation: paired-fade 500ms ease-out both;
+    animation-play-state: paused;
+  }
+
+  .plot:global(.chart-wait) .connector {
+    transform-origin: 0 50%;
+    animation: paired-bar-grow 650ms var(--ease-draw, ease-out) calc(160ms + var(--i, 0) * 22ms) both;
+    animation-play-state: paused;
+  }
+
+  .plot:global(.chart-wait) .connectorReverse {
+    transform-origin: 100% 50%;
+  }
+
+  .plot:global(.chart-wait) .preDot {
+    animation: paired-dot-pop 380ms var(--ease-out-expo, ease-out) calc(140ms + var(--i, 0) * 22ms) both;
+    animation-play-state: paused;
+  }
+
+  .plot:global(.chart-wait) .postDot {
+    animation: paired-dot-pop 420ms var(--ease-out-expo, ease-out) calc(620ms + var(--i, 0) * 22ms) both;
+    animation-play-state: paused;
+  }
+
+  .plot:global(.chart-wait.chart-play) .zeroLine,
+  .plot:global(.chart-wait.chart-play) .connector,
+  .plot:global(.chart-wait.chart-play) .preDot,
+  .plot:global(.chart-wait.chart-play) .postDot {
+    animation-play-state: running;
+  }
+}
+
+@keyframes paired-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes paired-bar-grow {
+  from {
+    transform: translateY(-50%) scaleX(0);
+    opacity: 0.25;
+  }
+  to {
+    transform: translateY(-50%) scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes paired-dot-pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Mobile & narrow screens (375px and 320px): 2-line rows with full-width aligned track */
+@media (max-width: 760px) {
+  .card {
+    padding: 14px 12px 14px;
+  }
+
+  .caption {
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+  }
+
+  .contrastStrip {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .contrastCard {
+    padding: 9px 10px;
+  }
+
+  .toolbar {
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+
+  .legend {
+    gap: 6px 12px;
+    font-size: 0.74rem;
+  }
+
+  .sortBtn {
+    font-size: 0.72rem;
+    padding: 4px 8px;
+  }
+
+  .headerRow {
+    grid-template-columns: minmax(0, 1fr) 68px 74px;
+    grid-template-rows: auto auto;
+    column-gap: 6px;
+    row-gap: 6px;
+    padding: 6px 6px 8px;
+    font-size: 0.68rem;
+  }
+
+  .axisTrack {
+    grid-column: 1 / -1;
+    height: 16px;
+    border-top: 1px solid rgba(48, 38, 64, 0.65);
+    padding-top: 4px;
+  }
+
+  .axisTick {
+    font-size: 0.68rem;
+  }
+
+  .rowLink {
+    grid-template-columns: minmax(0, 1fr) 68px 74px;
+    grid-template-rows: auto auto;
+    column-gap: 6px;
+    row-gap: 2px;
+    padding: 7px 6px 6px;
+    min-height: 0;
+  }
+
+  .eventCell {
+    padding-block: 0;
+  }
+
+  .symbol {
+    font-size: 0.84rem;
+  }
+
+  .symbolArrow {
+    display: none;
+  }
+
+  .name {
+    font-size: 0.72rem;
+  }
+
+  .numCell {
+    font-size: 0.76rem;
+    align-self: start;
+    padding-top: 1px;
+  }
+
+  .track {
+    grid-column: 1 / -1;
+    min-height: 24px;
+  }
+
+  .preDot,
+  .postDot {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+@media (max-width: 400px) {
+  .card {
+    padding: 12px 10px;
+  }
+
+  .headerRow,
+  .rowLink {
+    grid-template-columns: minmax(0, 1fr) 64px 68px;
+    column-gap: 6px;
+    padding-inline: 5px;
+  }
+
+  .headerRow {
+    letter-spacing: 0.03em;
+  }
+
+  .numCell {
+    font-size: 0.73rem;
+  }
+
+  .symbol {
+    font-size: 0.81rem;
+  }
+
+  .beforeTag {
+    font-size: 0.61rem;
+    padding: 0 5px;
+  }
+
+  .contrastValues {
+    font-size: 0.74rem;
+  }
+}

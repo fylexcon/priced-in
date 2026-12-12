@@ -1,0 +1,98 @@
+.jumpNav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+.jumpPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 7px;
+  border: 1px solid rgba(193, 167, 255, 0.48);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.83rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 240ms var(--ease-out-expo, ease-out);
+}
+
+.jumpPrimary:hover {
+  background: rgba(193, 167, 255, 0.16);
+  border-color: var(--link);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.jumpLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  font-weight: 550;
+  line-height: 1.25;
+  text-decoration: none;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.jumpLink:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.anchorSection {
+  scroll-margin-top: 20px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jumpNav {
+    animation: dash-nav-enter 850ms var(--ease-out-expo, ease-out) 110ms both;
+  }
+
+  .jumpPrimary:hover {
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+@keyframes dash-nav-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .jumpNav {
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .jumpPrimary,
+  .jumpLink {
+    font-size: 0.78rem;
+    padding: 6px 10px;
+  }
+}
