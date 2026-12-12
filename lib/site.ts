@@ -4,7 +4,10 @@ import { publicRepoUrl } from "./repo-url.mjs";
 /** null unless PUBLIC_REPO_URL is set (repo stays private until then; no link that would 404). */
 export const REPO_URL: string | null = publicRepoUrl();
 export const COINGECKO_API_URL = "https://www.coingecko.com/en/api";
-/** Set to a public video URL once the demo is recorded; the landing slot stays hidden until then. */
+/**
+ * Demo video: paste the YouTube, Loom or X link here, or set DEMO_VIDEO_URL in Vercel and redeploy
+ * (the environment variable wins). The landing slot stays hidden until a valid link is set.
+ */
 export const DEMO_VIDEO_URL: string | null = null;
 
 /** Every CoinGecko endpoint the build pipeline (scripts/build-events.mjs) calls. */
