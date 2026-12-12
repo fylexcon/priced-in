@@ -64,6 +64,12 @@ export default function MethodologyPage() {
         We measure buys separately in the preceding hour and the detection minute. Each event is computed once and then kept as published; new notices are added as they reach the archive.
       </p>
 
+      <dl className="status-list glossary" aria-label="Key terms">
+        <div><dt>Archive detection</dt><dd>The moment the CryptoListing.ws archive recorded an Upbit listing notice, to the microsecond. Upbit publishes no signed timestamp we can read, so this is the reference point.</dd></div>
+        <div><dt>T</dt><dd>The archive detection time of one notice. Returns and buys are measured before and after T; trade windows start at the beginning of T&apos;s block second.</dd></div>
+        <div><dt>Cutoff</dt><dd>A fixed offset from T where a return is read: 24h and 1h before, 1h and 6h after. We use the latest five-minute candle that closed by each cutoff, so the actual span can differ slightly (see <a href="#returns">Returns</a>).</dd></div>
+      </dl>
+
       <nav className="doc-toc" aria-label="On this page">
         <a href="#reference-time">Reference time</a>
         <a href="#selection">Event and pool selection</a>

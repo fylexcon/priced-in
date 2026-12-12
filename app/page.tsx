@@ -5,7 +5,8 @@ import archiveSnapshot from "@/data/snapshot.json";
 import { getAllEvents, getExclusions, getStats, type ListingEvent } from "@/lib/events";
 import { formatSignedPercent, formatUsd } from "@/lib/format";
 import { CasePicker } from "./components/CasePicker";
-import { getEventCardPath, describeBaselineCandle } from "@/lib/share.mjs";
+import { getEventCardPath, describeBaselineCandle, buildXIntentUrl, resolveSiteOrigin } from "@/lib/share.mjs";
+import { buildHeadline } from "@/lib/headline.mjs";
 import { CoinGeckoBadge } from "./components/Footer";
 import { FeedbackForm } from "./components/FeedbackForm";
 import { SubscribeForm } from "./components/SubscribeForm";
@@ -83,6 +84,8 @@ export default function HomePage() {
     }));
   const baseline = featured ? describeBaselineCandle(featured) : null;
   const dataset = getDatasetStatus();
+  const headline = buildHeadline(events);
+  const summaryShareUrl = buildXIntentUrl(headline.shareText, `${resolveSiteOrigin()}/`);
 
   return (
     <main className="landing" id="main">
@@ -151,6 +154,19 @@ export default function HomePage() {
       <section className="landing-section" id="data">
         <div className="landing-section-head"><h2>Data</h2><a className="primary-link" href="/events.csv" download>Download {stats.count} events · CSV ↓</a></div>
         <p>Each row includes the mint, pool, detection time, returns, buys, baseline close, actual candle spans, paired eligibility and the archived notice link. Empty cells mean missing data.</p>
+        <div className="summary-share">
+          <a href="/summary-card.png" aria-label="Open the dataset headline card">
+            <img width="1200" height="675" src="/summary-card.png" alt={`Priced In headline card: ${headline.claim} Median ${headline.preText} before and ${headline.postText} after.`} loading="lazy" />
+          </a>
+          <div>
+            <p className="section-label">Share the headline</p>
+            <p>{headline.claim} The card is rebuilt with the data.</p>
+            <div className="hero-ctas">
+              <a className="primary-link" href={summaryShareUrl} target="_blank" rel="noopener noreferrer">Share on X <span aria-hidden="true">↗</span></a>
+              <a className="secondary-link" href="/summary-card.png" download="priced-in-headline.png">Download card ↓</a>
+            </div>
+          </div>
+        </div>
         <dl className="endpoint-list">
           {COINGECKO_ENDPOINTS.map(({ label, path, use }) => (
             <div key={path}><dt>{label}</dt><dd><p>{use}</p><code>{path}</code></dd></div>

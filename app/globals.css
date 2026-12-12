@@ -880,6 +880,10 @@ body { font-family: var(--font-inter), system-ui, sans-serif; }
 .status-dot.idle { background: var(--muted); }
 .pending-list { margin: 6px 0 0; padding: 0; list-style: none; font-size: .85rem; }
 .status-list .pending-list { text-align: left; }
+.summary-share { display: grid; grid-template-columns: 1.1fr .9fr; gap: 32px; align-items: center; margin-top: 28px; }
+.summary-share img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border-strong); }
+.glossary { margin-block: 18px 8px; }
+@media (max-width: 760px) { .summary-share { grid-template-columns: 1fr; gap: 18px; } }
 .landing-section { padding-block: clamp(42px, 7vw, 100px); border-bottom: 1px solid var(--border); scroll-margin-top: 18px; }
 .landing-section h2 { font-size: clamp(2.2rem, 5.15vw, 4.2rem); }
 .landing-section p { color: var(--text-soft); }
