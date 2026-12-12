@@ -7,6 +7,7 @@ import { CoinGeckoBadge } from "./components/Footer";
 import { FeedbackForm } from "./components/FeedbackForm";
 import { SubscribeForm } from "./components/SubscribeForm";
 import { COINGECKO_ENDPOINTS, DEMO_VIDEO_URL } from "@/lib/site";
+import { demoVideo } from "@/lib/demo-video.mjs";
 
 
 function PriceTrace({ event, id }: { event: ListingEvent; id: string }) {
@@ -57,6 +58,7 @@ export default function HomePage() {
   const featured = events.find((event) => event.slug === "sanc-upbit-2026-11-13");
 
   const baseline = featured ? describeBaselineCandle(featured) : null;
+  const video = demoVideo(DEMO_VIDEO_URL);
 
   return (
     <main className="landing" id="main">
@@ -67,6 +69,7 @@ export default function HomePage() {
           <div className="hero-ctas">
             <Link href="/app" className="primary-link">Explore events <span aria-hidden="true">→</span></Link>
             <Link href="/methodology" className="secondary-link">Read the methodology</Link>
+            {video && <a href="#demo" className="secondary-link">Watch the demo</a>}
           </div>
         </div>
         <div className="hero-market">
@@ -115,10 +118,20 @@ export default function HomePage() {
           </figure>
         </section>
       )}
-      {DEMO_VIDEO_URL && (
-        <section className="landing-section">
+      {video && (
+        <section className="landing-section" id="demo">
           <h2>Product demo</h2>
-          <div className="demo-frame"><iframe src={DEMO_VIDEO_URL} title="Priced In demo video" loading="lazy" allowFullScreen /></div>
+          {video.embedUrl ? (
+            <div className="demo-frame demo-frame-video">
+              <iframe src={video.embedUrl} title="Priced In demo video" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+            </div>
+          ) : (
+            <a className="demo-frame demo-frame-link" href={video.watchUrl} target="_blank" rel="noopener noreferrer">
+              <span aria-hidden="true">▶</span>
+              <p>Watch the demo on {video.provider} <span aria-hidden="true">↗</span></p>
+            </a>
+          )}
+          {video.embedUrl && <p className="section-more"><a href={video.watchUrl} target="_blank" rel="noopener noreferrer">Open on {video.provider} <span aria-hidden="true">↗</span></a></p>}
         </section>
       )}
       <section className="landing-section" id="data">

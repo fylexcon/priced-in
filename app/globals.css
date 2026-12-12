@@ -931,7 +931,7 @@ body { font-family: var(--font-inter), system-ui, sans-serif; }
 .featured-returns dd { margin: 0; font-size: clamp(1.55rem, 3vw, 2.45rem); font-weight: 680; letter-spacing: -.055em; }
 .featured-event figure { padding: clamp(14px, 3vw, 32px); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
 .demo-frame { min-height: clamp(200px, 30vw, 400px); margin-top: 25px; display: grid; place-content: center; text-align: center; border: 1px solid var(--border-strong); border-radius: 10px; background: radial-gradient(ellipse at center, #291b40, var(--surface) 65%); }
-.demo-frame span { color: var(--link); font-size: 3rem; line-height: 1; }
+.demo-frame > span { color: var(--link); font-size: 3rem; line-height: 1; }
 .demo-frame p { margin: 8px 0 0; }
 .landing-section-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 18px; }
 .endpoint-list { margin: 26px 0 0; }
@@ -1106,7 +1106,10 @@ body { font-family: var(--font-inter), system-ui, sans-serif; }
 .status-list dd { margin: 0; color: var(--text-soft); }
 .doc-h2-spaced { margin-top: 30px !important; }
 .changelog-entry h3 { font: 600 .95rem var(--mono); color: var(--link); margin: 10px 0 4px; }
-.demo-frame iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; }
+.demo-frame-video { display: block; min-height: 0; overflow: hidden; background: #0b0811; }
+.demo-frame iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; }
+.demo-frame-link { color: var(--text); }
+.demo-frame-link:hover { color: var(--text); text-decoration: none; border-color: var(--link); }
 
 /* ---- Motion ----
    Everything below runs only when the visitor allows motion. Scroll-reveal and
