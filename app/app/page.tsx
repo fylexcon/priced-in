@@ -1,3 +1,4 @@
+import { MotionRoot } from "@/app/components/MotionRoot";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllEvents, getExclusions, getStats } from "@/lib/events";
@@ -10,6 +11,7 @@ import {
 } from "@/lib/format";
 import { PairedReturnsChart } from "./PairedReturnsChart";
 import { EventsTable, type EventTableRow } from "../components/EventsTable";
+import styles from "./DashboardPage.module.css";
 
 export const metadata: Metadata = {
   title: "Listing events — Priced In",
@@ -41,14 +43,41 @@ export default function DashboardPage() {
     return tb - ta;
   });
 
+  const movedMoreBeforeSymbols = rows
+    .filter(
+      (row) =>
+        row.pre_1h !== null &&
+        row.post_1h !== null &&
+        Math.abs(row.pre_1h) > Math.abs(row.post_1h)
+    )
+    .map((row) => row.symbol);
+
   return (
     <main className="main dashboard" id="main">
       <header className="site-header">
         <h1>Listing events</h1>
         <p className="site-subtitle">
-          Solana DEX moves around Upbit spot listing archive detection.
-          {" "}{stats.comparableCount} paired events in the {stats.count}-token eligible archived sample.
+          Solana DEX price moves and onchain buys around Upbit spot listing
+          archive detection. {stats.comparableCount} of {stats.count} eligible
+          events have both 1h before and 1h after windows.
         </p>
+
+        <nav className={styles.jumpNav} aria-label="On this page">
+          <a href="#paired-returns" className={styles.jumpPrimary}>
+            <span>Before/after comparison plot</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <a href="#events-table" className={styles.jumpLink}>
+            Events table ({stats.count})
+          </a>
+          <a href="#excluded-notices" className={styles.jumpLink}>
+            Excluded ({sortedExcluded.length})
+          </a>
+          <a href="#method" className={styles.jumpLink}>
+            Method
+          </a>
+          <a className={styles.jumpLink} href="/events.csv" download>Export CSV</a>
+        </nav>
 
         <div className="stats-strip">
           <div className="stat-tile">
@@ -58,6 +87,7 @@ export default function DashboardPage() {
             <span className={`stat-value ${returnTone(stats.medianPre1h)}`}>
               {formatSignedPercent(stats.medianPre1h)}
             </span>
+            <span className="stat-meta">before archive saw notice</span>
           </div>
           <div className="stat-tile">
             <span className="stat-label">
@@ -79,21 +109,31 @@ export default function DashboardPage() {
               {stats.movedMoreBefore}
               <span className="stat-sub"> / {stats.comparableCount}</span>
             </span>
+            {movedMoreBeforeSymbols.length > 0 && (
+              <span className="stat-meta">
+                {movedMoreBeforeSymbols.join(", ")}
+              </span>
+            )}
           </div>
           <div className="stat-tile">
             <span className="stat-label">Detection-Min Buys Total</span>
             <span className="stat-value">
               {formatUsd(stats.totalFirstMinuteUsd)}
             </span>
+            <span className="stat-meta">onchain buys in [T, T+60s)</span>
           </div>
         </div>
       </header>
 
-      <section className="section" aria-label="Listing events table">
+      <section
+        className={`section ${styles.anchorSection}`}
+        id="events-table"
+        aria-label="Listing events table"
+      >
         <div className="section-head">
           <h2>Eligible events ({stats.count})</h2>
           <span className="section-hint">
-            Open a token for its price chart and onchain buys.
+            Sort any column, or open a token for its 5m chart and onchain buys.
             <span className="table-scroll-hint">Scroll for archive dates and buy volumes.</span>
           </span>
         </div>
@@ -102,7 +142,11 @@ export default function DashboardPage() {
 
       <PairedReturnsChart rows={rows} />
 
-      <section className="section" aria-label="Excluded notices">
+      <section
+        className={`section ${styles.anchorSection}`}
+        id="excluded-notices"
+        aria-label="Excluded notices"
+      >
         <details className="exclusions-box">
           <summary className="exclusions-summary">
             <span>Excluded notices ({sortedExcluded.length})</span>
@@ -147,7 +191,11 @@ export default function DashboardPage() {
         </details>
       </section>
 
-      <section className="section method-card" aria-label="Methodology">
+      <section
+        className={`section method-card ${styles.anchorSection}`}
+        id="method"
+        aria-label="Methodology"
+      >
         <h2>Method</h2>
         <ul className="method-list">
           <li>
@@ -205,6 +253,7 @@ export default function DashboardPage() {
         </div>
         <FeedbackForm compact />
       </section>
+      <MotionRoot />
     </main>
   );
 }

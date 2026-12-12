@@ -1,8 +1,11 @@
+import { MotionRoot } from "@/app/components/MotionRoot";
+import { closeSegments } from "@/lib/trace.mjs";
 import Link from "next/link";
 import archiveSnapshot from "@/data/snapshot.json";
 import { getAllEvents, getExclusions, getStats, type ListingEvent } from "@/lib/events";
 import { formatSignedPercent, formatUsd } from "@/lib/format";
-import { describeBaselineCandle } from "@/lib/share.mjs";
+import { CasePicker } from "./components/CasePicker";
+import { getEventCardPath, describeBaselineCandle } from "@/lib/share.mjs";
 import { CoinGeckoBadge } from "./components/Footer";
 import { FeedbackForm } from "./components/FeedbackForm";
 import { SubscribeForm } from "./components/SubscribeForm";
@@ -20,17 +23,18 @@ function PriceTrace({ event, id }: { event: ListingEvent; id: string }) {
   const min = Math.min(...closes);
   const range = Math.max(...closes) - min || 1;
   const points = candles.map(({ time, close }) => ({
-    x: (time - detection + windowSeconds) / (2 * windowSeconds) * 580,
-    y: 174 - (close - min) / range * 143,
+    time,
+    x: Number(((time - detection + windowSeconds) / (2 * windowSeconds) * 580).toFixed(2)),
+    y: Number((174 - (close - min) / range * 143).toFixed(2)),
   }));
-  const line = points.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  const segments = closeSegments(points);
   // The close nearest archive detection; marked once by a fading ring when the chart draws in.
   const key = points.reduce<{ x: number; y: number } | null>(
     (best, point) => (!best || Math.abs(point.x - 290) < Math.abs(best.x - 290) ? point : best),
     null
   );
   return (
-    <svg className="price-trace" viewBox="0 0 580 202" role="img" aria-label="Sanctum five-minute candle closes from two hours before to two hours after archive detection">
+    <svg className="price-trace" viewBox="0 0 580 202" role="img" aria-label={`${event.name} five-minute candle closes from two hours before to two hours after archive detection`}>
       <defs>
         <linearGradient id={id} x2="0%" y2="100%">
           <stop stopColor="#a36cff" stopOpacity=".32" />
@@ -42,9 +46,17 @@ function PriceTrace({ event, id }: { event: ListingEvent; id: string }) {
         </clipPath>
       </defs>
       {[0, 40, 80, 120, 160, 200].map((y) => <line key={y} x1="0" x2="580" y1={y} y2={y} stroke="currentColor" />)}
-      {line && <polygon className="trace-area" points={`${points[0].x},201 ${line} ${points.at(-1)?.x},201`} fill={`url(#${id})`} />}
       <line className="trace-detection" x1="290" x2="290" y1="0" y2="201" stroke="#c8a7ff" strokeWidth="2" />
-      <polyline className="trace-price" points={line} clipPath={`url(#${id}-reveal)`} fill="none" stroke="#b288ff" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <g clipPath={`url(#${id}-reveal)`}>
+        {segments.map(({ first, last, path }) => (
+          <g key={first.time}>
+            <path className="trace-area" d={`${path} V201 H${first.x} Z`} fill={`url(#${id})`} />
+            <path className="trace-price" d={path} fill="none" stroke="#b288ff" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+            <circle cx={first.x} cy={first.y} r="3.3" fill="#d6bfff" />
+            {first !== last && <circle cx={last.x} cy={last.y} r="3.3" fill="#d6bfff" />}
+          </g>
+        ))}
+      </g>
       {key && <circle className="trace-key" cx={key.x.toFixed(1)} cy={key.y.toFixed(1)} r="6" fill="none" stroke="#d9c2ff" strokeWidth="2" opacity="0" aria-hidden="true" />}
     </svg>
   );
@@ -56,18 +68,30 @@ export default function HomePage() {
   const exclusions = getExclusions();
   const featured = events.find((event) => event.slug === "sanc-upbit-2026-11-13");
 
+  const examples = [featured, events.find((event) => event.symbol === "USELESS")]
+    .filter((event): event is ListingEvent => !!event)
+    .map((event) => ({
+      name: event.name,
+      symbol: event.symbol,
+      slug: event.slug,
+      before: formatSignedPercent(event.returns.pre_1h),
+      after: formatSignedPercent(event.returns.post_1h),
+      plot: <PriceTrace event={event} id={`trace-${event.slug}`} />,
+    }));
   const baseline = featured ? describeBaselineCandle(featured) : null;
 
   return (
     <main className="landing" id="main">
       <section className="landing-hero">
         <div className="hero-copy">
-          <h1>Was it already<br /> priced in?</h1>
-          <p>Compare Solana token prices before and after the archive first saw each Upbit listing notice.</p>
+          <span className="study-kicker">Solana · Upbit listing study</span>
+          <h1>Was it already<br /> <em>priced in?</em></h1>
+          <p>Compare the hour before and after each Upbit listing notice was detected. See what actually traded on Solana.</p>
           <div className="hero-ctas">
             <Link href="/app" className="primary-link">Explore events <span aria-hidden="true">→</span></Link>
             <Link href="/methodology" className="secondary-link">Read the methodology</Link>
           </div>
+          <CoinGeckoBadge />
         </div>
         <div className="hero-market">
           <p className="sample-label">Sample medians · {stats.comparableCount} paired events</p>
@@ -75,12 +99,7 @@ export default function HomePage() {
             <div><span>Median 1h before</span><strong>{formatSignedPercent(stats.medianPre1h)}</strong></div>
             <div><span>Median 1h after</span><strong>{formatSignedPercent(stats.medianPost1h)}</strong></div>
           </div>
-          {featured && (
-            <figure className="hero-example">
-              <figcaption><strong>Example · Sanctum</strong>Five-minute prices. The center line marks when the archive first saw the notice.</figcaption>
-              <PriceTrace event={featured} id="hero-fill" />
-            </figure>
-          )}
+          <CasePicker cases={examples} />
         </div>
       </section>
       <dl className="archive-strip" aria-label="Current dataset snapshot">
@@ -100,18 +119,21 @@ export default function HomePage() {
       {featured && (
         <section className="landing-section featured-event">
           <div>
-            <p className="section-label">Featured event</p>
+            <p className="section-label">Share the evidence</p>
             <h2>{featured.name}</h2>
+            <p>A listing in one image. Take the timing, the returns and the first minute of trading with you.</p>
             <dl className="featured-returns">
               <div><dt>1h before</dt><dd>{formatSignedPercent(featured.returns.pre_1h)}</dd></div>
               <div><dt>1h after</dt><dd>{formatSignedPercent(featured.returns.post_1h)}</dd></div>
             </dl>
             {baseline && <p>Baseline 5m candle closed at {baseline.closeUtc} ({baseline.ageText} before archive detection).</p>}
             <Link href={`/e/${featured.slug}`} className="primary-link">Open Sanctum event <span aria-hidden="true">→</span></Link>
+            <a className="save-case" href={getEventCardPath(featured.slug)} download={`${featured.slug}.png`}>Download PNG ↓</a>
           </div>
           <figure>
-            <PriceTrace event={featured} id="featured-fill" />
-            <figcaption>Five-minute USD candle closes · ±2h around archive detection</figcaption>
+            <a href={getEventCardPath(featured.slug)} aria-label="Open full Sanctum share card">
+              <img width="1200" height="630" src={getEventCardPath(featured.slug)} alt="Sanctum event card with price chart and before and after returns" loading="lazy" />
+            </a>
           </figure>
         </section>
       )}
@@ -122,7 +144,8 @@ export default function HomePage() {
         </section>
       )}
       <section className="landing-section" id="data">
-        <div className="landing-section-head"><h2>Data</h2><CoinGeckoBadge /></div>
+        <div className="landing-section-head"><h2>Data</h2><a className="primary-link" href="/events.csv" download>Download {stats.count} events · CSV ↓</a></div>
+        <p>The export includes the mint, pool, notice time, returns and buys for each listing. Empty cells mean missing data.</p>
         <dl className="endpoint-list">
           {COINGECKO_ENDPOINTS.map(({ label, path, use }) => (
             <div key={path}><dt>{label}</dt><dd><p>{use}</p><code>{path}</code></dd></div>
@@ -155,6 +178,7 @@ export default function HomePage() {
           <SubscribeForm />
         </div>
       </section>
+      <MotionRoot />
     </main>
   );
 }
