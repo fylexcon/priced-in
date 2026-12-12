@@ -9,7 +9,7 @@
     "test": "node --test \"lib/**/*.test.mjs\"",
     "data": "node scripts/build-events.mjs",
     "notices": "node scripts/fetch-notices.mjs",
-    "update": "node scripts/fetch-notices.mjs --merge && node scripts/build-events.mjs --incremental",
+    "update": "node scripts/build-events.mjs --incremental --merge",
     "test:links": "node --test tests/links.test.mjs",
     "check": "npm test && npm run build && npm run test:links"
   },

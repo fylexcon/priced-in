@@ -1,4 +1,5 @@
 export const SETTLE_SECONDS: number;
+export const MARKET_GRACE_SECONDS: number;
 export const DAILY_REBUILD_UTC: { hour: number; minute: number };
 
 export interface PendingNotice {
@@ -23,6 +24,8 @@ export interface DatasetSnapshot {
 export interface DatasetStatus {
   builtAt: string | null;
   builtAtText: string;
+  automated: boolean;
+  screened: number;
   daily: boolean;
   nextRunText: string | null;
   baselineDateText: string | null;

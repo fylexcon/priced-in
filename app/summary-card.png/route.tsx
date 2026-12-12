@@ -4,6 +4,7 @@ import archiveSnapshot from "@/data/snapshot.json";
 import { getAllEvents } from "@/lib/events";
 import { buildHeadline } from "@/lib/headline.mjs";
 import { formatUtc } from "@/lib/live.mjs";
+import { getDatasetStatus } from "../components/DatasetStatus";
 import { resolveSiteOrigin } from "@/lib/share.mjs";
 
 export const dynamic = "force-static";
@@ -44,7 +45,7 @@ export function GET() {
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 18, color: muted }}>
           <div style={{ display: "flex" }}>
-            {h.pairs} paired events of {h.events} · {archiveSnapshot.notice_count} archived notices screened · {host}
+            {h.pairs} paired events of {h.events} · {getDatasetStatus().screened} archived notices screened · {host}
           </div>
           <div style={{ display: "flex", color: "#d7c4ff", fontWeight: 600 }}>Powered by CoinGecko API</div>
         </div>

@@ -1,10 +1,11 @@
 // Priced In data pipeline (M1b).
 // Input:  data/notices.upbit.json (from scripts/fetch-notices.mjs)
 // Output: data/events/<slug>.json for every kept event, data/exclusions.json with a reason for each dropped notice,
-//         and data/snapshot.json manifest (written only on complete full runs with zero failures).
-// Raw API responses are cached in data/cache/ (gitignored), so re-runs cost no credits.
+//         and data/snapshot.json manifest. Incremental runs can publish notices as pending.
+// Full rebuilds cache raw API responses in data/cache/ (gitignored).
 // Usage: node scripts/build-events.mjs [--only=SANC,CARDS] [--refresh]
-//        node scripts/build-events.mjs --incremental
+//        node scripts/build-events.mjs --incremental [--merge]
+//   --merge stages newly fetched notices in memory until the incremental run can publish them.
 //   --incremental keeps every event and exclusion already published, screens only notices not decided yet,
 //   holds back notices detected less than SETTLE_SECONDS ago (listed as pending in data/snapshot.json), and
 //   needs no API key when nothing is ready. This is what the daily workflow runs (npm run update).
@@ -27,6 +28,9 @@ import {
 } from "../lib/snapshot.mjs";
 import {
   SETTLE_SECONDS,
+  MARKET_GRACE_SECONDS,
+  availableAfter,
+  fetchNewNotices,
   handledNotices,
   planIncremental,
   pendingRecord,
@@ -62,7 +66,8 @@ const args = Object.fromEntries(
 const ONLY = args.only ? new Set(args.only.split(",")) : null;
 const INCREMENTAL = "incremental" in args;
 if (INCREMENTAL && ONLY) throw new Error("--incremental and --only cannot be combined");
-const PENDING_REASON = `waiting until ${SETTLE_SECONDS / 3600}h after archive detection, so the Upbit market and the 6h return are on CoinGecko`;
+if ("merge" in args && !INCREMENTAL) throw new Error("--merge requires --incremental");
+const PENDING_REASON = `waiting until ${SETTLE_SECONDS / 3600}h after archive detection to check market and return data`;
 /** Who ran this build; the site only claims a daily cadence for builds made by the scheduled workflow file. */
 const runInfo = (mode) => ({
   mode,
@@ -80,13 +85,16 @@ const RULES = {
 };
 
 const CG = "https://pro-api.coingecko.com/api/v3";
-mkdirSync(new URL("data/cache/", root), { recursive: true });
-mkdirSync(new URL("data/events/", root), { recursive: true });
+if (!INCREMENTAL) {
+  mkdirSync(new URL("data/cache/", root), { recursive: true });
+  mkdirSync(new URL("data/events/", root), { recursive: true });
+}
 let calls = 0,
   cached = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function cg(apiPath, { cache = true, validate = null } = {}) {
+// A retry must see newly indexed mints and markets, even on a machine with a full-build cache.
+async function cg(apiPath, { cache = !INCREMENTAL, validate = null } = {}) {
   const f = new URL(
     `data/cache/${createHash("sha1").update(apiPath).digest("hex")}.json`,
     root
@@ -134,7 +142,7 @@ async function rpcTx(sig) {
     `data/cache/rpc-${createHash("sha1").update(sig).digest("hex")}.json`,
     root
   );
-  if (existsSync(f)) return JSON.parse(readFileSync(f, "utf8"));
+  if (!INCREMENTAL && existsSync(f)) return JSON.parse(readFileSync(f, "utf8"));
   for (let attempt = 0; attempt < 5; attempt++) {
     if (attempt) await sleep(1000 * 2 ** attempt);
     try {
@@ -163,7 +171,7 @@ async function rpcTx(sig) {
         if (j.error.code === -32602 || j.error.code === -32015) {
           rpcFails++;
           return {
-            error: `rpc ${j.error.code}: ${j.error.message.slice(0, 80)}`,
+            error: `rpc ${j.error.code}`,
           };
         }
         continue;
@@ -176,7 +184,7 @@ async function rpcTx(sig) {
         ok: r.meta?.err == null,
         signer: r.transaction?.message?.accountKeys?.[0] ?? null,
       };
-      writeFileSync(f, JSON.stringify(out));
+      if (!INCREMENTAL) writeFileSync(f, JSON.stringify(out));
       await sleep(250);
       return out;
     } catch {
@@ -197,9 +205,12 @@ const recordFailure = (ticker, step, res) => {
   });
 };
 
-const notices = JSON.parse(
-  readFileSync(new URL("data/notices.upbit.json", root), "utf8")
-);
+const noticesPath = new URL("data/notices.upbit.json", root);
+const stored = JSON.parse(readFileSync(noticesPath, "utf8"));
+const { notices, added } = "merge" in args
+  ? await fetchNewNotices(stored)
+  : { notices: stored, added: [] };
+const nowS = Date.now() / 1000;
 const snapshotPath = new URL("data/snapshot.json", root);
 const exclusionsPath = new URL("data/exclusions.json", root);
 const prevSnapshot = existsSync(snapshotPath)
@@ -218,13 +229,15 @@ if (INCREMENTAL) {
     fileURLToPath(exclusionsPath),
     fileURLToPath(snapshotPath)
   );
-  if (prevEvents.length !== prevSnapshot.included.length) {
-    throw new Error("Published events and data/snapshot.json disagree; run a full build first");
+  if (prevEvents.length !== prevSnapshot.included.length ||
+      prevExclusions.excluded.length !== prevSnapshot.excluded_count ||
+      notices.length < prevSnapshot.notice_count) {
+    throw new Error("Published data and data/snapshot.json disagree; refusing to update");
   }
   plan = planIncremental(
     notices,
     handledNotices(prevEvents, prevExclusions.excluded),
-    Date.now() / 1000,
+    nowS,
     RULES.notice_type
   );
   if (!KEY) {
@@ -275,6 +288,14 @@ if (!listRes.ok) {
       ...extra,
     });
 
+  const missingMarket = (n, reason, extra) => {
+    if (INCREMENTAL && nowS < availableAfter(n, MARKET_GRACE_SECONDS)) {
+      pending.push(pendingRecord(n, `${reason}. Retrying until a match or a check at least ${MARKET_GRACE_SECONDS / 3600}h after detection.`, "retry"));
+    } else {
+      drop(n, reason, extra);
+    }
+  };
+
   for (const n of notices) {
     const action = plan?.get(n);
     if (action === "handled") {
@@ -314,7 +335,7 @@ if (!listRes.ok) {
     const sym = n.ticker.replace(/2$/, "");
     const cands = solBySymbol.get(n.ticker) || solBySymbol.get(sym) || [];
     if (!cands.length) {
-      drop(n, "no CoinGecko coin with this symbol has a Solana mint");
+      missingMarket(n, "no CoinGecko coin with this symbol has a Solana mint");
       continue;
     }
     let order = cands,
@@ -353,7 +374,7 @@ if (!listRes.ok) {
     }
     if (tickersFailed) continue;
     if (!coinRef) {
-      drop(
+      missingMarket(
         n,
         "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
         { coin_ids: order.map((c) => c.id) }
@@ -544,6 +565,10 @@ if (!listRes.ok) {
     const rpc_checks = [];
     for (const [role, tx, sender] of toCheck) {
       const r = await rpcTx(tx);
+      if (INCREMENTAL && (!r || r.error)) {
+        recordFailure(n.ticker, "solana_rpc", { error: "transaction unavailable", retryable: true });
+        break;
+      }
       rpc_checks.push({
         role,
         tx,
@@ -558,6 +583,7 @@ if (!listRes.ok) {
       });
     }
 
+    if (INCREMENTAL && failures.some(f => f.ticker === n.ticker)) continue;
     const slug = `${n.ticker.toLowerCase()}-upbit-${n.t.slice(0, 10)}`;
     const ev = {
       slug,
@@ -625,15 +651,21 @@ if (!listRes.ok) {
       pending.push(
         pendingRecord(
           n,
-          `CoinGecko request failed (${steps.join(", ")}); retried at the next rebuild`,
+          `Data request failed (${steps.join(", ")}), retry at the next rebuild`,
           "retry"
         )
       );
     }
     if (failures.length) console.error("Failures (left pending, retried next run):", failures);
-    const newEvents = keptEvents.filter((ev) => !failedTickers.has(ev.symbol));
-    const newExcluded = excluded.filter((x) => !failedTickers.has(x.ticker));
+    const newEvents = keptEvents;
+    // A separate repeat notice can share a failed ticker and still have a valid exclusion.
+    const newExcluded = excluded;
     const allExcluded = [...prevExclusions.excluded, ...newExcluded];
+    const included = [...prevSnapshot.included, ...newEvents.map((e) => e.slug)];
+    if (included.length + allExcluded.length + pending.length !== notices.length ||
+        new Set(included).size !== included.length) {
+      throw new Error("Notice decisions do not balance; refusing to update");
+    }
     const clash = newEvents.filter(
       (ev) =>
         isNoticeExcluded(ev, allExcluded) ||
@@ -650,9 +682,11 @@ if (!listRes.ok) {
       for (const ev of newEvents) {
         writeFileSync(
           new URL(`data/events/${ev.slug}.json`, root),
-          JSON.stringify(ev, null, 1)
+          JSON.stringify(ev, null, 1),
+          { flag: "wx" }
         );
       }
+      if (added.length) writeFileSync(noticesPath, JSON.stringify(notices, null, 2));
       if (newExcluded.length) {
         writeFileSync(
           exclusionsPath,
@@ -665,7 +699,7 @@ if (!listRes.ok) {
         built_at: new Date().toISOString(),
         notice_count: notices.length,
         excluded_count: allExcluded.length,
-        included: [...new Set([...prevSnapshot.included, ...newEvents.map((e) => e.slug)])].sort(),
+        included,
         // The dataset as first published; the site counts what is new since then.
         baseline: prevSnapshot.baseline ?? {
           built_at: prevSnapshot.built_at,

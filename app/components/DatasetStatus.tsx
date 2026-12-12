@@ -1,5 +1,5 @@
 import archiveSnapshot from "@/data/snapshot.json";
-import { describeDataset, type DatasetSnapshot, type DatasetStatus as Status } from "@/lib/live.mjs";
+import { DAILY_REBUILD_UTC, describeDataset, type DatasetSnapshot, type DatasetStatus as Status } from "@/lib/live.mjs";
 
 export function getDatasetStatus(): Status {
   return describeDataset(archiveSnapshot as DatasetSnapshot);
@@ -7,15 +7,17 @@ export function getDatasetStatus(): Status {
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-/** "Last built … · next rebuild …": claims a daily cadence only when the build came from the scheduled workflow. */
+export const scheduleTime = `${String(DAILY_REBUILD_UTC.hour).padStart(2, "0")}:${String(DAILY_REBUILD_UTC.minute).padStart(2, "0")} UTC`;
+
+/** Describe the build that produced this snapshot, without inferring past or future runs. */
 export function BuildLine({ status }: { status: Status }) {
   return (
     <>
       Last built <time dateTime={status.builtAt ?? undefined}>{status.builtAtText}</time>
       {" · "}
       {status.daily
-        ? <>next rebuild daily, scheduled {status.nextRunText}</>
-        : <>built by hand; the daily rebuild workflow has not run yet</>}
+        ? <>scheduled build · daily schedule at {scheduleTime}</>
+        : status.automated ? <>built through GitHub Actions</> : <>built by hand</>}
     </>
   );
 }
@@ -43,8 +45,8 @@ export function PendingList({ status }: { status: Status }) {
           {p.source ? <a href={p.source} target="_blank" rel="noopener noreferrer">{p.ticker}</a> : p.ticker}
           {": "}
           {p.status === "retry"
-            ? <span title={p.reason}>pending, screening could not run yet; retried at the next rebuild</span>
-            : <>pending, returns available after <time dateTime={p.available_after ?? undefined}>{p.availableAfterText}</time> if the notice is eligible</>}
+            ? <span>pending · {p.reason}</span>
+            : <>pending · eligible for screening from <time dateTime={p.available_after ?? undefined}>{p.availableAfterText}</time></>}
         </li>
       ))}
     </ul>

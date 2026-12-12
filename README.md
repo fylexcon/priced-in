@@ -6,6 +6,8 @@ Built for the Long Tail hackathon (CoinGecko × Superteam), track: **Analytics, 
 
 Website: [pricedin-app.vercel.app](https://pricedin-app.vercel.app) · **Powered by [CoinGecko API](https://www.coingecko.com/en/api)**
 
+The figures and demo below describe the first release on 10 December 2026. The site reports the latest committed results.
+
 | Landing | App |
 |---|---|
 | [![Priced In landing page with the paired medians](docs/images/landing.png)](https://pricedin-app.vercel.app) | [![Listing events table sorted by 1h After](docs/images/app.png)](https://pricedin-app.vercel.app/app) |
@@ -60,7 +62,7 @@ Priced In screened **109** archived Upbit notices and kept **15** tokens with a 
 ## Building in public
 
 - **Real data, not a mockup.** The committed snapshot covers **109** archived notices, **15** included events with their 5-minute candles and buys, and **94** exclusions with reasons ([`data/`](data)). The pipeline re-read **59** key transactions on Solana mainnet, and all 59 succeeded on the stated side of `T`.
-- **76 unit tests** cover return math, pipeline guards, notice parsing, the incremental rebuild, share cards and form endpoints (`npm test`). The **8 production checks** verify the CSV, the dashboard HTML, every event page and every share card (`npm run test:links`).
+- **82 tests** cover return math, pipeline guards, notice parsing, the incremental rebuild, share cards and form endpoints (`npm test`). The **9 production checks** verify the CSV, the dashboard HTML, every event page and every share card (`npm run test:links`).
 - **Build history** is available in the [commits](https://github.com/fylexcon/priced-in/commits/main), [merged pull requests](https://github.com/fylexcon/priced-in/pulls?q=is%3Apr+is%3Amerged) and [research notes](research).
 
 ## Architecture
@@ -128,8 +130,8 @@ flowchart TB
   BUILD -- "events, exclusions" --> SNAP
 ```
 
-- **Why committed data, rebuilt incrementally:** every page and share card is built from committed JSON, so the site makes **0** CoinGecko or Solana calls at visit time and anyone can rebuild the same pages from a clone. `npm run update` adds new archive notices without recomputing published events: a notice is screened 12 hours after detection (so the Upbit market and the 6h return exist on CoinGecko) and is listed as pending until then. [`.github/workflows/rebuild-data.yml`](.github/workflows/rebuild-data.yml) runs it daily at 06:17 UTC and commits `data/`; the site says whether the current build came from that workflow.
-- **Why archive detection time:** Upbit publishes no signed timestamp that we can read, so `T` is the moment CryptoListing.ws detected the notice, to the microsecond. The pages say so everywhere, and the baseline candle never includes the candle that contains `T`.
+- **Why committed data, rebuilt incrementally** — every page and share card uses committed JSON, so the site makes **0** CoinGecko or Solana calls at visit time. [The workflow](.github/workflows/rebuild-data.yml) is scheduled for 06:17 UTC daily. It runs `npm run update` and commits `data/` after tests and a successful build. Published events and exclusions keep their original order. New listings are eligible for market checks at least 12 hours after detection. A missing Solana mint or Upbit market stays pending until a match appears or a successful check at least 72 hours after detection finds none.
+- **Why archive detection time** — Upbit publishes no signed timestamp that we can read. We keep the CryptoListing.ws detection timestamp to the microsecond and use the start of that second for `T`. The baseline candle never includes the candle that contains `T`.
 - **Why the Upbit market check:** many Upbit tickers share a symbol with unrelated Solana tokens. A match counts only when CoinGecko shows that same coin trading on Upbit, which dropped **20** look-alike notices.
 - **Why buys are netted per transaction:** pool legs of one transaction are combined, and a transaction counts as a buy only if the sender ends up with more of the token, so routing and round trips don't inflate the numbers.
 
@@ -154,7 +156,7 @@ CoinGecko is the whole market data layer: it links the Upbit listing to a Solana
 | `GET /onchain/networks/solana/pools/{pool}/ohlcv/minute?aggregate=5` | 5-minute candles for the price chart and the 24h-before, 1h-before, 1h-after and 6h-after returns |
 | `GET /onchain/networks/solana/tokens/{mint}/trades/range` | Trades across all of the mint's Solana pools for `[T-1h, T)` and `[T, T+60s)`, paged 300 at a time |
 
-**Call budget:** the live site costs **0** calls a month, because it only serves the snapshot. The 15 included events needed at least **255** calls in one build (**150** trade pages, **45** hourly candle calls, **15** each for coin details, Upbit tickers, pools and 5-minute candles), plus coin matching for the other 94 notices. Raw responses are cached in `data/cache/`, so a re-run costs nothing until `--refresh`. Even a daily rebuild would stay far below the hackathon plan's **500,000** calls a month.
+**Call budget** — the live site costs **0** calls a month, because it only serves the snapshot. The 15 included events needed at least **255** calls in one build (**150** trade pages, **45** hourly candle calls, **15** each for coin details, Upbit tickers, pools and 5-minute candles), plus coin matching for the other 94 notices. Full rebuilds cache raw responses in `data/cache/`. Incremental checks bypass that cache so retries can find newly indexed markets.
 
 ## Repo map
 
@@ -194,7 +196,7 @@ npm run data                 # full rebuild of events, exclusions and snapshot (
 
 The daily workflow needs the repository secret `COINGECKO_API_KEY` (and optionally `SOLANA_RPC_URL`). With no new notice ready it makes no CoinGecko calls.
 
-A partial run, or a run with any upstream failure, never overwrites `data/exclusions.json` or `data/snapshot.json`. The feedback and "Get updates" forms need the Resend variables in [`.env.example`](.env.example) and show "opens soon" until they're set. All variables are server-only.
+The daily update stops before publication if an archive fetch fails, a new page is unreadable or the CoinGecko coin list fails. A missing key or a failed per-notice request leaves the affected listing pending. A partial `npm run data` or a full rebuild with a CoinGecko request failure leaves the manifest and exclusions untouched. The feedback and "Get updates" forms need the Resend variables in [`.env.example`](.env.example) and show "opens soon" until they're set. All variables are server-only.
 
 ## Limits
 
