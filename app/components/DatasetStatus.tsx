@@ -1,0 +1,64 @@
+import archiveSnapshot from "@/data/snapshot.json";
+import { describeDataset, type DatasetSnapshot, type DatasetStatus as Status } from "@/lib/live.mjs";
+
+export function getDatasetStatus(): Status {
+  return describeDataset(archiveSnapshot as DatasetSnapshot);
+}
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** "Last built … · next rebuild …": claims a daily cadence only when the build came from the scheduled workflow. */
+export function BuildLine({ status }: { status: Status }) {
+  return (
+    <>
+      Last built <time dateTime={status.builtAt ?? undefined}>{status.builtAtText}</time>
+      {" · "}
+      {status.daily
+        ? <>next rebuild daily, scheduled {status.nextRunText}</>
+        : <>built by hand; the daily rebuild workflow has not run yet</>}
+    </>
+  );
+}
+
+/** What changed since the first published dataset, read from data/snapshot.json. */
+export function NewSinceLine({ status }: { status: Status }) {
+  if (!status.baselineDateText) return null;
+  if (status.newNotices === 0 && status.pending.length === 0) {
+    return <>No new Upbit spot listing notices in the archive since {status.baselineDateText}.</>;
+  }
+  const parts = [
+    `${plural(status.newEvents.length, "added as an event", "added as events")}`,
+    status.pending.length ? `${status.pending.length} pending` : null,
+    status.newExcluded ? `${status.newExcluded} excluded` : null,
+  ].filter(Boolean);
+  return <>{plural(status.newNotices, "new notice")} since {status.baselineDateText}: {parts.join(", ")}.</>;
+}
+
+export function PendingList({ status }: { status: Status }) {
+  if (!status.pending.length) return null;
+  return (
+    <ul className="pending-list">
+      {status.pending.map((p) => (
+        <li key={`${p.ticker}-${p.t}`}>
+          {p.source ? <a href={p.source} target="_blank" rel="noopener noreferrer">{p.ticker}</a> : p.ticker}
+          {": "}
+          {p.status === "retry"
+            ? <>pending, a data request failed; retried at the next rebuild</>
+            : <>pending, returns available after <time dateTime={p.available_after ?? undefined}>{p.availableAfterText}</time> if the notice is eligible</>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Compact freshness strip for the landing page. */
+export function DatasetStatusStrip() {
+  const status = getDatasetStatus();
+  return (
+    <div className="dataset-status" aria-label="Dataset freshness">
+      <p><span className={status.daily ? "status-dot" : "status-dot idle"} aria-hidden="true" /><BuildLine status={status} /></p>
+      <p><NewSinceLine status={status} /></p>
+      <PendingList status={status} />
+    </div>
+  );
+}

@@ -128,7 +128,7 @@ flowchart TB
   BUILD -- "events, exclusions" --> SNAP
 ```
 
-- **Why a fixed snapshot:** every page and share card is built from committed JSON, so the site makes **0** CoinGecko or Solana calls at visit time, the numbers can't drift during judging, and anyone can rebuild the same pages from a clone.
+- **Why committed data, rebuilt incrementally:** every page and share card is built from committed JSON, so the site makes **0** CoinGecko or Solana calls at visit time and anyone can rebuild the same pages from a clone. `npm run update` adds new archive notices without recomputing published events: a notice is screened 12 hours after detection (so the Upbit market and the 6h return exist on CoinGecko) and is listed as pending until then. [`.github/workflows/rebuild-data.yml`](.github/workflows/rebuild-data.yml) runs it daily at 06:17 UTC and commits `data/`; the site says whether the current build came from that workflow.
 - **Why archive detection time:** Upbit publishes no signed timestamp that we can read, so `T` is the moment CryptoListing.ws detected the notice, to the microsecond. The pages say so everywhere, and the baseline candle never includes the candle that contains `T`.
 - **Why the Upbit market check:** many Upbit tickers share a symbol with unrelated Solana tokens. A match counts only when CoinGecko shows that same coin trading on Upbit, which dropped **20** look-alike notices.
 - **Why buys are netted per transaction:** pool legs of one transaction are combined, and a transaction counts as a buy only if the sender ends up with more of the token, so routing and round trips don't inflate the numbers.
@@ -187,9 +187,12 @@ No keys are needed: the pages, charts and share cards all build from the committ
 To rebuild the data, copy `.env.example` to `.env`, set `COINGECKO_API_KEY` (the historical onchain endpoints need an Analyst key or higher) and optionally `SOLANA_RPC_URL`, then:
 
 ```bash
-npm run notices              # Upbit notices from the CryptoListing.ws archive
-npm run data                 # events, exclusions and snapshot (add -- --only=SANC,CARDS for a partial run)
+npm run update               # daily path: new notices only; published events and exclusions are kept as they are
+npm run notices              # full refetch of the CryptoListing.ws archive
+npm run data                 # full rebuild of events, exclusions and snapshot (add -- --only=SANC,CARDS for a partial run)
 ```
+
+The daily workflow needs the repository secret `COINGECKO_API_KEY` (and optionally `SOLANA_RPC_URL`). With no new notice ready it makes no CoinGecko calls.
 
 A partial run, or a run with any upstream failure, never overwrites `data/exclusions.json` or `data/snapshot.json`. The feedback and "Get updates" forms need the Resend variables in [`.env.example`](.env.example) and show "opens soon" until they're set. All variables are server-only.
 

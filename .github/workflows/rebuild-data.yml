@@ -1,0 +1,49 @@
+# Daily incremental data rebuild. Adds new Upbit notices from the CryptoListing.ws archive, screens notices
+# detected at least 12h earlier, keeps every published event unchanged, and commits data/ so Vercel redeploys.
+# Needs the repository secret COINGECKO_API_KEY (Analyst plan or higher) once a new notice is ready to screen.
+# SOLANA_RPC_URL is optional; without it the public mainnet RPC is used.
+name: Rebuild data
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # 06:17 UTC daily; keep in step with DAILY_REBUILD_UTC in lib/live.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rebuild-data
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Add new notices and compute ready events
+        run: npm run update
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+      - name: Check the site still builds from the new data
+        run: |
+          npm test
+          npm run build
+      - name: Commit data
+        run: |
+          git config user.name "fylexcon"
+          git config user.email "141612172+fylexcon@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No data changes"
+            exit 0
+          fi
+          git commit -m "Daily data rebuild $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push

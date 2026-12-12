@@ -7,6 +7,8 @@ import { getAllEvents, getExclusions, getStats } from "@/lib/events";
 import { formatUsd } from "@/lib/format";
 import { COINGECKO_ENDPOINTS, REPO_URL } from "@/lib/site";
 import { CoinGeckoBadge } from "../components/Footer";
+import { BuildLine, NewSinceLine, PendingList, getDatasetStatus } from "../components/DatasetStatus";
+import { DAILY_REBUILD_UTC, SETTLE_SECONDS } from "@/lib/live.mjs";
 
 export const metadata: Metadata = {
   title: "Methodology — Priced In",
@@ -15,6 +17,13 @@ export const metadata: Metadata = {
 
 // Dated entries from the project's commit history. Facts only.
 const CHANGELOG: { date: string; items: string[] }[] = [
+  {
+    date: "2026-12-13",
+    items: [
+      "Incremental rebuild (npm run update): adds new archive notices, keeps every published event and exclusion unchanged, and lists notices under 12 hours old as pending.",
+      "Daily GitHub Actions rebuild workflow added; the status line says whether the current build came from it.",
+    ],
+  },
   {
     date: "2026-12-10",
     items: [
@@ -42,7 +51,9 @@ export default function MethodologyPage() {
   const rpcChecks = events.flatMap((e) => e.rpc_checks ?? []);
   const rpcOk = rpcChecks.filter((c) => c.ok && c.block_time_matches).length;
   const noticeTimes = (notices as { t?: string }[]).map((n) => n.t).filter((t): t is string => Boolean(t)).sort();
-  const builtAt = new Date(archiveSnapshot.built_at).toISOString().replace("T", " ").slice(0, 16) + " UTC";
+  const dataset = getDatasetStatus();
+  const incompleteWindows = events.filter((e) => e.trades_windows && (!e.trades_windows.pre.complete || !e.trades_windows.post.complete)).length;
+  const hhmm = `${String(DAILY_REBUILD_UTC.hour).padStart(2, "0")}:${String(DAILY_REBUILD_UTC.minute).padStart(2, "0")} UTC`;
 
   return (
     <main className="main doc-page" id="main">
@@ -50,7 +61,7 @@ export default function MethodologyPage() {
       <h1>How Priced In measures a listing</h1>
       <p className="doc-lead">
         We compare Solana DEX returns at one-hour cutoffs around the time the archive detected each Upbit listing notice.
-        We measure buys separately in the preceding hour and the detection minute. All results come from a fixed snapshot.
+        We measure buys separately in the preceding hour and the detection minute. Each event is computed once and then kept as published; new notices are added as they reach the archive.
       </p>
 
       <nav className="doc-toc" aria-label="On this page">
@@ -115,7 +126,7 @@ export default function MethodologyPage() {
           <li>We count buys in the preceding hour <code>[T-1h, T)</code> and the detection minute <code>[T, T+60s)</code>, using the start of the detection second for T.</li>
           <li>Pool legs of one transaction are netted by token amount. A transaction is a buy only if the sender ends up with more of the token, so routing and round trips don&apos;t count.</li>
           <li>Solana block times have one-second resolution. Buys in the block second containing T can&apos;t be ordered against detection, so they are shown separately. The first observed buy after T is reported as a group for its second.</li>
-          <li>A trade window that hit an API error or page limit is not published. In this snapshot all windows were complete.</li>
+          <li>A trade window that hit an API error or page limit is not published. {incompleteWindows === 0 ? "In the current data all windows are complete." : `${incompleteWindows} event${incompleteWindows === 1 ? " has" : "s have"} an incomplete window.`}</li>
           <li>&ldquo;Sender&rdquo; is the transaction sender CoinGecko reports, not a verified owner.</li>
           <li>Key transactions were re-read from Solana mainnet (<code>getTransaction</code>, finalized): {rpcOk} of {rpcChecks.length} succeeded and sit on the stated side of T.</li>
         </ul>
@@ -147,9 +158,12 @@ export default function MethodologyPage() {
       <section id="status" className="doc-section">
         <h2>Status</h2>
         <dl className="status-list">
-          <div><dt>Data snapshot</dt><dd>Built {builtAt} · {archiveSnapshot.complete ? "complete" : "incomplete"}</dd></div>
+          <div><dt>Data build</dt><dd><BuildLine status={dataset} /> · {archiveSnapshot.complete ? "complete" : "incomplete"}</dd></div>
+          <div><dt>New since first release</dt><dd><NewSinceLine status={dataset} /><PendingList status={dataset} /></dd></div>
           <div><dt>Coverage</dt><dd>{archiveSnapshot.notice_count} archived Upbit spot listing notices, {noticeTimes[0]?.slice(0, 10) ?? "n/a"} to {noticeTimes.at(-1)?.slice(0, 10) ?? "n/a"}</dd></div>
-          <div><dt>Updates</dt><dd>Manual. The snapshot is rebuilt with the pipeline in the repository, then redeployed.</dd></div>
+          <div><dt>Updates</dt><dd>{dataset.daily
+            ? `Daily at ${hhmm} by a GitHub Actions workflow. It adds new archive notices, screens each one ${SETTLE_SECONDS / 3600} hours after detection, commits the data, and the site redeploys. Published events are never recomputed.`
+            : `A GitHub Actions workflow to rebuild daily at ${hhmm} is in the repository but has not made a build yet. The current data was built by hand with the same incremental pipeline (npm run update).`}</dd></div>
           <div><dt>Live calls</dt><dd>None. Pages and share cards are static.</dd></div>
         </dl>
         <h2 className="doc-h2-spaced">Changelog</h2>

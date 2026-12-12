@@ -17,7 +17,7 @@ export function Footer() {
       <div className="footer-top">
         <div className="footer-brand">
           <Link href="/" className="wordmark">Priced In</Link>
-          <p>Solana DEX moves around Upbit spot listing notices, measured from a fixed archived snapshot.</p>
+          <p>Solana DEX moves around Upbit spot listing notices, measured from the CryptoListing.ws notice archive.</p>
           <CoinGeckoBadge />
         </div>
         <nav aria-label="Footer" className="footer-cols">
