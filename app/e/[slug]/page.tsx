@@ -112,15 +112,15 @@ export default async function EventPage({
         </p>
 
         <p className="event-headline">
-          {event.symbol} moved{" "}
+          {event.symbol} returns at one-hour cutoffs were{" "}
           <span className={returnTone(event.returns.pre_1h)}>
             {formatSignedPercent(event.returns.pre_1h)}
           </span>{" "}
-          in the hour before {event.exchange} listing archive detection and{" "}
+          before archive detection and{" "}
           <span className={returnTone(event.returns.post_1h)}>
             {formatSignedPercent(event.returns.post_1h)}
           </span>{" "}
-          in the hour after.
+          after.
         </p>
         {baseline && (
           <p className="note">

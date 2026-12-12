@@ -12,6 +12,7 @@ import {
 import {
   buildMiniCandleChartModel,
   describeBaselineCandle,
+  returnCandleSpan,
 } from "@/lib/share.mjs";
 
 export const alt = "Priced In — Upbit Solana listing share card";
@@ -47,6 +48,8 @@ export default async function EventOpenGraphImage({
 
   const noticeTs = formatUtcTimestampWithSeconds(event.t);
   const baseline = describeBaselineCandle(event);
+  const before = returnCandleSpan(event, "pre_1h");
+  const after = returnCandleSpan(event, "post_1h");
   const baselineNote = baseline
     ? `base closed ${baseline.ageText} pre-T`
     : "no completed baseline";
@@ -251,7 +254,7 @@ export default async function EventOpenGraphImage({
               gap: "14px",
             }}
           >
-            {/* Primary row: equal 1h before / 1h after */}
+            {/* One-hour cutoffs with actual close-to-close spans */}
             <div style={{ display: "flex", gap: "14px", flex: 1 }}>
               <div
                 style={{
@@ -285,7 +288,7 @@ export default async function EventOpenGraphImage({
                     1h Before
                   </div>
                   <div style={{ display: "flex", fontSize: "13px", color: "#ada2ba" }}>
-                    [T-1h, T)
+                    {before ? `${before.minutes}m span` : "n/a"}
                   </div>
                 </div>
                 <div
@@ -343,7 +346,7 @@ export default async function EventOpenGraphImage({
                     1h After
                   </div>
                   <div style={{ display: "flex", fontSize: "13px", color: "#ada2ba" }}>
-                    [T, T+1h]
+                    {after ? `${after.minutes}m span` : "n/a"}
                   </div>
                 </div>
                 <div
@@ -494,7 +497,7 @@ export default async function EventOpenGraphImage({
                   height={chartHeight}
                   viewBox={`0 0 ${chartWidth} ${chartHeight}`}
                 >
-                  {/* Shaded equal 1h windows */}
+                  {/* Shading marks nominal cutoffs */}
                   <rect
                     x={chartModel.preBandLeft}
                     y={0}

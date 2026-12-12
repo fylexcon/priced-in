@@ -431,6 +431,7 @@ tbody tr:last-child td {
 }
 
 .exclusions-body {
+  scroll-margin-top: 5rem;
   padding: 0 14px 14px;
 }
 
@@ -960,7 +961,6 @@ body { font-family: var(--font-inter), system-ui, sans-serif; }
 .events-table tbody tr:last-child td { border-bottom: 1px solid var(--border); }
 .events-table .empty-row { text-align: center; color: var(--muted); }
 .events-table .token-symbol { color: var(--text); }
-.dashboard .loading-table { height: 315px; border-block: 1px solid var(--border); background: repeating-linear-gradient(var(--surface) 0 51px, var(--border) 51px 52px); }
 
 .event-page .back-link { font-size: .85rem; }
 .event-page .detail-name { font-size: .56em; letter-spacing: -.045em; }

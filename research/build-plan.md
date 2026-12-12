@@ -45,7 +45,7 @@ lib/returns.ts (+ lib/returns.test.ts)
 | Gate | right after M1a | **Go / no-go.** No candles → drop the concept (the backup needs candles too, so return to the phase 3 list). No historical swaps → cut wallets | | |
 | M0 | 11 Dec 15:00-16:00 | Scaffold Next.js, `.env.example`, README skeleton; deploy to Vercel | Live URL; no key in client bundle | `npm run build` |
 | M1b | 11 Dec 16:00-22:00 | `data/events.input.json`: all consecutive Upbit spot listing notices in a fixed window, exclusions with reasons; pipeline → `data/events/*.json`; returns tests | ≥3-5 verified Solana events (10+ if time allows); `npm test` passes | `npm run data && npm test` |
-| M2 | 12 Dec 10:00-18:00 | Table page + event page: chart with T marker, equal 1 h windows, notice link, named pool, verified swap signature, attribution; one mobile chart | Static build; mobile OK; live deploy | `npm run build` |
+| M2 | 12 Dec 10:00-18:00 | Table and event pages with T marker, returns at one-hour cutoffs, actual candle spans, notice link, named pool, verified swap signature, attribution and mobile chart | Static build; mobile OK; live deploy | `npm run build` |
 | M3 | 13 Dec 09:00-14:00 | Screenshot-ready share card (static OG image) | Card per event | `npm run build` |
 | Stretch | 13 Dec 14:00-20:00 | Wallet connect → "your buys before/after T" (server route, key server-side), sample wallet | Works or cleanly hidden | manual |
 | Freeze | **13 Dec 20:00** | Bug fixes only after this | | |
@@ -60,7 +60,7 @@ lib/returns.ts (+ lib/returns.test.ts)
 3. Repeat-wallet count.
 4. Wallet connect (stretch).
 5. OG image → plain screenshot.
-Never cut: the verified timestamp, equal windows, the named pool, and the swap signature on each card.
+Keep the archive detection time, returns at one-hour cutoffs, actual candle spans, named pool and swap signature on each card.
 
 ## Working method (phase 6)
 Code is written in small steps, one milestone at a time, and each result is checked before the next. A second-pass audit covers the pipeline math and the API-key handling before the freeze.

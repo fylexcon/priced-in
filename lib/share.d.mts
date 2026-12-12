@@ -47,6 +47,11 @@ export function describeBaselineCandle(
   event: Pick<ListingEvent, "t" | "returns">,
   step?: number
 ): BaselineCandleDescription | null;
+export function returnCandleSpan(
+  event: Pick<ListingEvent, "t" | "returns">,
+  key: ReturnWindowKey,
+  step?: number
+): { startSec: number; endSec: number; minutes: number; baseline: BaselineCandleDescription } | null;
 export function describeReturnWindow(
   event: Pick<ListingEvent, "t" | "returns">,
   key: ReturnWindowKey,

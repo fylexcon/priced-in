@@ -3,13 +3,13 @@
 Updated 10 Dec 2026, ~11:45 TR. For: Selim.
 
 ## The pick: Priced In
-**One line:** "Did this token's Solana pool move before or after the listing notice?" For each Solana token in a run of consecutive exchange listing notices (Upbit first), we show equal one-hour windows before and after the official time on its Solana pool, a link to the notice, the named pool, and verified swap signatures from the hour before. Quiet and negative cases are shown too.
+**Did this token's Solana pool move before or after the listing notice?** We compare returns at one-hour cutoffs around archive detection using the latest completed five-minute candles. Actual spans vary. We show the pool, notice and verified swap signatures, including quiet and negative cases.
 
 After the independent review (`priced-in-report.md` section 9), the scope is 3-5 verified events minimum (10+ if time allows). Wallet connect is a stretch goal. Repeat-wallet counts, news lag, Jupiter and filters are cut from the core.
 
-- The **event time** is the exchange's official announcement time, with a link to the notice. It is never CoinGecko's `posted_at`.
-- The **numbers** are signed returns: T-24h→T, T-1h→T, T→+1h, T→+6h, from Solana pool candles (CoinGecko onchain OHLCV).
-- The **wallets** come from CoinGecko `trades/range` on the Solana pool for [T-1h, T), with Solscan links. Buying early is shown as a fact, never as proof of insider trading.
+- The **event time** is when CryptoListing.ws detected the Upbit notice. The exchange may have published it earlier.
+- The **numbers** are signed returns using CoinGecko onchain OHLCV at the 24h and 1h cutoffs before detection and the 1h and 6h cutoffs after it.
+- The **buys** come from CoinGecko `trades/range` across the mint's Solana pools in the preceding hour and detection minute. Buying early cannot establish prior knowledge.
 - The **Solana part for users** is wallet connect: "your buys on this token, before or after the announcement?" (reuses the backup's engine).
 
 ## Why it beats the backup (Late Score)

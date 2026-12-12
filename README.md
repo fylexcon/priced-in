@@ -1,6 +1,6 @@
 # Priced In
 
-**Was it already priced in?** Priced In lines up each Upbit spot listing notice for a Solana token with that token's Solana DEX candles and onchain buys, and compares equal one-hour windows before and after the moment the notice was detected. Sort the listings, open an event, check the trades on Solana, and share a card of the result.
+**Was it already priced in?** Priced In compares Solana DEX returns at one-hour cutoffs before and after CryptoListing.ws detected each Upbit spot listing notice. We use the latest completed five-minute candles and show the baseline age and actual span of each return. We count onchain buys separately in the preceding hour and in the detection minute.
 
 Built for the Long Tail hackathon (CoinGecko × Superteam), track: **Analytics, Data & Media**. Built from Dec 10, 2026.
 
@@ -9,9 +9,11 @@ Website: [pricedin-app.vercel.app](https://pricedin-app.vercel.app) · **Powered
 | Landing | App | Event page |
 |---|---|---|
 | [![Priced In landing page with the paired medians](docs/images/landing.png)](https://pricedin-app.vercel.app) | [![Listing events table sorted by 1h After](docs/images/app.png)](https://pricedin-app.vercel.app/app) | [![Sanctum event page with the archive detection line](docs/images/event.png)](https://pricedin-app.vercel.app/e/sanc-upbit-2026-11-13) |
-| Median 1h move: +0.17% before, +24.60% after | 15 eligible Upbit listings, sorted by 1h After | Sanctum: -0.47% before, +146.67% after |
+| Medians at one-hour cutoffs of +0.17% before and +24.60% after | 15 eligible Upbit listings, sorted by 1h After | Sanctum fell 0.47% before and rose 146.67% after |
 
-**Why it matters:** exchange listings move prices, and research on centralized exchanges finds that much of the move comes before the listing even starts ([evidence](research/priced-in-report.md#1-is-the-problem-real)). A Solana token already trades on Solana DEXs when Upbit announces it, so that move is visible onchain, minute by minute. Priced In screened **109** archived Upbit spot listing notices and kept a **15-token** sample with a liquid Solana pool. On the **14** events with both one-hour windows, the median move was **+0.17%** in the hour before archive detection and **+24.60%** in the hour after, and only **2 of 14** moved more before than after. In the detection minute alone, these 15 tokens saw **$3,925,497** of onchain buys. Every exclusion has a recorded reason. Details on the [methodology page](https://pricedin-app.vercel.app/methodology) ([snapshot](data/snapshot.json), [events](data/events), [exclusions](data/exclusions.json), [pipeline](scripts/build-events.mjs)).
+[Research on centralized exchanges](research/priced-in-report.md#1-is-the-problem-real) finds that prices can move before trading starts. For tokens already trading on Solana DEXs, we can also see how much they moved before the listing notice reached the archive.
+
+Priced In screened **109** archived Upbit notices and kept **15** tokens with a qualifying Solana pool. Across the **14** events with returns at both one-hour cutoffs, the median was **+0.17%** before archive detection and **+24.60%** after. Only **2 of 14** had a larger absolute move before detection. Buys in the detection minute totaled **$3,925,497** across all 15 tokens. The [methodology](https://pricedin-app.vercel.app/methodology), [snapshot](data/snapshot.json), [events](data/events), [exclusions](data/exclusions.json) and [pipeline](scripts/build-events.mjs) document each decision.
 
 ## Try it
 
@@ -26,18 +28,18 @@ Website: [pricedin-app.vercel.app](https://pricedin-app.vercel.app) · **Powered
 
 ### How the demo works
 
-1. The **landing page** shows the headline result: on the 14 paired events, the median 1h move was **+0.17%** before archive detection and **+24.60%** after (all 15 events: **+15.14%** after).
+1. The **landing page** shows the paired medians at the one-hour cutoffs. BMT lacks a qualifying candle at the earlier cutoff. Including BMT brings the median after detection to **+15.14%** across all 15 events.
 2. Open **/app** and sort by **1h After**. Sanctum (SANC) leads at **+146.67%**, then Fluent (BLEND) at **+136.37%**. USELESS is the odd one out: **+12.66%** before and **-8.46%** after.
 3. Open the **Sanctum** event. Upbit's notice was detected at **2026-11-13 02:25:01 UTC** (`T`). The baseline 5-minute candle closed **10m 01s** before `T`.
-4. The **price chart** marks `T` with an amber line on the CLOUD/USDC Meteora pool's 5-minute candles. SANC moved **-0.47%** in the hour before and **+146.67%** in the hour after.
+4. The **price chart** marks `T` with an amber line on the CLOUD/USDC Meteora pool's five-minute candles. SANC moved **-0.47%** from 01:20 to 02:15 UTC (55 minutes) and **+146.67%** from 02:15 to 03:25 UTC (70 minutes). The [CSV](https://pricedin-app.vercel.app/events.csv) gives the baseline close, both spans, paired eligibility and the archived notice link for every event.
 5. Under the chart, the **onchain buys**: **$193** of buys in the hour before, then **$242,283** across **361 buys** in the detection minute, of which **$76,064** fell in the detection block second and can't be ordered against `T`. The first observed buy after `T` came at **+1s** and links to **Solscan**. All **4/4** key transactions were re-checked on Solana.
 6. The **share card** puts both returns, the baseline candle age, the pool and `T` on one 1200×630 PNG. **Download PNG** or **Share on X**.
 
 ## Building in public
 
 - **Real data, not a mockup.** The committed snapshot covers **109** archived notices, **15** included events with their 5-minute candles and buys, and **94** exclusions with reasons ([`data/`](data)). The pipeline re-read **59** key transactions on Solana mainnet, and all 59 succeeded on the stated side of `T`.
-- **Tested.** **57** unit tests cover the return math, pipeline guards, notice parsing, share cards and the form endpoints (`npm test`), plus a link crawl of the production build that opens every event page and share card (`npm run test:links`).
-- **Built in the open.** [25+ commits](https://github.com/fylexcon/priced-in/commits/main) and [2 merged pull requests](https://github.com/fylexcon/priced-in/pulls?q=is%3Apr+is%3Amerged) since Dec 10, with the research, kill tests and build plan in [`research/`](research).
+- **Tests** cover return math, pipeline guards, notice parsing, share cards and form endpoints (`npm test`). The production checks verify the CSV, the dashboard HTML, every event page and every share card (`npm run test:links`).
+- **Build history** is available in the [commits](https://github.com/fylexcon/priced-in/commits/main), [merged pull requests](https://github.com/fylexcon/priced-in/pulls?q=is%3Apr+is%3Amerged) and [research notes](research).
 
 ## Architecture
 
@@ -109,7 +111,13 @@ flowchart TB
 - **Why the Upbit market check:** many Upbit tickers share a symbol with unrelated Solana tokens. A match counts only when CoinGecko shows that same coin trading on Upbit, which dropped **20** look-alike notices.
 - **Why buys are netted per transaction:** pool legs of one transaction are combined, and a transaction counts as a buy only if the sender ends up with more of the token, so routing and round trips don't inflate the numbers.
 
-## CoinGecko API usage
+## How Solana is used
+
+Each eligible Upbit listing maps to an SPL token mint. We measure prices in a real Solana DEX pool for that mint and count buys across its Solana pools. We net each transaction’s swaps so routing through multiple pools does not multiply the buy count.
+
+The pipeline re-checked **59 key buy transactions** on Solana mainnet with `getTransaction` at `finalized` commitment. All 59 succeeded and their block times matched the reported side of archive detection. Event pages link the signatures to Solscan, including [Sanctum’s first observed buy after detection](https://solscan.io/tx/zjGFDE4JQGRFvaNo2VNTfcim4gthdCqeXxEbpbyMeWNwXpDUVgBqPavR8N5YdQnLp4rsjuUZpihy8WvJfBsDDEj).
+
+## How CoinGecko API is used
 
 CoinGecko is the whole market data layer: it links the Upbit listing to a Solana mint, picks the pool, and supplies the candles and trades.
 
@@ -136,7 +144,7 @@ CoinGecko is the whole market data layer: it links the Upbit listing to a Solana
 | [`data/`](data) | The committed snapshot: notices, 15 event files, exclusions and the manifest |
 | [`scripts/`](scripts) | `fetch-notices.mjs` (Upbit notice archive) and `build-events.mjs` (CoinGecko and Solana pipeline) |
 | [`tests/`](tests) | Link crawl of the production build |
-| [`research/`](research) | Idea research, kill tests, feasibility run, build plan and the submission draft |
+| [`research/`](research) | Idea research, kill tests, feasibility run, build plan and the [project summary](research/submission.md) |
 | [`docs/images/`](docs/images) | README screenshots from the live site |
 
 ## Run it locally
@@ -165,11 +173,11 @@ A partial run, or a run with any upstream failure, never overwrites `data/exclus
 
 ## Limits
 
-- **Small sample.** 15 eligible events, 14 with both one-hour windows. The medians describe this sample, not listings in general.
+- **Small sample.** 15 eligible events, 14 with returns at both one-hour cutoffs. The medians describe only this sample.
 - **Archive time, not publish time.** `T` is when CryptoListing.ws detected the notice. Upbit may have published slightly earlier, so "before `T`" can include a short time after publication.
 - **Survivorship.** Matching uses today's CoinGecko coin and Upbit ticker data, and only the top 3 pools CoinGecko returns today. Delisted markets and older pools can be missed.
-- **Candle resolution.** 5-minute candles hide moves inside a candle, the candle containing `T` mixes both sides, and a price can be up to 30 minutes stale at a 1h cutoff (3 hours at 24h). Missing windows show as `n/a`.
-- **One-second timestamps.** Solana block times have one-second resolution, so buys in the detection block second are shown apart and never counted as before or after.
+- **Candle resolution.** 5-minute candles hide moves inside a candle, the candle containing `T` mixes both sides, and a price can be up to 30 minutes stale at a 1h cutoff (3 hours at 24h). Missing returns show as `n/a`.
+- **One-second timestamps.** Buy intervals use the start of the detection second for `T`. The detection minute includes that second. We show its buys separately because their order relative to detection is unknown.
 - **Solana DEXs only.** Centralized exchanges and other chains aren't measured.
 - **Not proof of anything.** A buy before an announcement is not proof of prior knowledge, and this is not financial advice.
 
