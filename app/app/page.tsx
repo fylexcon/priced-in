@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllEvents, getExclusions, getStats } from "@/lib/events";
 import { FeedbackForm } from "../components/FeedbackForm";
-import { OpenDetailsOnHash } from "../components/OpenDetailsOnHash";
 import {
   formatSignedPercent,
   formatUsd,
@@ -144,51 +143,48 @@ export default function DashboardPage() {
 
       <section
         className={`section ${styles.anchorSection}`}
-        aria-label="Excluded notices"
+        id="excluded-notices"
+        aria-labelledby="excluded-heading"
       >
-        <details className="exclusions-box">
-          <summary className="exclusions-summary">
-            <span>Excluded notices ({sortedExcluded.length})</span>
-            <span className="summary-hint">Click to inspect</span>
-          </summary>
-          {/* Target the contents so the browser opens the disclosure on fragment navigation. */}
-          <div className="exclusions-body" id="excluded-notices">
-            <div className="table-wrap table-wrap-inner">
-              <table className="exclusions-table">
-                <thead>
-                  <tr>
-                    <th>Ticker</th>
-                    <th>Date (UTC)</th>
-                    <th>Reason</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sortedExcluded.map((item, idx) => (
-                    <tr
-                      key={`${item.ticker ?? "unknown"}-${item.t ?? idx}-${idx}`}
-                    >
-                      <td className="mono-cell">
-                        {item.source && item.ticker ? (
-                          <a
-                            href={item.source}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {item.ticker}
-                          </a>
-                        ) : (
-                          item.ticker ?? "n/a"
-                        )}
-                      </td>
-                      <td className="mono-cell">{formatUtcDate(item.t)}</td>
-                      <td className="reason-cell">{item.reason}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </details>
+        <h2 id="excluded-heading">Excluded notices ({sortedExcluded.length})</h2>
+        <p>
+          Each row gives the reason we left a notice out of the sample.
+          Select a ticker to read the archived notice or see the <Link href="/methodology">selection rules</Link>.
+        </p>
+        <div className="table-wrap exclusions-scroll" tabIndex={0} role="region" aria-label="Excluded notices and reasons">
+          <table className="exclusions-table">
+            <thead>
+              <tr>
+                <th>Ticker</th>
+                <th>Date (UTC)</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sortedExcluded.map((item, idx) => (
+                <tr
+                  key={`${item.ticker ?? "unknown"}-${item.t ?? idx}-${idx}`}
+                >
+                  <td className="mono-cell">
+                    {item.source && item.ticker ? (
+                      <a
+                        href={item.source}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {item.ticker}
+                      </a>
+                    ) : (
+                      item.ticker ?? "n/a"
+                    )}
+                  </td>
+                  <td className="mono-cell">{formatUtcDate(item.t)}</td>
+                  <td className="reason-cell">{item.reason}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section
@@ -254,7 +250,6 @@ export default function DashboardPage() {
         <FeedbackForm compact />
       </section>
       <MotionRoot />
-      <OpenDetailsOnHash />
     </main>
   );
 }

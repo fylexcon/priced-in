@@ -5,7 +5,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { crawl } from "../lib/crawl.mjs";
 
@@ -37,7 +37,8 @@ test("CSV preserves the full sample and leaves unavailable returns blank", async
   assert.match(response.headers.get("content-type"), /^text\/csv/);
   const [header, ...records] = (await response.text()).trim().split(/\r?\n/);
   const columns = header.split(",");
-  assert.equal(columns[4], "pre_1h_pct");
+  const docs = readFileSync(new URL("README.md", root), "utf8").split("## Events CSV")[1].split("## ")[0];
+  assert.deepEqual(columns, Array.from(docs.matchAll(/^\| `([a-z0-9_]+)` \|/gm), match => match[1]));
   assert.deepEqual(columns.slice(10), [
     "baseline_close_utc", "before_span_minutes", "after_span_minutes", "paired_eligible", "source",
   ]);
@@ -69,6 +70,15 @@ test("dashboard serves headline statistics and every event row without JavaScrip
   const html = (await (await fetch(origin + "/app")).text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
   assert.doesNotMatch(html, /Loading listing events/);
   const main = html.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0] ?? "";
+  assert.match(main, /href="#excluded-notices"/);
+  const section = main.match(/<section[^>]*id="excluded-notices"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.doesNotMatch(section, /<details\b|\shidden\b/);
+  const { excluded } = JSON.parse(readFileSync(new URL("data/exclusions.json", root), "utf8"));
+  assert.equal(section.match(/class="reason-cell"/g)?.length, excluded.length);
+  for (const notice of excluded) {
+    assert.ok(section.includes(notice.source));
+    assert.ok(section.includes(notice.reason.replaceAll("<", "&lt;")));
+  }
   assert.match(main, /\+0\.17%/);
   assert.match(main, /\+24\.60%/);
   assert.match(main, /\$3,925,497/);

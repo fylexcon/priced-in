@@ -212,10 +212,6 @@ code {
   background: var(--surface);
 }
 
-.table-wrap-inner {
-  border-radius: 8px;
-}
-
 table {
   width: 100%;
   border-collapse: collapse;
@@ -391,48 +387,9 @@ tbody tr:last-child td {
   line-height: 1.4;
 }
 
-/* Exclusions collapsible */
-.exclusions-box {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.exclusions-summary {
-  padding: 14px 16px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-weight: 600;
-  font-size: 0.92rem;
-  color: var(--text);
-  list-style: none;
-}
-
-.exclusions-summary::-webkit-details-marker {
-  display: none;
-}
-
-.exclusions-summary:hover {
-  background: var(--surface-hover);
-}
-
-.summary-hint {
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.exclusions-box[open] .summary-hint {
-  display: none;
-}
-
-.exclusions-body {
-  scroll-margin-top: 5rem;
-  padding: 0 14px 14px;
+.exclusions-scroll {
+  margin-top: 12px;
+  max-height: min(50vh, 28rem);
 }
 
 /* Method section */

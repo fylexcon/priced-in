@@ -1,15 +1,15 @@
 # Priced In
 
-**Was it already priced in?** Priced In compares Solana DEX returns at one-hour cutoffs before and after CryptoListing.ws detected each Upbit spot listing notice. We use the latest completed five-minute candles and show the baseline age and actual span of each return. We count onchain buys separately in the preceding hour and in the detection minute.
+**Was it already priced in?** Priced In compares Solana DEX returns at one-hour cutoffs before and after CryptoListing.ws detected each Upbit spot listing notice. We use the latest completed five-minute candles and show the baseline age and actual span of each return. We count buys across Solana pools for each mint separately in the preceding hour and in the detection minute.
 
 Built for the Long Tail hackathon (CoinGecko × Superteam), track: **Analytics, Data & Media**. Built from Dec 10, 2026.
 
 Website: [pricedin-app.vercel.app](https://pricedin-app.vercel.app) · **Powered by [CoinGecko API](https://www.coingecko.com/en/api)**
 
-| Landing | App | Event page |
-|---|---|---|
-| [![Priced In landing page with the paired medians](docs/images/landing.png)](https://pricedin-app.vercel.app) | [![Listing events table sorted by 1h After](docs/images/app.png)](https://pricedin-app.vercel.app/app) | [![Sanctum event page with the archive detection line](docs/images/event.png)](https://pricedin-app.vercel.app/e/sanc-upbit-2026-11-13) |
-| Medians at one-hour cutoffs of +0.17% before and +24.60% after | 15 eligible Upbit listings, sorted by 1h After | Sanctum fell 0.47% before and rose 146.67% after |
+| Landing | App |
+|---|---|
+| [![Priced In landing page with the paired medians](docs/images/landing.png)](https://pricedin-app.vercel.app) | [![Listing events table sorted by 1h After](docs/images/app.png)](https://pricedin-app.vercel.app/app) |
+| Medians at one-hour cutoffs of +0.17% before and +24.60% after | 15 eligible Upbit listings, sorted by 1h After |
 
 [Research on centralized exchanges](research/priced-in-report.md#1-is-the-problem-real) finds that prices can move before trading starts. For tokens already trading on Solana DEXs, we can also see how much they moved before the listing notice reached the archive.
 
@@ -35,10 +35,32 @@ Priced In screened **109** archived Upbit notices and kept **15** tokens with a 
 5. Under the chart, the **onchain buys**: **$193** of buys in the hour before, then **$242,283** across **361 buys** in the detection minute, of which **$76,064** fell in the detection block second and can't be ordered against `T`. The first observed buy after `T` came at **+1s** and links to **Solscan**. All **4/4** key transactions were re-checked on Solana.
 6. The **share card** puts both returns, the baseline candle age, the pool and `T` on one 1200×630 PNG. **Download PNG** or **Share on X**.
 
+## Events CSV
+
+[Download events.csv](https://pricedin-app.vercel.app/events.csv) for one row per eligible listing. Blank cells mean unavailable data. Return values are percentages, so 3.27 means 3.27%.
+
+| Column | Meaning |
+|---|---|
+| `symbol` | Upbit listing ticker |
+| `detected_utc` | Archive detection time T in UTC |
+| `solana_mint` | SPL token mint address |
+| `pool` | Solana pool address used for prices |
+| `pre_1h_pct` | Return from the one-hour-before cutoff to the baseline |
+| `post_1h_pct` | Return from the baseline to the one-hour-after cutoff |
+| `post_6h_pct` | Return from the baseline to the six-hour-after cutoff |
+| `pre_hour_buys_usd` | Cross-pool buys in USD during the preceding hour, [T-1h, T) |
+| `detection_minute_buys_usd` | Cross-pool buys in USD during the detection minute, [T, T+60s) |
+| `event_url` | Event page URL |
+| `baseline_close_utc` | UTC close time of the latest qualifying five-minute candle at or before T |
+| `before_span_minutes` | Minutes between the actual closes used for the pre-detection return |
+| `after_span_minutes` | Minutes between the actual closes used for the one-hour post-detection return |
+| `paired_eligible` | yes if both one-hour cutoff returns are available, otherwise no |
+| `source` | Archived notice URL used to establish T |
+
 ## Building in public
 
 - **Real data, not a mockup.** The committed snapshot covers **109** archived notices, **15** included events with their 5-minute candles and buys, and **94** exclusions with reasons ([`data/`](data)). The pipeline re-read **59** key transactions on Solana mainnet, and all 59 succeeded on the stated side of `T`.
-- **Tests** cover return math, pipeline guards, notice parsing, share cards and form endpoints (`npm test`). The production checks verify the CSV, the dashboard HTML, every event page and every share card (`npm run test:links`).
+- **59 unit tests** cover return math, pipeline guards, notice parsing, share cards and form endpoints (`npm test`). The **8 production checks** verify the CSV, the dashboard HTML, every event page and every share card (`npm run test:links`).
 - **Build history** is available in the [commits](https://github.com/fylexcon/priced-in/commits/main), [merged pull requests](https://github.com/fylexcon/priced-in/pulls?q=is%3Apr+is%3Amerged) and [research notes](research).
 
 ## Architecture
