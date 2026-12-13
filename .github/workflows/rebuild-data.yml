@@ -46,6 +46,10 @@ jobs:
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
           SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
           DATA_BUILD_SOURCE: ${{ github.event_name == 'schedule' && 'scheduled' || 'manual' }}
+      - name: Add the SOL market benchmark for events that lack it
+        run: node scripts/benchmark.mjs
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
       - name: Check the site still builds from the new data
         run: |
           npm test
