@@ -1,5 +1,5 @@
 // Priced In data pipeline (M1b).
-// Input:  data/notices.upbit.json (from scripts/fetch-notices.mjs)
+// Input:  data/notices.<exchange>.json for each exchange in EXCHANGES that has a file (from scripts/fetch-notices.mjs)
 // Output: data/events/<slug>.json for every kept event, data/exclusions.json with a reason for each dropped notice,
 //         and data/snapshot.json manifest. Incremental runs can publish notices as pending.
 // Full rebuilds cache raw API responses in data/cache/ (gitignored).
@@ -21,6 +21,7 @@ import {
 import { createHash } from "node:crypto";
 import { eventReturns, splitTrades } from "../lib/returns.mjs";
 import { fileURLToPath } from "node:url";
+import { EXCHANGES, noticeExchange } from "../lib/notices.mjs";
 import {
   isNoticeExcluded,
   shouldPublishFullSnapshot,
@@ -33,6 +34,7 @@ import {
   buildRunInfo,
   fetchNewNotices,
   handledNotices,
+  listingKey,
   planIncremental,
   pendingRecord,
 } from "../lib/live.mjs";
@@ -74,7 +76,8 @@ const runInfo = (mode) => buildRunInfo(mode);
 
 // Fixed rules, set before looking at results.
 const RULES = {
-  exchange: "Upbit",
+  exchange: "Upbit", // the first exchange studied; events from other exchanges carry their own `exchange`
+  exchanges: Object.values(EXCHANGES).map((e) => e.name),
   notice_type: "Spot Listing",
   min_pre24h_pool_volume_usd: 1000, // the chosen Solana pool must have traded at least this much in [T-24h, T)
   pre_window_s: 3600,
@@ -202,11 +205,23 @@ const recordFailure = (ticker, step, res) => {
   });
 };
 
-const noticesPath = new URL("data/notices.upbit.json", root);
-const stored = JSON.parse(readFileSync(noticesPath, "utf8"));
-const { notices, added } = "merge" in args
-  ? await fetchNewNotices(stored)
-  : { notices: stored, added: [] };
+// Every exchange with a notices file is screened by the same rules. Upbit's file is required.
+const noticeFiles = Object.keys(EXCHANGES)
+  .map((ex) => ({ ex, url: new URL(`data/notices.${ex}.json`, root) }))
+  .filter(({ ex, url }) => ex === "upbit" || existsSync(url));
+const notices = [];
+const added = [];
+const changedFiles = [];
+for (const { ex, url } of noticeFiles) {
+  const stored = JSON.parse(readFileSync(url, "utf8"));
+  const merged = "merge" in args
+    ? await fetchNewNotices(stored, { exchange: ex })
+    : { notices: stored, added: [] };
+  if (merged.added.length) changedFiles.push({ url, notices: merged.notices });
+  notices.push(...merged.notices);
+  added.push(...merged.added);
+}
+notices.sort((a, b) => (a.t || "").localeCompare(b.t || ""));
 const nowS = Date.now() / 1000;
 const snapshotPath = new URL("data/snapshot.json", root);
 const exclusionsPath = new URL("data/exclusions.json", root);
@@ -275,6 +290,7 @@ if (!listRes.ok) {
   const excluded = [];
   const drop = (n, reason, extra = {}) =>
     excluded.push({
+      ...(noticeExchange(n) === "upbit" ? {} : { exchange: EXCHANGES[noticeExchange(n)].name }),
       ticker:
         n.ticker ||
         (n.path?.match(/spot-listing-([a-z0-9]+)-\d{4}/)?.[1] ?? "").toUpperCase() ||
@@ -297,7 +313,7 @@ if (!listRes.ok) {
     const action = plan?.get(n);
     if (action === "handled") {
       // Decided in an earlier build: reuse it, but remember the ticker for the repeat-notice rule.
-      if (!n.error && n.t && n.type === RULES.notice_type) seen.add(n.ticker);
+      if (!n.error && n.t && n.type === RULES.notice_type) seen.add(listingKey(n));
       continue;
     }
     if (n.error || !n.t) {
@@ -309,14 +325,15 @@ if (!listRes.ok) {
       continue;
     }
     if (ONLY && !ONLY.has(n.ticker)) continue;
-    if (seen.has(n.ticker)) {
+    if (seen.has(listingKey(n))) {
       drop(
         n,
         "repeat notice for a ticker already listed earlier (new market only)"
       );
       continue;
     }
-    seen.add(n.ticker);
+    seen.add(listingKey(n));
+    const ex = EXCHANGES[noticeExchange(n)];
     if (action === "pending") {
       pending.push(pendingRecord(n, PENDING_REASON));
       continue;
@@ -343,7 +360,7 @@ if (!listRes.ok) {
         validate: validateSearchResponse,
       });
       if (!sRes.ok) {
-        recordFailure(n.ticker, "search", sRes);
+        recordFailure(listingKey(n), "search", sRes);
         continue;
       }
       const rank = new Map(sRes.data.coins.map((c, i) => [c.id, i]));
@@ -351,16 +368,16 @@ if (!listRes.ok) {
         (a, b) => (rank.get(a.id) ?? 1e9) - (rank.get(b.id) ?? 1e9)
       );
     }
-    // The CoinGecko coin must actually trade on Upbit, or the Solana mint belongs to a different token with the same ticker.
+    // The CoinGecko coin must actually trade on the listing exchange, or the Solana mint belongs to a different token with the same ticker.
     let coinRef = null;
     let tickersFailed = false;
     for (const c of order) {
       const upbitRes = await cg(
-        `/coins/${c.id}/tickers?exchange_ids=upbit&page=1`,
+        `/coins/${c.id}/tickers?exchange_ids=${ex.coingeckoId}&page=1`,
         { validate: validateTickersResponse }
       );
       if (!upbitRes.ok) {
-        recordFailure(n.ticker, "tickers", upbitRes);
+        recordFailure(listingKey(n), "tickers", upbitRes);
         tickersFailed = true;
         break;
       }
@@ -373,7 +390,7 @@ if (!listRes.ok) {
     if (!coinRef) {
       missingMarket(
         n,
-        "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+        `symbol matches a Solana coin, but CoinGecko shows no ${ex.name} market for it (likely a different token)`,
         { coin_ids: order.map((c) => c.id) }
       );
       continue;
@@ -384,7 +401,7 @@ if (!listRes.ok) {
       { validate: validateCoinDetail }
     );
     if (!coinRes.ok) {
-      recordFailure(n.ticker, "coin_detail", coinRes);
+      recordFailure(listingKey(n), "coin_detail", coinRes);
       continue;
     }
     const coin = coinRes.data;
@@ -408,7 +425,7 @@ if (!listRes.ok) {
       { validate: validatePoolsResponse }
     );
     if (!poolsRes.ok) {
-      recordFailure(n.ticker, "pools", poolsRes);
+      recordFailure(listingKey(n), "pools", poolsRes);
       continue;
     }
     const poolCands = [];
@@ -416,7 +433,7 @@ if (!listRes.ok) {
     for (const p of poolsRes.data.data.slice(0, 3)) {
       const a = p?.attributes?.address;
       if (!a) {
-        recordFailure(n.ticker, "pools", {
+        recordFailure(listingKey(n), "pools", {
           error: "invalid_pool_entry",
           retryable: true,
         });
@@ -428,7 +445,7 @@ if (!listRes.ok) {
         { validate: validateOhlcvResponse }
       );
       if (!hRes.ok) {
-        recordFailure(n.ticker, "pool_ohlcv_hour", hRes);
+        recordFailure(listingKey(n), "pool_ohlcv_hour", hRes);
         poolOhlcvFailed = true;
         break;
       }
@@ -470,7 +487,7 @@ if (!listRes.ok) {
       { validate: validateOhlcvResponse }
     );
     if (!oRes.ok) {
-      recordFailure(n.ticker, "ohlcv_minute", oRes);
+      recordFailure(listingKey(n), "ohlcv_minute", oRes);
       continue;
     }
     const candles = oRes.data.data.attributes.ohlcv_list
@@ -510,7 +527,7 @@ if (!listRes.ok) {
         );
         if (!r.ok) {
           error = r.error;
-          recordFailure(n.ticker, `trades_${name}`, r);
+          recordFailure(listingKey(n), `trades_${name}`, r);
           break;
         }
         const page = r.data;
@@ -563,7 +580,7 @@ if (!listRes.ok) {
     for (const [role, tx, sender] of toCheck) {
       const r = await rpcTx(tx);
       if (INCREMENTAL && (!r || r.error)) {
-        recordFailure(n.ticker, "solana_rpc", { error: "transaction unavailable", retryable: true });
+        recordFailure(listingKey(n), "solana_rpc", { error: "transaction unavailable", retryable: true });
         break;
       }
       rpc_checks.push({
@@ -580,14 +597,14 @@ if (!listRes.ok) {
       });
     }
 
-    if (INCREMENTAL && failures.some(f => f.ticker === n.ticker)) continue;
-    const slug = `${n.ticker.toLowerCase()}-upbit-${n.t.slice(0, 10)}`;
+    if (INCREMENTAL && failures.some(f => f.ticker === listingKey(n))) continue;
+    const slug = `${n.ticker.toLowerCase()}-${noticeExchange(n)}-${n.t.slice(0, 10)}`;
     const ev = {
       slug,
       symbol: n.ticker,
       name: coin.name || coinRef.name,
       coin_id: coinRef.id,
-      exchange: RULES.exchange,
+      exchange: ex.name,
       t: n.t,
       notice_detected_utc: n.detected_utc,
       notice_url: n.source,
@@ -643,8 +660,8 @@ if (!listRes.ok) {
     // A notice whose requests failed is neither kept nor excluded: it stays pending and is retried next run.
     const failedTickers = new Set(failures.map((f) => f.ticker));
     for (const n of notices) {
-      if (plan.get(n) !== "process" || !failedTickers.has(n.ticker)) continue;
-      const steps = [...new Set(failures.filter((f) => f.ticker === n.ticker).map((f) => f.step))];
+      if (plan.get(n) !== "process" || !failedTickers.has(listingKey(n))) continue;
+      const steps = [...new Set(failures.filter((f) => f.ticker === listingKey(n)).map((f) => f.step))];
       pending.push(
         pendingRecord(
           n,
@@ -683,7 +700,7 @@ if (!listRes.ok) {
           { flag: "wx" }
         );
       }
-      if (added.length) writeFileSync(noticesPath, JSON.stringify(notices, null, 2));
+      for (const f of changedFiles) writeFileSync(f.url, JSON.stringify(f.notices, null, 2));
       if (newExcluded.length) {
         writeFileSync(
           exclusionsPath,
