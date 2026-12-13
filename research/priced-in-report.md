@@ -122,12 +122,12 @@ Reasons it could lose:
 
 | Review point | Change made |
 |---|---|
-| Pre-listing ≠ pre-announcement; a pre-notice return alone says little about anticipation | The pitch is now the neutral question. Cards always show equal one-hour windows before and after, and the table includes quiet and negative cases |
+| Pre-listing ≠ pre-announcement; a pre-notice return alone says little about anticipation | Cards show returns at one-hour cutoffs and the actual candle spans. The table includes quiet and negative cases |
 | K1 still open: feed detection is observer time; SANC time inferred; CARDS/SKR placeholders | Kept as open. Before building: verify the original publication time on the exchange's own notice, record any edit vs trading-start time, convert to UTC. `events.sample.json` notes already say "placeholder / verify" |
 | Selection and survivorship bias | Event list = **all consecutive spot listing notices from one exchange** (Upbit first) in a fixed window, with exclusions listed and a reason for each (not Solana, no pool, no candles) |
 | Pool choice | Fixed rule: the Solana pool with the most trades in the 24 h before T (not today's top pool) |
 | Wallet attribution: senders can be routers/bots | Wallets are "candidates". Show only after checking recipient and net token gain on Solscan; repeat appearances are shown as a count, not as evidence |
-| Differentiation vs NewCoinListings / CryptoListing.ws too weak for a plain dashboard | Card = equal 1 h windows + the official notice link + the named Solana pool + one verified swap signature; include a quiet case |
+| Differentiation vs NewCoinListings / CryptoListing.ws too weak for a plain dashboard | Show returns at one-hour cutoffs around archive detection, the named Solana pool and a verified swap signature. Include a quiet case |
 | Script bugs: `at()` used candle open; base-token default; wrong trades params; no pagination; inclusive range; tx_hash dropped; /news includes guides; /key is account-wide | **All fixed** in `scripts/feasibility.mjs` (completed candles with a 30-min staleness limit, `token=<mint>`, `from`/`to`, `meta.next_cursor`, `[T-1h,T)` filter, `tx_hash` kept, `type=news`, credits labelled account-wide). `node --check` passes. Still **not run: network blocked** |
 | Scope: M0-M4 ≈ 28 h; prove data first | Build plan reordered: M1 (data proof on 1 event) comes before any UI; target 3-5 verified events minimum, 10+ if time allows |
 | Cut wallet connect, repeat rankings, news lag, replay, filters, Jupiter | Accepted, except **wallet connect, which I keep as the first stretch goal** (after freeze-critical work). Without it, Solana use = onchain pool data + verified swap signatures, which meets the rule but is judged lighter. **Disagreement noted** |

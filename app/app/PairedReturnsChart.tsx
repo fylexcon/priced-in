@@ -140,7 +140,7 @@ export function PairedReturnsChart({ rows }: { rows: EventTableRow[] }) {
     >
       <div className="section-head">
         <h2 id="paired-returns-title">
-          Paired one-hour returns ({paired.length})
+          Paired returns at one-hour cutoffs ({paired.length})
         </h2>
         <div className={styles.sectionNav}>
           <a href="#events-table" className={styles.backToTable}>
@@ -151,8 +151,8 @@ export function PairedReturnsChart({ rows }: { rows: EventTableRow[] }) {
 
       <figure className={styles.card}>
         <figcaption className={styles.caption}>
-          Each row compares the hour before archive detection (open ring) with the hour after
-          (filled dot). The dashed line marks zero. Select a token to see its chart and buys.
+          The open ring shows the return before archive detection and the filled dot shows the return after.
+          Candle spans vary. The dashed line marks zero. Select a token to see its chart and buys.
         </figcaption>
 
         {strongestBeforeContrast && largestAfter.slug !== strongestBeforeContrast.slug && (
@@ -325,8 +325,8 @@ export function PairedReturnsChart({ rows }: { rows: EventTableRow[] }) {
 
               const rowAriaLabel = [
                 `${item.symbol} (${item.name}):`,
-                `${formatSignedPercent(item.pre)} one hour before,`,
-                `${formatSignedPercent(item.post)} one hour after archive detection`,
+                `returns at one-hour cutoffs: ${formatSignedPercent(item.pre)} before,`,
+                `${formatSignedPercent(item.post)} after archive detection`,
                 item.movedMoreBefore ? "(moved more before detection)." : ".",
                 "Open event details.",
               ].join(" ");
@@ -431,7 +431,7 @@ export function PairedReturnsChart({ rows }: { rows: EventTableRow[] }) {
           </span>
           {unpaired.length > 0 && (
             <span>
-              Not plotted (missing 1h window):{" "}
+              Not plotted (missing 1h return):{" "}
               {unpaired.map((item) => item.symbol).join(", ")}.
             </span>
           )}

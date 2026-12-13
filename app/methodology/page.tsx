@@ -10,7 +10,7 @@ import { CoinGeckoBadge } from "../components/Footer";
 
 export const metadata: Metadata = {
   title: "Methodology — Priced In",
-  description: "How Priced In picks events, pools and windows, what it measures, its data sources and its limits.",
+  description: "How Priced In selects Solana pools, measures returns at one-hour cutoffs and counts buys in the preceding hour and detection minute.",
 };
 
 // Dated entries from the project's commit history. Facts only.
@@ -49,9 +49,8 @@ export default function MethodologyPage() {
       <p className="section-label">Methodology</p>
       <h1>How Priced In measures a listing</h1>
       <p className="doc-lead">
-        Each event compares a Solana token&apos;s DEX price in equal windows before and after an Upbit spot listing
-        notice was detected. Everything below is computed once, at build time, from a fixed snapshot. The site makes no
-        live API calls.
+        We compare Solana DEX returns at one-hour cutoffs around the time the archive detected each Upbit listing notice.
+        We measure buys separately in the preceding hour and the detection minute. All results come from a fixed snapshot.
       </p>
 
       <nav className="doc-toc" aria-label="On this page">
@@ -95,16 +94,17 @@ export default function MethodologyPage() {
             </tbody>
           </table>
         </div>
-        <p>Every exclusion is listed with its source notice on the <Link href="/app">events page</Link>.</p>
+        <p>See each <a href="/app#excluded-notices">excluded notice and its source</a>.</p>
       </section>
 
       <section id="returns" className="doc-section">
         <h2>Returns</h2>
         <ul>
-          <li>Prices come from completed five-minute USD candles of the chosen pool. A candle counts at a cutoff only once it has closed.</li>
-          <li>The baseline is the last candle that closed before T, so it never includes the candle containing T. Each event shows how long before T it closed.</li>
-          <li>Windows: 24h before, 1h before, 1h after and 6h after T. A price may be at most 30 minutes stale (3 hours for the 24h cutoff); otherwise the return shows <code>n/a</code>.</li>
-          <li>The landing medians use the {stats.comparableCount} events that have both one-hour windows, so before and after are compared on the same events.</li>
+          <li>We take the latest completed five-minute USD candle in the selected pool at each cutoff (24h and 1h before T, 1h and 6h after T). The baseline is the latest candle that closed by T.</li>
+          <li>For returns before detection, we measure the change from the earlier close to the baseline. For returns after detection, we measure the change from the baseline to the later close.</li>
+          <li>Closes can be up to 30 minutes old at T and the other cutoffs, except at 24h where we allow three hours. Older or missing prices yield <code>n/a</code>.</li>
+          <li>Each event shows the baseline age and actual close times. For <Link href="/e/sanc-upbit-2026-11-13">Sanctum</Link>, the baseline closed 10m 01s before T, so the one-hour cutoffs give spans of 55 minutes before and 70 minutes after.</li>
+          <li>The headline medians use the same {stats.comparableCount} events with returns at both one-hour cutoffs.</li>
         </ul>
       </section>
 
@@ -112,6 +112,7 @@ export default function MethodologyPage() {
         <h2>Onchain buys</h2>
         <ul>
           <li>Trades come from CoinGecko&apos;s historical trades for the token&apos;s mint across all its Solana pools.</li>
+          <li>We count buys in the preceding hour <code>[T-1h, T)</code> and the detection minute <code>[T, T+60s)</code>, using the start of the detection second for T.</li>
           <li>Pool legs of one transaction are netted by token amount. A transaction is a buy only if the sender ends up with more of the token, so routing and round trips don&apos;t count.</li>
           <li>Solana block times have one-second resolution. Buys in the block second containing T can&apos;t be ordered against detection, so they are shown separately. The first observed buy after T is reported as a group for its second.</li>
           <li>A trade window that hit an API error or page limit is not published. In this snapshot all windows were complete.</li>
@@ -124,7 +125,7 @@ export default function MethodologyPage() {
       <section id="limits" className="doc-section">
         <h2>Limits</h2>
         <ul>
-          <li>Small sample: {stats.count} eligible events, {stats.comparableCount} with both one-hour windows. Medians describe this sample, not listings in general.</li>
+          <li>Small sample: {stats.count} eligible events, {stats.comparableCount} with returns at both one-hour cutoffs. The medians describe only this sample.</li>
           <li>Survivorship: matching uses today&apos;s CoinGecko coin and Upbit ticker data, and only today&apos;s top three pools. Delisted markets and older pools can be missed.</li>
           <li>Only Solana DEX activity is measured, not centralized exchanges or other chains.</li>
           <li>Five-minute candles hide moves inside a candle. The candle containing T mixes trades from both sides.</li>

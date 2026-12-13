@@ -10,24 +10,22 @@ const inter = localFont({ src: "./fonts/inter.woff2", weight: "100 900", variabl
 const mono = localFont({ src: "./fonts/roboto-mono.woff2", weight: "100 700", variable: "--font-roboto-mono" });
 
 const siteOrigin = resolveSiteOrigin();
+const description = "Compare Solana DEX returns at one-hour cutoffs around Upbit listing detection and buys in the preceding hour and detection minute.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
   title: "Priced In — Upbit Solana Listing Moves",
-  description:
-    "Did Solana DEX prices move before or after Upbit spot listing archive detection?",
+  description,
   openGraph: {
     siteName: "Priced In",
     type: "website",
     title: "Priced In — Upbit Solana Listing Moves",
-    description:
-      "Did Solana DEX prices move before or after Upbit spot listing archive detection?",
+    description,
   },
   twitter: {
     card: "summary_large_image",
     title: "Priced In — Upbit Solana Listing Moves",
-    description:
-      "Did Solana DEX prices move before or after Upbit spot listing archive detection?",
+    description,
   },
 };
 

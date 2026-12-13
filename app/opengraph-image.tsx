@@ -125,10 +125,9 @@ export default function HomeOpengraphImage() {
               color: "#f8f5ff",
             }}
           >
-            Across {stats.comparableCount} paired events in our {stats.count}
-            -token eligible archived sample, median 1h before detection was{" "}
-            {formatSignedPercent(stats.medianPre1h)}; median 1h after was{" "}
-            {formatSignedPercent(stats.medianPost1h)}.
+            At one-hour cutoffs, median returns across {stats.comparableCount} paired events were{" "}
+            {formatSignedPercent(stats.medianPre1h)} before archive detection and{" "}
+            {formatSignedPercent(stats.medianPost1h)} after. Actual candle spans vary.
           </div>
           <div style={{ display: "flex", fontSize: 18, color: "#ada2ba" }}>
             Archived Upbit spot notices ({stats.count} kept,{" "}

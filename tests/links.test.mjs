@@ -5,7 +5,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { crawl } from "../lib/crawl.mjs";
 
@@ -36,11 +36,55 @@ test("CSV preserves the full sample and leaves unavailable returns blank", async
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type"), /^text\/csv/);
   const [header, ...records] = (await response.text()).trim().split(/\r?\n/);
-  assert.equal(header.split(",")[4], "pre_1h_pct");
+  const columns = header.split(",");
+  const docs = readFileSync(new URL("README.md", root), "utf8").split("## Events CSV")[1].split("## ")[0];
+  assert.deepEqual(columns, Array.from(docs.matchAll(/^\| `([a-z0-9_]+)` \|/gm), match => match[1]));
+  assert.deepEqual(columns.slice(10), [
+    "baseline_close_utc", "before_span_minutes", "after_span_minutes", "paired_eligible", "source",
+  ]);
   assert.equal(records.length, slugs.length);
-  const rows = records.map(row => row.split(","));
-  assert.equal(rows.filter(row => row[4] && row[5]).length, 14);
-  for (const slug of slugs) assert.ok(rows.some(row => row[9].includes("/e/" + slug)));
+  const rows = records.map(record => {
+    const cells = record.split(",").map(value => value.replace(/^"|"$/g, ""));
+    assert.equal(cells.length, columns.length);
+    return Object.fromEntries(columns.map((key, i) => [key, cells[i]]));
+  });
+  for (const row of rows) {
+    assert.equal(row.paired_eligible, row.pre_1h_pct && row.post_1h_pct ? "yes" : "no");
+    assert.match(row.source, /^https:\/\/cryptolisting\.ws\/listings\/upbit-spot-listing-/);
+  }
+  assert.equal(rows.filter(row => row.paired_eligible === "yes").length, 14);
+  const sanc = rows.find(row => row.symbol === "SANC");
+  assert.equal(sanc.baseline_close_utc, "2026-11-13T02:15:00.000Z");
+  assert.equal(sanc.before_span_minutes, "55");
+  assert.equal(sanc.after_span_minutes, "70");
+  assert.equal(sanc.source, "https://cryptolisting.ws/listings/upbit-spot-listing-sanc-2026-11-13/");
+  const bmt = rows.find(row => row.symbol === "BMT");
+  assert.equal(bmt.pre_1h_pct, "");
+  assert.equal(bmt.before_span_minutes, "");
+  assert.equal(bmt.after_span_minutes, "75");
+  assert.equal(bmt.paired_eligible, "no");
+  for (const slug of slugs) assert.ok(rows.some(row => row.event_url.includes("/e/" + slug)));
+});
+
+test("dashboard serves headline statistics and every event row without JavaScript", async () => {
+  const html = (await (await fetch(origin + "/app")).text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  assert.doesNotMatch(html, /Loading listing events/);
+  const main = html.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0] ?? "";
+  assert.match(main, /href="#excluded-notices"/);
+  const section = main.match(/<section[^>]*id="excluded-notices"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.doesNotMatch(section, /<details\b|\shidden\b/);
+  const { excluded } = JSON.parse(readFileSync(new URL("data/exclusions.json", root), "utf8"));
+  assert.equal(section.match(/class="reason-cell"/g)?.length, excluded.length);
+  for (const notice of excluded) {
+    assert.ok(section.includes(notice.source));
+    assert.ok(section.includes(notice.reason.replaceAll("<", "&lt;")));
+  }
+  assert.match(main, /\+0\.17%/);
+  assert.match(main, /\+24\.60%/);
+  assert.match(main, /\$3,925,497/);
+  const table = main.match(/<tbody>[\s\S]*?<\/tbody>/)?.[0] ?? "";
+  assert.equal(table.match(/<tr\b/g)?.length, slugs.length);
+  for (const slug of slugs) assert.ok(table.includes(`href="/e/${slug}"`), slug);
 });
 
 test("every internal link, image and stylesheet reachable from the site returns 200", async () => {

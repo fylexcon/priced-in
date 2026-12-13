@@ -87,7 +87,7 @@ export default function HomePage() {
         <div className="hero-copy">
           <span className="study-kicker">Solana · Upbit listing study</span>
           <h1>Was it already<br /> <em>priced in?</em></h1>
-          <p>Did Solana token prices move before the news? Compare the hour before and after the archive detected each Upbit listing notice.</p>
+          <p>Did Solana prices move before the news? Compare returns at one-hour cutoffs around the time the archive detected each Upbit notice.</p>
           <div className="hero-ctas">
             <Link href="/app" className="primary-link">Explore {stats.count} events <span aria-hidden="true">→</span></Link>
             <Link href="/methodology" className="secondary-link">Read the methodology</Link>
@@ -113,7 +113,7 @@ export default function HomePage() {
         <ol className="method-steps">
           <li><h3>Find the notice</h3><p>Use the time CryptoListing.ws detected each Upbit spot listing notice as the reference point.</p></li>
           <li><h3>Find the market</h3><p>Match the token to a Solana mint and rank CoinGecko’s three returned pools by pre-detection volume.</p></li>
-          <li><h3>Measure both sides</h3><p>Compare completed five-minute candles and trace onchain buys around archive detection.</p></li>
+          <li><h3>Measure both sides</h3><p>Use the latest completed five-minute candles. Count buys separately in the preceding hour and the detection minute.</p></li>
         </ol>
         <p className="section-more"><Link href="/methodology">Full methodology, limits and exclusions <span aria-hidden="true">→</span></Link></p>
       </section>
@@ -122,7 +122,7 @@ export default function HomePage() {
           <div>
             <p className="section-label">Share the evidence</p>
             <h2>{featured.name}</h2>
-            <p>Download the chart with the notice time, one-hour returns and first-minute buys.</p>
+            <p>Download the chart with the detection time, returns, actual candle spans and detection-minute buys.</p>
             <dl className="featured-returns">
               <div><dt>1h before</dt><dd>{formatSignedPercent(featured.returns.pre_1h)}</dd></div>
               <div><dt>1h after</dt><dd>{formatSignedPercent(featured.returns.post_1h)}</dd></div>
@@ -146,7 +146,7 @@ export default function HomePage() {
       )}
       <section className="landing-section" id="data">
         <div className="landing-section-head"><h2>Data</h2><a className="primary-link" href="/events.csv" download>Download {stats.count} events · CSV ↓</a></div>
-        <p>The export includes the mint, pool, archive detection time, returns and buys for each listing. Empty cells mean missing data.</p>
+        <p>Each row includes the mint, pool, detection time, returns, buys, baseline close, actual candle spans, paired eligibility and the archived notice link. Empty cells mean missing data.</p>
         <dl className="endpoint-list">
           {COINGECKO_ENDPOINTS.map(({ label, path, use }) => (
             <div key={path}><dt>{label}</dt><dd><p>{use}</p><code>{path}</code></dd></div>
@@ -156,11 +156,11 @@ export default function HomePage() {
       </section>
       <section className="landing-section faq" id="faq">
         <h2>Frequently asked questions</h2>
-        <details><summary>What does Priced In measure?</summary><p>For each Upbit spot listing of a Solana token, how the token&apos;s main Solana DEX pool price moved in equal windows before and after the notice was detected, and how much onchain buying happened around that moment. It describes past timing. It does not predict anything.</p></details>
+        <details><summary>What does Priced In measure?</summary><p>We compare Solana DEX returns at one-hour cutoffs before and after the archive detected each Upbit listing notice. We separately total buys across the token’s Solana pools in the preceding hour and in the first 60 seconds from detection.</p></details>
         <details><summary>Where does the data come from?</summary><p>Notice times come from the CryptoListing.ws archive. Token matching, pools, price candles and historical trades come from the CoinGecko API. Selected transactions are re-checked on Solana mainnet. Everything is computed once from a fixed snapshot; the site makes no live calls. See <Link href="/methodology#data-sources">data sources</Link>.</p></details>
         <details><summary>What does archive detection mean?</summary><p>T is the timestamp when CryptoListing.ws detected the Upbit spot listing notice in its archive. The exchange’s signed publish timestamp is unavailable.</p></details>
-        <details><summary>How are the returns calculated?</summary><p>Returns use completed five-minute candles at each cutoff, up to 30 minutes stale at one-hour cutoffs and three hours at 24 hours. The baseline closes before the candle containing T. Each event shows the baseline age and exact candle close spans.</p></details>
-        <details><summary>Which events are included in the medians?</summary><p>The paired comparison uses {stats.comparableCount} events with both one-hour windows. The median after archive detection across all {stats.post1hCount} events with that window is {formatSignedPercent(stats.medianPost1hAll)}.</p></details>
+        <details><summary>How are the returns calculated?</summary><p>We use the latest completed five-minute candle at each cutoff and at detection (T). Closes can be up to 30 minutes old at the one-hour cutoffs and three hours old at the 24-hour cutoff. Actual spans can differ. Each event shows the baseline age and exact close times.</p></details>
+        <details><summary>Which events are included in the medians?</summary><p>The paired comparison uses {stats.comparableCount} events with returns at both one-hour cutoffs. Across all {stats.post1hCount} events with a return after detection, the median was {formatSignedPercent(stats.medianPost1hAll)}.</p></details>
         <details><summary>Where can the sample miss activity?</summary><p>Token matching uses current CoinGecko coin and Upbit ticker state. Pool selection ranks only CoinGecko’s top three currently returned Solana pools, with a minimum of {formatUsd(exclusions.rules.min_pre24h_pool_volume_usd)} in pre-detection volume. Delisted markets and historical pools outside that shortlist can be missed.</p></details>
         <details><summary>Can a buy establish prior knowledge?</summary><p>Trading records show timing. Buys in the block second containing T cannot be ordered relative to archive detection. Buying before an announcement is not proof of prior knowledge.</p></details>
         <details><summary>How fresh is the data?</summary><p>The current snapshot covers {archiveSnapshot.notice_count} archived Upbit notices and was built on {archiveSnapshot.built_at.slice(0, 10)}. It is rebuilt manually; the <Link href="/methodology#status">status section</Link> lists the build time and changes.</p></details>

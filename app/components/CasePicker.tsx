@@ -37,7 +37,7 @@ export function CasePicker({ cases }: { cases: Example[] }) {
         <Link href={`/e/${current.slug}`}>Open {current.name} <span aria-hidden="true">↗</span></Link>
       </figcaption>
       <div role="status" className="sr-only" aria-atomic="true">
-        {current.name}. One hour before detection, {current.before}. One hour after, {current.after}.
+        {current.name}. Returns at one-hour cutoffs, {current.before} before detection and {current.after} after.
       </div>
       <div key={current.slug}>
         <div className="case-pair"><span>{current.before} 1h before</span><span>{current.after} 1h after</span></div>

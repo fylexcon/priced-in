@@ -15,7 +15,7 @@ import styles from "./DashboardPage.module.css";
 
 export const metadata: Metadata = {
   title: "Listing events — Priced In",
-  description: "Every eligible Upbit spot listing of a Solana token, with DEX price moves before and after archive detection.",
+  description: "Compare Solana DEX returns at one-hour cutoffs around Upbit archive detection and buys in the preceding hour and detection minute.",
 };
 
 export default function DashboardPage() {
@@ -57,8 +57,8 @@ export default function DashboardPage() {
       <header className="site-header">
         <h1>Listing events</h1>
         <p className="site-subtitle">
-          Compare Solana prices and buys around the time the archive detected each Upbit listing notice.
-          Both one-hour returns are available for {stats.comparableCount} of {stats.count} events.
+          Compare Solana DEX returns at one-hour cutoffs around Upbit archive detection.
+          Candle spans vary. Both returns are available for {stats.comparableCount} of {stats.count} events.
         </p>
 
         <nav className={styles.jumpNav} aria-label="On this page">
@@ -144,50 +144,47 @@ export default function DashboardPage() {
       <section
         className={`section ${styles.anchorSection}`}
         id="excluded-notices"
-        aria-label="Excluded notices"
+        aria-labelledby="excluded-heading"
       >
-        <details className="exclusions-box">
-          <summary className="exclusions-summary">
-            <span>Excluded notices ({sortedExcluded.length})</span>
-            <span className="summary-hint">Click to inspect</span>
-          </summary>
-          <div className="exclusions-body">
-            <div className="table-wrap table-wrap-inner">
-              <table className="exclusions-table">
-                <thead>
-                  <tr>
-                    <th>Ticker</th>
-                    <th>Date (UTC)</th>
-                    <th>Reason</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sortedExcluded.map((item, idx) => (
-                    <tr
-                      key={`${item.ticker ?? "unknown"}-${item.t ?? idx}-${idx}`}
-                    >
-                      <td className="mono-cell">
-                        {item.source && item.ticker ? (
-                          <a
-                            href={item.source}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {item.ticker}
-                          </a>
-                        ) : (
-                          item.ticker ?? "n/a"
-                        )}
-                      </td>
-                      <td className="mono-cell">{formatUtcDate(item.t)}</td>
-                      <td className="reason-cell">{item.reason}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </details>
+        <h2 id="excluded-heading">Excluded notices ({sortedExcluded.length})</h2>
+        <p>
+          Each row gives the reason we left a notice out of the sample.
+          Select a ticker to read the archived notice or see the <Link href="/methodology">selection rules</Link>.
+        </p>
+        <div className="table-wrap exclusions-scroll" tabIndex={0} role="region" aria-label="Excluded notices and reasons">
+          <table className="exclusions-table">
+            <thead>
+              <tr>
+                <th>Ticker</th>
+                <th>Date (UTC)</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sortedExcluded.map((item, idx) => (
+                <tr
+                  key={`${item.ticker ?? "unknown"}-${item.t ?? idx}-${idx}`}
+                >
+                  <td className="mono-cell">
+                    {item.source && item.ticker ? (
+                      <a
+                        href={item.source}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {item.ticker}
+                      </a>
+                    ) : (
+                      item.ticker ?? "n/a"
+                    )}
+                  </td>
+                  <td className="mono-cell">{formatUtcDate(item.t)}</td>
+                  <td className="reason-cell">{item.reason}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section
@@ -217,16 +214,16 @@ export default function DashboardPage() {
             and repeat market notices are excluded.
           </li>
           <li>
-            <strong>Candles &amp; returns:</strong> Completed 5-minute OHLCV
-            candles only, up to 30 minutes stale at 1h cutoffs (3 hours at 24h).
-            Pre-detection baselines never peek into the candle containing T;
-            baseline close age and candle spans are shown per event, and missing
-            windows are shown as <code>n/a</code>.
+            <strong>Candles &amp; returns:</strong> We use the latest completed
+            five-minute candle at each cutoff. Closes can be up to 30 minutes
+            old (3 hours at the 24h cutoff), so actual spans vary. Each event
+            shows the baseline age and close times. Missing returns show as <code>n/a</code>.
           </li>
           <li>
             <strong>Onchain buys:</strong> Aggregated from CoinGecko onchain
             trade history across Solana pools for the token&apos;s mint.
-            Detection-minute totals cover <code>[T, T+60s)</code> including the
+            We count buys in the preceding hour <code>[T-1h, T)</code> and
+            the detection minute <code>[T, T+60s)</code>. The latter includes the
             detection block second <code>T</code> (when trade order relative to
             detection is unknown); first observed buy searches{" "}
             <code>[T+1s, T+59s]</code>.
