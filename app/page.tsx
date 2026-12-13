@@ -1,14 +1,13 @@
-import { closeSegments } from "@/lib/trace.mjs";
+import { PriceTrace } from "./components/PriceTrace";
 import Link from "next/link";
 import type { Metadata } from "next";
 import archiveSnapshot from "@/data/snapshot.json";
 import { getAllEvents, getExclusions, getStats, type ListingEvent } from "@/lib/events";
-import { formatSignedPercent, formatUsd } from "@/lib/format";
+import { formatSignedPercent, formatUsd, formatUtcTimestampWithSeconds } from "@/lib/format";
 import { CasePicker } from "./components/CasePicker";
 import { getEventCardPath, describeBaselineCandle, buildXIntentUrl, resolveSiteOrigin } from "@/lib/share.mjs";
 import { buildHeadline } from "@/lib/headline.mjs";
 import { computeExactHourSensitivity } from "@/lib/sensitivity.mjs";
-import { CoinGeckoBadge } from "./components/Footer";
 import { FeedbackForm } from "./components/FeedbackForm";
 import { SubscribeForm } from "./components/SubscribeForm";
 import { DatasetStatusStrip, getDatasetStatus, scheduleTime } from "./components/DatasetStatus";
@@ -25,64 +24,16 @@ export const metadata: Metadata = {
   },
 };
 
-function PriceTrace({ event, id }: { event: ListingEvent; id: string }) {
-  const detection = Date.parse(event.t) / 1000;
-  const windowSeconds = 2 * 3600;
-  // Place each close at the end of its five-minute candle.
-  const candles = event.candles
-    .map(([open, , , , close]) => ({ time: open + 300, close }))
-    .filter(({ time }) => Math.abs(time - detection) <= windowSeconds);
-  if (!candles.length) return <p>No five-minute candles in this window.</p>;
-  const closes = candles.map(({ close }) => close);
-  const min = Math.min(...closes);
-  const range = Math.max(...closes) - min || 1;
-  const points = candles.map(({ time, close }) => ({
-    time,
-    x: Number(((time - detection + windowSeconds) / (2 * windowSeconds) * 580).toFixed(2)),
-    y: Number((174 - (close - min) / range * 143).toFixed(2)),
-  }));
-  const segments = closeSegments(points);
-  // The close nearest archive detection; marked once by a fading ring when the chart draws in.
-  const key = points.reduce<{ x: number; y: number } | null>(
-    (best, point) => (!best || Math.abs(point.x - 290) < Math.abs(best.x - 290) ? point : best),
-    null
-  );
-  return (
-    <svg className="price-trace" viewBox="0 0 580 202" role="img" aria-label={`${event.name} five-minute candle closes from two hours before to two hours after archive detection`}>
-      <defs>
-        <linearGradient id={id} x2="0%" y2="100%">
-          <stop stopColor="#a36cff" stopOpacity=".32" />
-          <stop offset="1" stopColor="#a36cff" stopOpacity="0" />
-        </linearGradient>
-        {/* Wipes the line in from the left; at rest it covers the whole chart. */}
-        <clipPath id={`${id}-reveal`} clipPathUnits="userSpaceOnUse">
-          <rect className="trace-reveal" x="-10" y="-10" width="600" height="222" />
-        </clipPath>
-      </defs>
-      {[0, 40, 80, 120, 160, 200].map((y) => <line key={y} x1="0" x2="580" y1={y} y2={y} stroke="currentColor" />)}
-      <line className="trace-detection" x1="290" x2="290" y1="0" y2="201" stroke="#c8a7ff" strokeWidth="2" />
-      <g clipPath={`url(#${id}-reveal)`}>
-        {segments.map(({ first, last, path }) => (
-          <g key={first.time}>
-            <path className="trace-area" d={`${path} V201 H${first.x} Z`} fill={`url(#${id})`} />
-            <path className="trace-price" d={path} fill="none" stroke="#b288ff" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-            <circle cx={first.x} cy={first.y} r="3.3" fill="#d6bfff" />
-            {first !== last && <circle cx={last.x} cy={last.y} r="3.3" fill="#d6bfff" />}
-          </g>
-        ))}
-      </g>
-      {key && <circle className="trace-key" cx={key.x.toFixed(1)} cy={key.y.toFixed(1)} r="6" fill="none" stroke="#d9c2ff" strokeWidth="2" opacity="0" aria-hidden="true" />}
-    </svg>
-  );
-}
-
 export default function HomePage() {
   const events = getAllEvents();
   const stats = getStats(events);
   const exclusions = getExclusions();
   const featured = events.find((event) => event.slug === "sanc-upbit-2026-11-13");
 
-  const examples = [featured, events.find((event) => event.symbol === "USELESS")]
+  const arcium = events.find(event => event.symbol === "ARX");
+  const cases = ["BLEND", "SANC", "USELESS", "PRL"].map(symbol => events.find(event => event.symbol === symbol))
+    .filter((event): event is ListingEvent => !!event);
+  const examples = [arcium, featured, events.find((event) => event.symbol === "USELESS")]
     .filter((event): event is ListingEvent => !!event)
     .map((event) => ({
       name: event.name,
@@ -90,7 +41,8 @@ export default function HomePage() {
       slug: event.slug,
       before: formatSignedPercent(event.returns.pre_1h),
       after: formatSignedPercent(event.returns.post_1h),
-      plot: <PriceTrace event={event} id={`trace-${event.slug}`} />,
+      time: formatUtcTimestampWithSeconds(event.t),
+      plot: <PriceTrace event={event} />,
     }));
   const baseline = featured ? describeBaselineCandle(featured) : null;
   const dataset = getDatasetStatus();
@@ -102,34 +54,47 @@ export default function HomePage() {
     <main className="landing" id="main">
       <section className="landing-hero">
         <div className="hero-copy">
-          <span className="study-kicker">Solana · Upbit listing study</span>
+          <span className="study-kicker">Solana <i /> Upbit listing study</span>
           <h1>Was it already<br /> <em>priced in?</em></h1>
-          <p>Did Solana prices move before the news? Compare returns at one-hour cutoffs around the time the archive detected each Upbit notice.</p>
           {headline.pairs > 0 && (
             <p className="hero-finding">
-              <strong>{headline.after} of {headline.pairs}</strong> listings moved more after archive detection than before.
-              {sensitivity.pairs > 0 && (
-                <span className="hero-finding-note">
-                  Exact 60-minute windows: {sensitivity.after} of {sensitivity.pairs}
-                  {sensitivity.droppedFromHeadline.length > 0 ? ` (${sensitivity.droppedFromHeadline.length} lack exact candles)` : ""}, {sensitivity.flipped.length} flip.{" "}
-                  <Link href="/methodology#sensitivity">How we checked</Link>
-                </span>
-              )}
+              <strong>{headline.after} of {headline.pairs}</strong> Solana listings moved more <em>after</em> the archive detected the Upbit notice than before.
             </p>
           )}
+          <dl className="hero-metrics" aria-label={`Medians across ${stats.comparableCount} paired events`}>
+            <div><dt>Median 1h before</dt><dd>{formatSignedPercent(stats.medianPre1h)}</dd></div>
+            <div><dt>Median 1h after</dt><dd>{formatSignedPercent(stats.medianPost1h)}</dd></div>
+          </dl>
           <div className="hero-ctas">
             <Link href="/app" className="primary-link">Explore {stats.count} events <span aria-hidden="true">→</span></Link>
-            <Link href="/methodology" className="secondary-link">Read the methodology</Link>
+            <Link href="/methodology" className="secondary-link">Methodology <span aria-hidden="true">↗</span></Link>
           </div>
-          <CoinGeckoBadge />
         </div>
-        <div className="hero-market">
-          <p className="sample-label">Sample medians · {stats.comparableCount} paired events</p>
-          <div className="hero-metrics">
-            <div><span>Median 1h before</span><strong>{formatSignedPercent(stats.medianPre1h)}</strong></div>
-            <div><span>Median 1h after</span><strong>{formatSignedPercent(stats.medianPost1h)}</strong></div>
-          </div>
-          <CasePicker cases={examples} />
+        <CasePicker cases={examples} />
+      </section>
+      {sensitivity.pairs > 0 && (
+        <div className="sensitivity">
+          <span className="section-label">Exact 60-minute check</span>
+          <span><strong>{sensitivity.after} of {sensitivity.pairs}</strong> moved more after detection · <strong>{sensitivity.flipped.length}</strong> flips
+            {sensitivity.droppedFromHeadline.length > 0 ? ` · ${sensitivity.droppedFromHeadline.length} lack exact candles` : ""}
+          </span>
+          <Link href="/methodology#sensitivity">How we checked <span aria-hidden="true">→</span></Link>
+        </div>
+      )}
+      <section className="case-files" aria-label="Selected event files">
+        <div className="landing-section-head">
+          <h2>Event files</h2>
+          <Link href="/app">All {stats.count} events →</Link>
+        </div>
+        <div className="files">
+          {cases.map(event => (
+            <Link href={`/e/${event.slug}`} key={event.slug}>
+              <span className="file-title">{event.symbol}<span aria-hidden="true">↗</span></span>
+              <time dateTime={event.t}>{event.t.slice(0, 10)}</time>
+              <PriceTrace event={event} mini />
+              <span className="file-value">1h after <b>{formatSignedPercent(event.returns.post_1h)}</b></span>
+            </Link>
+          ))}
         </div>
       </section>
       <dl className="archive-strip" aria-label="Current dataset snapshot">
@@ -139,11 +104,13 @@ export default function HomePage() {
       </dl>
       <DatasetStatusStrip />
       <section className="landing-section" id="how-it-works">
+        <p className="section-label">Measurement window</p>
         <h2>How it works</h2>
+        <p>Match each token to a Solana mint. Rank CoinGecko’s three returned pools by pre-detection volume. Use the latest completed five-minute candle at each cutoff.</p>
         <ol className="method-steps">
-          <li><h3>Find the notice</h3><p>Use the time CryptoListing.ws detected each Upbit spot listing notice as the reference point.</p></li>
-          <li><h3>Find the market</h3><p>Match the token to a Solana mint and rank CoinGecko’s three returned pools by pre-detection volume.</p></li>
-          <li><h3>Measure both sides</h3><p>Use the latest completed five-minute candles. Count buys separately in the preceding hour and the detection minute.</p></li>
+          <li><span>T − 60 min</span><h3>Before the notice</h3><p>Read the starting price one hour before detection. Count buys in the hour leading up to T.</p></li>
+          <li><span>T</span><h3>Archive detection</h3><p>CryptoListing.ws detects the Upbit spot listing notice. The last completed candle is the baseline for both returns.</p></li>
+          <li><span>T + 60 min</span><h3>After the notice</h3><p>Compare the two returns by magnitude. Candle spans can vary. Buys in the detection minute are counted separately.</p></li>
         </ol>
         <p className="section-more"><Link href="/methodology">Full methodology, limits and exclusions <span aria-hidden="true">→</span></Link></p>
       </section>
@@ -175,7 +142,7 @@ export default function HomePage() {
         </section>
       )}
       <section className="landing-section" id="data">
-        <div className="landing-section-head"><h2>Data</h2><a className="primary-link" href="/events.csv" download>Download {stats.count} events · CSV ↓</a></div>
+        <div className="landing-section-head"><h2>Study data</h2><a className="primary-link" href="/events.csv" download>Download {stats.count} events · CSV ↓</a></div>
         <p>Each row includes the mint, pool, detection time, returns, buys, baseline close, actual candle spans, paired eligibility and the archived notice link. Empty cells mean missing data.</p>
         <div className="summary-share">
           <a href="/summary-card.png" aria-label="Open the dataset headline card">
