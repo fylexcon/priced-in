@@ -1,0 +1,131 @@
+{
+  "source": "/coins/solana/market_chart/range",
+  "events": {
+    "fight-bithumb-2026-12-03": {
+      "sol_pre_1h": -0.45,
+      "sol_post_1h": 0.36,
+      "points": 4
+    },
+    "sanc-bithumb-2026-11-24": {
+      "sol_pre_1h": null,
+      "sol_post_1h": null,
+      "points": 4
+    },
+    "strk-upbit-2026-11-19": {
+      "sol_pre_1h": null,
+      "sol_post_1h": null,
+      "points": 4
+    },
+    "sanc-upbit-2026-11-13": {
+      "sol_pre_1h": null,
+      "sol_post_1h": null,
+      "points": 4
+    },
+    "cards-bithumb-2026-11-10": {
+      "sol_pre_1h": 0.27,
+      "sol_post_1h": 0.31,
+      "points": 4
+    },
+    "cards-upbit-2026-11-05": {
+      "sol_pre_1h": -0.31,
+      "sol_post_1h": 0.4,
+      "points": 4
+    },
+    "pybobo-bithumb-2026-10-21": {
+      "sol_pre_1h": null,
+      "sol_post_1h": null,
+      "points": 4
+    },
+    "ava-bithumb-2026-09-17": {
+      "sol_pre_1h": null,
+      "sol_post_1h": null,
+      "points": 4
+    },
+    "useless-upbit-2026-09-08": {
+      "sol_pre_1h": null,
+      "sol_post_1h": null,
+      "points": 4
+    },
+    "bmt-upbit-2026-08-21": {
+      "sol_pre_1h": null,
+      "sol_post_1h": null,
+      "points": 4
+    },
+    "kmno-upbit-2026-08-07": {
+      "sol_pre_1h": 0.09,
+      "sol_post_1h": -0.02,
+      "points": 4
+    },
+    "geod-bithumb-2026-07-27": {
+      "sol_pre_1h": null,
+      "sol_post_1h": null,
+      "points": 4
+    },
+    "geod-upbit-2026-07-27": {
+      "sol_pre_1h": null,
+      "sol_post_1h": null,
+      "points": 4
+    },
+    "mplx-bithumb-2026-07-03": {
+      "sol_pre_1h": null,
+      "sol_post_1h": null,
+      "points": 4
+    },
+    "mplx-upbit-2026-07-03": {
+      "sol_pre_1h": null,
+      "sol_post_1h": -0.09,
+      "points": 4
+    },
+    "arx-bithumb-2026-06-26": {
+      "sol_pre_1h": 0.4,
+      "sol_post_1h": 2.19,
+      "points": 4
+    },
+    "arx-upbit-2026-06-23": {
+      "sol_pre_1h": -0.2,
+      "sol_post_1h": 0.39,
+      "points": 4
+    },
+    "spx-bithumb-2026-06-16": {
+      "sol_pre_1h": null,
+      "sol_post_1h": null,
+      "points": 4
+    },
+    "spx-upbit-2026-06-16": {
+      "sol_pre_1h": -0.18,
+      "sol_post_1h": -1.21,
+      "points": 4
+    },
+    "slx-upbit-2026-06-01": {
+      "sol_pre_1h": null,
+      "sol_post_1h": null,
+      "points": 4
+    },
+    "io-upbit-2026-05-29": {
+      "sol_pre_1h": -0.03,
+      "sol_post_1h": 0.32,
+      "points": 5
+    },
+    "wif-upbit-2026-05-06": {
+      "sol_pre_1h": -0.64,
+      "sol_post_1h": 0.66,
+      "points": 5
+    },
+    "blend-upbit-2026-04-29": {
+      "sol_pre_1h": null,
+      "sol_post_1h": null,
+      "points": 4
+    },
+    "prl-upbit-2026-04-27": {
+      "sol_pre_1h": null,
+      "sol_post_1h": null,
+      "points": 4
+    },
+    "prl-bithumb-2026-04-27": {
+      "sol_pre_1h": -1.75,
+      "sol_post_1h": -0.27,
+      "points": 4
+    }
+  },
+  "built_at": "2026-12-13T17:03:23.543Z"
+}
