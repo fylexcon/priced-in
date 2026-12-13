@@ -481,3 +481,11 @@ h1, h2, .section-head h2, .method-card h2, .links-card h2 {
 @media (scripting: none) {
   .form-loading, .trace-cursor, .chart-controls, .case-switch, .share-actions button { display: none; }
 }
+
+.candle-table { margin-top: 12px; font-size: 13px; }
+.candle-table summary { cursor: pointer; color: var(--link); font-weight: 600; }
+.candle-table-scroll { max-height: 320px; overflow: auto; margin-top: 8px; border: 1px solid var(--border); }
+.candle-table table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.candle-table th, .candle-table td { padding: 4px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
+.candle-table th[scope="row"], .candle-table thead th:first-child { text-align: left; }
+.candle-table thead th { position: sticky; top: 0; background: var(--surface, #fff); }

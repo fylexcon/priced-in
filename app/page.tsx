@@ -87,7 +87,7 @@ export default function HomePage() {
           )}
           {controls.rows.length > 0 && (
             <p className="hero-controls">
-              In <strong>{controls.absolute.above90} of {controls.rows.length}</strong> pools, the move after detection was larger than at least 90% of <Link href="/methodology#controls">earlier hourly moves</Link>.
+              In <strong>{controls.absolute.above90} of {controls.rows.length}</strong> events, the hour after detection moved more, by size, than at least 90% of <Link href="/methodology#controls">that pool&apos;s own earlier hourly moves</Link>. A small sample, not proof of cause.
             </p>
           )}
           <div className="hero-ctas">

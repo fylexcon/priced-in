@@ -509,6 +509,25 @@ export function CandleChart({
         T is CryptoListing.ws archive detection time; the candle containing T
         can include trades on both sides.
       </div>
+      <details className="candle-table">
+        <summary>Candle data table ({seriesData.length} five-minute candles)</summary>
+        <div className="candle-table-scroll">
+          <table>
+            <caption className="sr-only">{symbol} five-minute candles in USD by UTC opening time</caption>
+            <thead>
+              <tr><th scope="col">UTC open</th><th scope="col">Open</th><th scope="col">High</th><th scope="col">Low</th><th scope="col">Close</th></tr>
+            </thead>
+            <tbody>
+              {seriesData.map((d) => (
+                <tr key={Number(d.time)}>
+                  <th scope="row">{new Date(Number(d.time) * 1000).toISOString().slice(5, 16).replace("T", " ")}{Number(d.time) <= noticeSec && noticeSec < Number(d.time) + 300 ? " (T)" : ""}</th>
+                  <td>{d.open.toPrecision(6)}</td><td>{d.high.toPrecision(6)}</td><td>{d.low.toPrecision(6)}</td><td>{d.close.toPrecision(6)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
     </section>
   );
 }
