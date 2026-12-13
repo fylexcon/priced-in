@@ -133,7 +133,7 @@ export default function MethodologyPage() {
   };
   const upbitRank = ranked(events);
   const bithumbRank = ranked(allEvents.filter((e) => e.exchange === "Bithumb"));
-  const pText = (p: number | null) => (p == null ? "n/a" : p < 0.0001 ? "< 0.0001" : p < 0.001 ? "< 0.001" : p.toFixed(3));
+  const pText = (p: number | null) => (p == null ? "p n/a" : p < 0.0001 ? "p < 0.0001" : p < 0.001 ? "p < 0.001" : `p = ${p.toFixed(3)}`);
   const prior = priorListings(allEvents);
   const benchmark = getBenchmark();
   const netInf = pairedInference(marketAdjusted(allEvents, benchmark));
@@ -364,7 +364,7 @@ export default function MethodologyPage() {
           {netInf.pairs > 0 && (
             <div><dt>Net of SOL</dt><dd>Subtracting SOL&apos;s own USD return over the same five-minute candles: Upbit {netUpbitInf.after} of {netUpbitInf.pairs} moved more after (p = {netUpbitInf.sign.twoSided?.toFixed(3)}), both exchanges {netInf.after} of {netInf.pairs} (p = {netInf.sign.twoSided?.toFixed(3)}). Median net 1h after {formatSignedPercent(netInf.post.median)} ({formatSignedPercent(netInf.post.low)} to {formatSignedPercent(netInf.post.high)}). SOL prices are five-minute closes of a deep SOL/USDC pool from the same CoinGecko onchain OHLCV endpoint.</dd></div>
           )}
-          <div><dt>Against own hours</dt><dd>The hour after detection ranked in the top 10% of that pool&apos;s own earlier hourly moves, by size, in {upbitRank.after.hits} of {upbitRank.after.n} Upbit events (about {upbitRank.after.expected.toFixed(1)} expected by chance, p = {pText(upbitRank.after.p)}) and {bithumbRank.after.hits} of {bithumbRank.after.n} Bithumb events (about {bithumbRank.after.expected.toFixed(1)} expected, p = {pText(bithumbRank.after.p)}). The hour before did it in {upbitRank.before.hits} of {upbitRank.before.n} Upbit events (p = {pText(upbitRank.before.p)}) and {bithumbRank.before.hits} of {bithumbRank.before.n} Bithumb events (p = {pText(bithumbRank.before.p)}).</dd></div>
+          <div><dt>Against own hours</dt><dd>The hour after detection ranked in the top 10% of that pool&apos;s own earlier hourly moves, by size, in {upbitRank.after.hits} of {upbitRank.after.n} Upbit events (about {upbitRank.after.expected.toFixed(1)} expected by chance, {pText(upbitRank.after.p)}) and {bithumbRank.after.hits} of {bithumbRank.after.n} Bithumb events (about {bithumbRank.after.expected.toFixed(1)} expected, {pText(bithumbRank.after.p)}). The hour before did it in {upbitRank.before.hits} of {upbitRank.before.n} Upbit events ({pText(upbitRank.before.p)}) and {bithumbRank.before.hits} of {bithumbRank.before.n} Bithumb events ({pText(bithumbRank.before.p)}).</dd></div>
         </dl>
         <p>
           The ordinary-hours test needs no pairing and no market benchmark. If a notice changed nothing, the size of the hour after T would
