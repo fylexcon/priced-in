@@ -29,6 +29,7 @@ const CHANGELOG: { date: string; items: string[] }[] = [
       "Exact sign test and bootstrap ranges for the paired medians; second notices on a token already listed by the other exchange shown separately.",
       "Returns net of SOL's own move, from five-minute SOL/USDC pool candles over each event's cutoffs.",
       "Exact test of the hours before and after detection against each pool's own earlier hourly moves.",
+      "Median price path from two hours before to two hours after detection, with a bootstrap band that resamples whole events.",
       "Incremental rebuild (npm run update): adds new archive notices, keeps every published event and exclusion unchanged, and lists notices under 12 hours old as pending.",
       "GitHub Actions rebuild workflow added; the status line reports whether the current snapshot came from a scheduled rebuild or a manual build.",
     ],
@@ -383,7 +384,9 @@ export default function MethodologyPage() {
           {prior.size} events are a second notice: the same Solana mint had already been listed by the other exchange. When the second
           notice came within an hour of the first, the first notice&apos;s move falls inside the second one&apos;s &ldquo;before&rdquo; hour. We
           drew this split after looking at the Bithumb data, so treat it as a pattern to test on new notices, not a pre-registered result.
-          The <Link href="/#replication">replication section</Link> shows every pair.
+          The <Link href="/#replication">replication section</Link> shows every pair, and a median price path for each group: every
+          event&apos;s five-minute closes as a % change from its own price at T, with a 95% band from 1,000 bootstrap resamples of whole
+          events (drawn only for groups of five or more).
         </p>
       </section>
 

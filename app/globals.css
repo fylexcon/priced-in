@@ -1090,3 +1090,22 @@ body {
 @media (max-width: 760px) {
   .rank-row { grid-template-columns: 1fr 1fr; }
 }
+
+/* Median price path around detection */
+.event-path { margin: 22px 0 10px; }
+.path-art { width: 100%; height: auto; display: block; }
+.path-grid { stroke: var(--border); stroke-width: 1; }
+.path-zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; }
+.path-tline { stroke: var(--accent); stroke-width: 1.5; }
+.path-label { font: 500 11px var(--mono); fill: var(--muted); }
+.path-t { fill: var(--accent); }
+.path-line { fill: none; stroke-width: 2.4; stroke-linejoin: round; }
+.path-first .path-line { stroke: var(--blue); }
+.path-first .path-band { fill: color-mix(in srgb, var(--blue) 14%, transparent); }
+.path-second .path-line { stroke: var(--accent); stroke-dasharray: 6 4; }
+.path-second .path-band { fill: color-mix(in srgb, var(--accent) 12%, transparent); }
+.event-path figcaption { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font: 500 .74rem/1.5 var(--mono); color: var(--muted); }
+.path-key i { display: inline-block; width: 18px; height: 0; border-top: 2.4px solid currentColor; vertical-align: middle; }
+.path-key.path-first { color: var(--blue); }
+.path-key.path-second { color: var(--accent); }
+.path-key.path-second i { border-top-style: dashed; }

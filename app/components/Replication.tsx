@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ListingEvent } from "@/lib/events";
 import { pairedInference, placeboTest, priorListings, type PairedInference, type PlaceboResult } from "@/lib/stats.mjs";
 import { computeControls } from "@/lib/controls.mjs";
+import { medianPath } from "@/lib/path.mjs";
+import { EventPath } from "./EventPath";
 import { formatSignedPercent } from "@/lib/format";
 import { marketAdjusted } from "@/lib/benchmark.mjs";
 import type { BenchmarkEntry } from "@/lib/events";
@@ -208,6 +210,9 @@ export function Replication({ events, benchmark = {} }: { events: ListingEvent[]
     placeboRow("Second notice, within the hour", sameHour),
     placeboRow("Second notice, days later", later),
   ];
+  const firstPath = medianPath(firsts);
+  const samePath = medianPath(sameHour, { band: sameHour.length >= MIN_RANGE_N });
+  const pathAt = (pts: typeof firstPath, m: number) => pts.find((p) => p.m === m)?.median ?? null;
   const up = placebo[0], firstP = placebo[exchanges.length], sameP = placebo[exchanges.length + 1];
   return (
     <section className="landing-section replication" id="replication">
@@ -219,11 +224,20 @@ export function Replication({ events, benchmark = {} }: { events: ListingEvent[]
         1h return before (grey) and after (blue), on a log scale.
       </p>
       <Board label="Exchange" rows={byExchange} />
-      <h3 className="rep-h3">The second notice was already priced in</h3>
+      <h3 className="rep-h3">A second notice within the hour was mostly priced in</h3>
+      <p>
+        Line up every first notice at its own detection time and the median price is flat for two hours, then
+        {" "}<strong>{formatSignedPercent(pathAt(firstPath, 5))}</strong> by the first five-minute close after detection. When the second exchange followed
+        within the hour, its price had already climbed a median {formatSignedPercent(sameInf.pre.median)} in the hour before its own notice.
+        The second notice still added {formatSignedPercent(pathAt(samePath, 60))} in the hour after, so it was partly, not fully, priced in.
+      </p>
+      <EventPath series={[
+        { label: "First notice", n: firsts.length, points: firstPath, cls: "path-first", band: true },
+        { label: "Second notice within the hour", n: sameHour.length, points: samePath, cls: "path-second", band: sameHour.length >= MIN_RANGE_N },
+      ]} />
       <p>
         {pairs.length} tokens in the sample were listed by both exchanges. On the first notice, <strong>{firstInf.after} of {firstInf.pairs}</strong> moved
-        more after detection. When the second exchange followed within the hour, its “before” hour already held the first notice’s jump:
-        median {formatSignedPercent(sameInf.pre.median)} before, and {sameInf.before} of {sameInf.pairs} moved more before. Second notices days later moved little either way.
+        more after detection. Within the hour, {sameInf.before} of {sameInf.pairs} second notices moved more before than after; days later, second notices moved little either way.
       </p>
       <p className="ep-legend">
         <span className="ep-first-t">■ first notice, hour after</span> <span className="ep-pre-t">■ second notice, hour before</span>{" "}
