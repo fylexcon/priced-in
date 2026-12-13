@@ -63,7 +63,8 @@ For each listing, [the control calculation](lib/controls.mjs) steps back from `T
 
 | Column | Meaning |
 |---|---|
-| `symbol` | Upbit listing ticker |
+| `symbol` | Listing ticker |
+| `exchange` | Exchange whose notice defines T (Upbit is the primary study, Bithumb the replication) |
 | `detected_utc` | Archive detection time T in UTC |
 | `solana_mint` | SPL token mint address |
 | `pool` | Solana pool address used for prices |
@@ -78,6 +79,12 @@ For each listing, [the control calculation](lib/controls.mjs) steps back from `T
 | `after_span_minutes` | Minutes between the actual closes used for the one-hour post-detection return |
 | `paired_eligible` | yes if both one-hour cutoff returns are available, otherwise no |
 | `source` | Archived notice URL used to establish T |
+| `sol_pre_1h_pct` | SOL's USD return over the same pre-detection candles, from a SOL/USDC pool (blank if no SOL candles) |
+| `sol_post_1h_pct` | SOL's USD return over the same post-detection candles |
+| `own_hours` | Number of the pool's own earlier hourly moves used as controls |
+| `before_rank_own_hours_pct` | Share of those hours smaller, by size, than the hour before T |
+| `after_rank_own_hours_pct` | Share of those hours smaller, by size, than the hour after T |
+| `minutes_after_other_exchange` | Minutes since the other exchange's notice for the same mint, blank for a first notice |
 
 ## Building in public
 

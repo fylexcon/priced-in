@@ -671,6 +671,515 @@
    "coin_ids": [
     "samsara-xstock"
    ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "DRV",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-drv-2026-07-14/",
+   "reason": "could not parse notice page"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "ZAMA",
+   "t": "2026-04-14T05:39:12Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-zama-2026-04-14/",
+   "reason": "Solana pool too thin before the notice (<$1000 in 24h)",
+   "coin_id": "zama",
+   "mint": "4Zp52aF4hZi9fzH19xpbWKYKQvgLyCN67KFbrQDqeTKh",
+   "pool": "GjmJAd1VJwwY5SWA6kWeQAv1uDZe15FnSi1fJQAUUCNr",
+   "pre24h_volume_usd": 0
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "BASED",
+   "t": "2026-04-21T05:22:50Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-based-2026-04-21/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "based",
+    "devbased"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "CHIP",
+   "t": "2026-04-21T06:46:14Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-chip-2026-04-21/",
+   "reason": "Solana pool too thin before the notice (<$1000 in 24h)",
+   "coin_id": "chip-2",
+   "mint": "chipCAT7vi5CZtbZsn9z7iMPXvFwyAnKz3QFu8XVuHm",
+   "pool": "Dx6sKxJT1qhDtybpC5P2KGnjFhpcDnEdDsovQqAppN9C",
+   "pre24h_volume_usd": 0
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "BLEND",
+   "t": "2026-04-29T03:24:36Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-blend-2026-04-29/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "fluent-network"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "MEGA",
+   "t": "2026-04-30T02:58:23Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-mega-2026-04-30/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "make-europe-great-again"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "EDGEX",
+   "t": "2026-05-07T01:47:35Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-edgex-2026-05-07/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "PROS",
+   "t": "2026-05-08T09:53:56Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-pros-2026-05-08/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "UP",
+   "t": "2026-05-13T09:46:53Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-up-2026-05-13/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "unitas",
+    "looking-up"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "AIGENSYN",
+   "t": "2026-05-18T02:00:08Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-aigensyn-2026-05-18/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "OPG",
+   "t": "2026-05-22T01:57:00Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-opg-2026-05-22/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "BILL",
+   "t": "2026-05-28T05:16:32Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-bill-2026-05-28/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "billions-network",
+    "bill-the-bear"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "HNT",
+   "t": "2026-06-01T01:45:21Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-hnt-2026-06-01/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "helium"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "SLX",
+   "t": "2026-06-01T02:59:24Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-slx-2026-06-01/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "solstice"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "CTR",
+   "t": "2026-06-09T01:40:04Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-ctr-2026-06-09/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "SPACE",
+   "t": "2026-06-16T01:43:10Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-space-2026-06-16/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "space-4"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "RE",
+   "t": "2026-06-19T02:51:58Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-re-2026-06-19/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "CAP",
+   "t": "2026-06-30T01:49:26Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-cap-2026-06-30/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "cap-3",
+    "capcat"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "NEX",
+   "t": "2026-07-03T03:46:16Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-nex-2026-07-03/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "ICNT",
+   "t": "2026-07-07T05:45:24Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-icnt-2026-07-07/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "CHECK",
+   "t": "2026-07-23T03:15:54Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-check-2026-07-23/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "BANK",
+   "t": "2026-07-27T02:19:21Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-bank-2026-07-27/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "O",
+   "t": "2026-07-28T03:06:53Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-o-2026-07-28/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "AEON",
+   "t": "2026-07-29T05:23:18Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-aeon-2026-07-29/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "project-aeon"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "RLUSD",
+   "t": "2026-07-29T05:23:18Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-rlusd-2026-07-29/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "GRVT",
+   "t": "2026-07-31T02:24:09Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-grvt-2026-07-31/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "USDG",
+   "t": "2026-08-04T05:04:47Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-usdg-2026-08-04/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "global-dollar"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "META2",
+   "t": "2026-08-04T05:04:47Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-meta2-2026-08-04/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "meta-2-2",
+    "meta-2",
+    "meta-platforms-backpack-securities",
+    "meta-platforms-securitize-tokenized-stock",
+    "wpphmrmbdtrsj2p0eb69i"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "QUID",
+   "t": "2026-08-04T10:18:04Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-quid-2026-08-04/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "UB",
+   "t": "2026-08-06T01:19:05Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-ub-2026-08-06/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "BSB",
+   "t": "2026-08-07T02:38:56Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-bsb-2026-08-07/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "DOS",
+   "t": "2026-08-11T01:17:37Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-dos-2026-08-11/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "NEXO",
+   "t": "2026-08-21T01:45:10Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-nexo-2026-08-21/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "PROM",
+   "t": "2026-08-24T01:43:16Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-prom-2026-08-24/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "EURC",
+   "t": "2026-08-28T02:11:28Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-eurc-2026-08-28/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "euro-coin"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "FOLD",
+   "t": "2026-08-28T02:11:28Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-fold-2026-08-28/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "the-fold",
+    "clarity-protocol"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "USELESS",
+   "t": "2026-09-08T02:34:45Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-useless-2026-09-08/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "useless-3"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "CP",
+   "t": "2026-09-08T03:31:12Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-cp-2026-09-08/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "captain-pumpzilla"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "PYUSD",
+   "t": "2026-09-28T04:51:31Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-pyusd-2026-09-28/",
+   "reason": "stablecoin",
+   "coin_id": "paypal-usd"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "Q",
+   "t": "2026-09-28T04:51:31Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-q-2026-09-28/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "US",
+   "t": "2026-10-02T03:14:47Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-us-2026-10-02/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "POD",
+   "t": "2026-10-06T07:52:10Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-pod-2026-10-06/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "orcapod-fun"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "BR",
+   "t": "2026-10-06T07:52:10Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-br-2026-10-06/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "CASHCAT",
+   "t": "2026-10-08T02:16:04Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-cashcat-2026-10-08/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "AIA",
+   "t": "2026-10-08T02:16:04Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-aia-2026-10-08/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "PONS",
+   "t": "2026-10-08T02:56:50Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-pons-2026-10-08/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "XDP",
+   "t": "2026-10-09T10:31:37Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-xdp-2026-10-09/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "ZEST",
+   "t": "2026-10-12T02:41:51Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-zest-2026-10-12/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "KGEN",
+   "t": "2026-10-12T08:55:06Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-kgen-2026-10-12/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "ACU",
+   "t": "2026-10-15T02:49:08Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-acu-2026-10-15/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "CT",
+   "t": "2026-10-19T07:58:28Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-ct-2026-10-19/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "crypto-twitter-2"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "AT",
+   "t": "2026-10-21T11:46:56Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-at-2026-10-21/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "AXIS",
+   "t": "2026-10-24T00:32:06Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-axis-2026-10-24/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "MAGMA",
+   "t": "2026-11-05T06:50:40Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-magma-2026-11-05/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "HYPE",
+   "t": "2026-11-10T05:13:54Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-hype-2026-11-10/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "wormhole-bridged-hype"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "DNA",
+   "t": "2026-11-13T04:46:42Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-dna-2026-11-13/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "dna",
+    "muhdo-hub"
+   ]
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "SQD",
+   "t": "2026-11-24T03:45:35Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-sqd-2026-11-24/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "ON",
+   "t": "2026-11-24T03:45:35Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-on-2026-11-24/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "BLESS",
+   "t": "2026-12-02T03:23:05Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-bless-2026-12-02/",
+   "reason": "Solana pool too thin before the notice (<$1000 in 24h)",
+   "coin_id": "bless-2",
+   "mint": "A1t2UviBYwyfYZDJyKY2W6Td8ritgsCriUDuNaAQN49S",
+   "pool": "GdtoY2vjMazYBbFADT5HdXUtzUxTVjbxPhPcy3NvRC2Q",
+   "pre24h_volume_usd": 671
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "RITUAL",
+   "t": "2026-12-02T09:14:59Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-ritual-2026-12-02/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "STRN",
+   "t": "2026-12-09T06:21:56Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-strn-2026-12-09/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
   }
  ]
 }

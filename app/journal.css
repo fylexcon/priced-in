@@ -222,7 +222,7 @@ h1, h2, .section-head h2, .method-card h2, .links-card h2 {
   .file-value { font-size: .72rem; }
   .file-value b { font-size: .87rem; }
   .sensitivity { justify-content: flex-start; }
-  .sensitivity > span:nth-child(2) { order: 3; width: 100%; }
+  .sensitivity > span:nth-of-type(2) { order: 3; width: 100%; }
   .sensitivity a { margin-left: auto; }
 }
 @media (max-width: 900px) {

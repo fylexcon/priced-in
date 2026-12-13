@@ -1,0 +1,138 @@
+{
+  "source": "/onchain/networks/solana/pools/{pool}/ohlcv/minute?aggregate=5 (SOL/USDC)",
+  "events": {
+    "fight-bithumb-2026-12-03": {
+      "sol_pre_1h": -0.36,
+      "sol_post_1h": 0.43,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "sanc-bithumb-2026-11-24": {
+      "sol_pre_1h": -0.12,
+      "sol_post_1h": 1.19,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "strk-upbit-2026-11-19": {
+      "sol_pre_1h": 0.28,
+      "sol_post_1h": -0.04,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "sanc-upbit-2026-11-13": {
+      "sol_pre_1h": -0.98,
+      "sol_post_1h": -1.97,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "cards-bithumb-2026-11-10": {
+      "sol_pre_1h": 0.35,
+      "sol_post_1h": -0.09,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "cards-upbit-2026-11-05": {
+      "sol_pre_1h": -0.13,
+      "sol_post_1h": 0.22,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "pybobo-bithumb-2026-10-21": {
+      "sol_pre_1h": 0.07,
+      "sol_post_1h": -0.28,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "ava-bithumb-2026-09-17": {
+      "sol_pre_1h": 0.61,
+      "sol_post_1h": -0.22,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "useless-upbit-2026-09-08": {
+      "sol_pre_1h": 0.85,
+      "sol_post_1h": -1.1,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "bmt-upbit-2026-08-21": {
+      "sol_pre_1h": null,
+      "sol_post_1h": 0.16,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "kmno-upbit-2026-08-07": {
+      "sol_pre_1h": 0.16,
+      "sol_post_1h": -0.17,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "geod-bithumb-2026-07-27": {
+      "sol_pre_1h": -0.32,
+      "sol_post_1h": 0.16,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "geod-upbit-2026-07-27": {
+      "sol_pre_1h": 0.12,
+      "sol_post_1h": -0.3,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "mplx-bithumb-2026-07-03": {
+      "sol_pre_1h": -0.36,
+      "sol_post_1h": -0.04,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "mplx-upbit-2026-07-03": {
+      "sol_pre_1h": -0.8,
+      "sol_post_1h": -0.11,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "arx-bithumb-2026-06-26": {
+      "sol_pre_1h": 0.54,
+      "sol_post_1h": 3.18,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "arx-upbit-2026-06-23": {
+      "sol_pre_1h": -0.15,
+      "sol_post_1h": 0.4,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "spx-bithumb-2026-06-16": {
+      "sol_pre_1h": -0.86,
+      "sol_post_1h": -0.61,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "spx-upbit-2026-06-16": {
+      "sol_pre_1h": -0.44,
+      "sol_post_1h": -1.06,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "slx-upbit-2026-06-01": {
+      "sol_pre_1h": 0.37,
+      "sol_post_1h": 0.39,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "io-upbit-2026-05-29": {
+      "sol_pre_1h": 0.1,
+      "sol_post_1h": 0.42,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    },
+    "wif-upbit-2026-05-06": {
+      "sol_pre_1h": -0.4,
+      "sol_post_1h": 0.4,
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "candles": 60
+    }
+  },
+  "built_at": "2026-12-13T17:05:27.450Z"
+}

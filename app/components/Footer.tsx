@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { COINGECKO_API_URL, REPO_URL } from "@/lib/site";
+import { getAllEvents } from "@/lib/events";
+import { Contours } from "./Art";
 
 export function CoinGeckoBadge() {
   return (
@@ -14,6 +16,7 @@ export function CoinGeckoBadge() {
 export function Footer() {
   return (
     <footer className="site-footer">
+      <Contours events={getAllEvents()} lines={7} className="footer-contours" />
       <div className="footer-top">
         <div className="footer-brand">
           <Link href="/" className="wordmark">Priced In</Link>

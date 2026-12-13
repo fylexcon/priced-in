@@ -171,3 +171,37 @@ export function getExclusions(): ExclusionsData {
 export function getStats(events: ListingEvent[]): EventsStats {
   return computeStats(events);
 }
+
+/** The exchange whose notices form the primary study. Other exchanges are an out-of-sample replication. */
+export const PRIMARY_EXCHANGE = "Upbit";
+
+export const eventExchange = (event: Pick<ListingEvent, "exchange">) => event.exchange || PRIMARY_EXCHANGE;
+
+/** Events from the primary study only: the hero, headline card and share cards use these, unchanged by added exchanges. */
+export function getPrimaryEvents(): ListingEvent[] {
+  return getAllEvents().filter((event) => eventExchange(event) === PRIMARY_EXCHANGE);
+}
+
+/** Archived notice counts per exchange, from data/notices.<exchange>.json. */
+export function getNoticeCounts(): Record<string, number> {
+  const dir = path.join(process.cwd(), "data");
+  const names: Record<string, string> = { upbit: "Upbit", bithumb: "Bithumb", binance: "Binance" };
+  const counts: Record<string, number> = {};
+  // Primary exchange first, then the rest alphabetically.
+  const files = fs.readdirSync(dir).sort((a, b) => (a === "notices.upbit.json" ? -1 : b === "notices.upbit.json" ? 1 : a.localeCompare(b)));
+  for (const file of files) {
+    const m = /^notices\.([a-z]+)\.json$/.exec(file);
+    if (!m) continue;
+    counts[names[m[1]] ?? m[1]] = (JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as unknown[]).length;
+  }
+  return counts;
+}
+
+export interface BenchmarkEntry { sol_pre_1h: number | null; sol_post_1h: number | null; points?: number }
+
+/** SOL's USD return over each event's own cutoffs (data/benchmark.json), keyed by slug; empty until a build adds it. */
+export function getBenchmark(): Record<string, BenchmarkEntry> {
+  const file = path.join(process.cwd(), "data", "benchmark.json");
+  if (!fs.existsSync(file)) return {};
+  return (JSON.parse(fs.readFileSync(file, "utf8")) as { events?: Record<string, BenchmarkEntry> }).events ?? {};
+}

@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import archiveSnapshot from "@/data/snapshot.json";
 import notices from "@/data/notices.upbit.json";
-import { getAllEvents, getExclusions, getStats, type ListingEvent } from "@/lib/events";
+import bithumbNotices from "@/data/notices.bithumb.json";
+import { getAllEvents, getBenchmark, getExclusions, getNoticeCounts, getPrimaryEvents, getStats, type ListingEvent } from "@/lib/events";
+import { pairedInference, placeboTest, priorListings } from "@/lib/stats.mjs";
+import { marketAdjusted } from "@/lib/benchmark.mjs";
 import { formatSignedPercent, formatUsd } from "@/lib/format";
 import { buildHeadline } from "@/lib/headline.mjs";
 import { computeExactHourSensitivity } from "@/lib/sensitivity.mjs";
 import { computeControls, MIN_CONTROLS } from "@/lib/controls.mjs";
+import { leadIn } from "@/lib/path.mjs";
 import { COINGECKO_ENDPOINTS, REPO_URL } from "@/lib/site";
 import { CoinGeckoBadge } from "../components/Footer";
 import { BuildLine, NewSinceLine, PendingList, getDatasetStatus, scheduleTime } from "../components/DatasetStatus";
@@ -22,6 +26,12 @@ const CHANGELOG: { date: string; items: string[] }[] = [
   {
     date: "2026-12-13",
     items: [
+      "Bithumb spot listing notices screened with the same rules as Upbit and shown as a replication; the headline stays on the Upbit study.",
+      "Exact sign test and bootstrap ranges for the paired medians; second notices on a token already listed by the other exchange shown separately.",
+      "Returns net of SOL's own move, from five-minute SOL/USDC pool candles over each event's cutoffs.",
+      "Exact test of the hours before and after detection against each pool's own earlier hourly moves.",
+      "Median price path from two hours before to two hours after detection, with a bootstrap band that resamples whole events.",
+      "Check on detection lag: how much each Upbit price moved in the 15 minutes before archive detection.",
       "Incremental rebuild (npm run update): adds new archive notices, keeps every published event and exclusion unchanged, and lists notices under 12 hours old as pending.",
       "GitHub Actions rebuild workflow added; the status line reports whether the current snapshot came from a scheduled rebuild or a manual build.",
     ],
@@ -108,8 +118,38 @@ function ControlComparison({ events }: { events: ListingEvent[] }) {
   );
 }
 
+const LEAD_QUIET_PCT = 1.5;
+
 export default function MethodologyPage() {
-  const events = getAllEvents();
+  // The headline analysis is the Upbit study; Bithumb is reported separately in #inference.
+  const events = getPrimaryEvents();
+  const allEvents = getAllEvents();
+  const priorAll = priorListings(allEvents);
+  const lead = leadIn(events);
+  const leadQuiet = lead.filter((r) => Math.abs(r.into) < LEAD_QUIET_PCT);
+  const leadLoud = lead.filter((r) => Math.abs(r.into) >= LEAD_QUIET_PCT);
+  const leadNextMedian = (() => {
+    const v = lead.map((r) => r.next).sort((a, b) => a - b);
+    return v.length ? (v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2) : null;
+  })();
+  const noticeCounts = getNoticeCounts();
+  const noticeTotal = Object.values(noticeCounts).reduce((a, b) => a + b, 0);
+  const upbitInf = pairedInference(events);
+  const bithumbInf = pairedInference(allEvents.filter((e) => e.exchange === "Bithumb"));
+  const ranked = (list: typeof allEvents) => {
+    const c = computeControls(list);
+    return {
+      after: placeboTest(c.rows.map((r) => ({ count: r.count, below: r.absolute.below }))),
+      before: placeboTest(c.rows.filter((r) => r.before).map((r) => ({ count: r.count, below: r.before!.below }))),
+    };
+  };
+  const upbitRank = ranked(events);
+  const bithumbRank = ranked(allEvents.filter((e) => e.exchange === "Bithumb"));
+  const pText = (p: number | null) => (p == null ? "p n/a" : p < 0.0001 ? "p < 0.0001" : p < 0.001 ? "p < 0.001" : `p = ${p.toFixed(3)}`);
+  const prior = priorListings(allEvents);
+  const benchmark = getBenchmark();
+  const netInf = pairedInference(marketAdjusted(allEvents, benchmark));
+  const netUpbitInf = pairedInference(marketAdjusted(events, benchmark));
   const stats = getStats(events);
   const headline = buildHeadline(events);
   const sensitivity = computeExactHourSensitivity(events);
@@ -126,7 +166,7 @@ export default function MethodologyPage() {
   ).sort((a, b) => b[1] - a[1]);
   const rpcChecks = events.flatMap((e) => e.rpc_checks ?? []);
   const rpcOk = rpcChecks.filter((c) => c.ok && c.block_time_matches).length;
-  const noticeTimes = (notices as { t?: string }[]).map((n) => n.t).filter((t): t is string => Boolean(t)).sort();
+  const noticeTimes = ([...notices, ...bithumbNotices] as { t?: string }[]).map((n) => n.t).filter((t): t is string => Boolean(t)).sort();
   const dataset = getDatasetStatus();
   const incompleteWindows = events.filter((e) => e.trades_windows && (!e.trades_windows.pre.complete || !e.trades_windows.post.complete)).length;
 
@@ -152,6 +192,7 @@ export default function MethodologyPage() {
         <a href="#returns">Returns</a>
         <a href="#sensitivity">60-minute sensitivity check</a>
         <a href="#controls">Normal volatility</a>
+        <a href="#inference">Uncertainty and replication</a>
         <a href="#buys">Onchain buys</a>
         <a href="#limits">Limits</a>
         <a href="#data-sources">Data sources</a>
@@ -165,6 +206,29 @@ export default function MethodologyPage() {
           archive detected the Upbit notice. It is not an exchange-signed publish time, which isn&apos;t available.
           Upbit may have published slightly earlier, so &ldquo;before T&rdquo; can include a short period after
           publication.
+        </p>
+        <p>
+          A late detection would show in the data: the listing jump would already be in the closes before T. In{" "}
+          <strong>{leadQuiet.length} of {lead.length}</strong> Upbit events with candles, the price moved less than{" "}
+          {LEAD_QUIET_PCT}% in the 15 minutes before T, while the median first five-minute close after T was{" "}
+          <strong>{formatSignedPercent(leadNextMedian)}</strong>.
+          {leadLoud.length > 0 && (
+            <>
+              {" "}The {leadLoud.length === 1 ? "exception" : "exceptions"}:{" "}
+              {leadLoud.map((r, i) => {
+                const p = priorAll.get(r.slug);
+                const gap = p ? Math.round((Date.parse(allEvents.find((e) => e.slug === r.slug)!.t) - Date.parse(p.t)) / 60000) : null;
+                return (
+                  <span key={r.slug}>
+                    {i ? ", " : ""}<Link href={`/e/${r.slug}`}>{r.symbol}</Link> ({formatSignedPercent(r.into)}
+                    {p && gap != null ? `, listed by ${p.exchange || "Upbit"} ${gap} minutes earlier` : ""})
+                  </span>
+                );
+              })}.
+            </>
+          )}{" "}
+          So in the typical event any delay between publication and detection fits inside the five-minute candle
+          that contains T. A delay of a few minutes can&apos;t be ruled out, and that candle mixes trades from both sides.
         </p>
       </section>
 
@@ -184,7 +248,7 @@ export default function MethodologyPage() {
               {reasons.map(([reason, n]) => (
                 <tr key={reason}><td>{reason}</td><td className="num">{n}</td></tr>
               ))}
-              <tr><td><strong>Eligible events</strong></td><td className="num"><strong>{stats.count}</strong></td></tr>
+              <tr><td><strong>Eligible events</strong></td><td className="num"><strong>{allEvents.length}</strong></td></tr>
               <tr><td><strong>Archived notices screened</strong></td><td className="num"><strong>{dataset.screened}</strong></td></tr>
             </tbody>
           </table>
@@ -322,6 +386,44 @@ export default function MethodologyPage() {
       </section>
 
       <ControlComparison events={events} />
+      <section id="inference" className="doc-section">
+        <h2>Uncertainty and replication</h2>
+        <p>
+          With so few events we report how sure each number is. The sign test asks how often a fair coin would give at least as many
+          &ldquo;moved more after&rdquo; results; ties are dropped and the p-value is two-sided and exact. Each median carries a 95% percentile
+          bootstrap range from 4,000 resamples with a fixed seed, so the same data always prints the same range.
+        </p>
+        <dl className="status-list">
+          <div><dt>Upbit (primary)</dt><dd>{upbitInf.after} of {upbitInf.pairs} moved more after, p = {upbitInf.sign.twoSided?.toFixed(3)}. Median 1h before {formatSignedPercent(upbitInf.pre.median)} ({formatSignedPercent(upbitInf.pre.low)} to {formatSignedPercent(upbitInf.pre.high)}), after {formatSignedPercent(upbitInf.post.median)} ({formatSignedPercent(upbitInf.post.low)} to {formatSignedPercent(upbitInf.post.high)}).</dd></div>
+          <div><dt>Bithumb (replication)</dt><dd>{bithumbInf.after} of {bithumbInf.pairs} moved more after, p = {bithumbInf.sign.twoSided?.toFixed(3)}. Median 1h before {formatSignedPercent(bithumbInf.pre.median)} ({formatSignedPercent(bithumbInf.pre.low)} to {formatSignedPercent(bithumbInf.pre.high)}), after {formatSignedPercent(bithumbInf.post.median)} ({formatSignedPercent(bithumbInf.post.low)} to {formatSignedPercent(bithumbInf.post.high)}).</dd></div>
+          {netInf.pairs > 0 && (
+            <div><dt>Net of SOL</dt><dd>Subtracting SOL&apos;s own USD return over the same five-minute candles: Upbit {netUpbitInf.after} of {netUpbitInf.pairs} moved more after (p = {netUpbitInf.sign.twoSided?.toFixed(3)}), both exchanges {netInf.after} of {netInf.pairs} (p = {netInf.sign.twoSided?.toFixed(3)}). Median net 1h after {formatSignedPercent(netInf.post.median)} ({formatSignedPercent(netInf.post.low)} to {formatSignedPercent(netInf.post.high)}). SOL prices are five-minute closes of a deep SOL/USDC pool from the same CoinGecko onchain OHLCV endpoint.</dd></div>
+          )}
+          <div><dt>Against own hours</dt><dd>The hour after detection ranked in the top 10% of that pool&apos;s own earlier hourly moves, by size, in {upbitRank.after.hits} of {upbitRank.after.n} Upbit events (about {upbitRank.after.expected.toFixed(1)} expected by chance, {pText(upbitRank.after.p)}) and {bithumbRank.after.hits} of {bithumbRank.after.n} Bithumb events (about {bithumbRank.after.expected.toFixed(1)} expected, {pText(bithumbRank.after.p)}). The hour before did it in {upbitRank.before.hits} of {upbitRank.before.n} Upbit events ({pText(upbitRank.before.p)}) and {bithumbRank.before.hits} of {bithumbRank.before.n} Bithumb events ({pText(bithumbRank.before.p)}).</dd></div>
+        </dl>
+        <p>
+          The ordinary-hours test needs no pairing and no market benchmark. If a notice changed nothing, the size of the hour after T would
+          rank like any of the pool&apos;s earlier hours, so with n earlier hours the chance of beating at least 90% of them is
+          (n + 1 &minus; k) / (n + 1), where k = &lceil;0.9n&rceil;; ties count against beating. Events have different n, so the number of hits
+          follows a Poisson-binomial law and we report its exact upper tail. Hours next to each other are not independent and volatility
+          clusters, which this test does not model; the hour before detection landing near its chance rate is our check that the pool was not
+          simply getting busier around T. Bithumb&apos;s count includes second notices that came within the hour of Upbit&apos;s, whose hour after
+          still carries the first notice&apos;s move.
+        </p>
+        <p>
+          Bithumb notices were added on 13 December 2026, after the Upbit result was published, and screened with exactly the same rules,
+          pools and windows. We report them whatever they show. The headline, hero and share cards stay on the Upbit study so that a number
+          we published does not change because a second exchange was added.
+        </p>
+        <p>
+          {prior.size} events are a second notice: the same Solana mint had already been listed by the other exchange. When the second
+          notice came within an hour of the first, the first notice&apos;s move falls inside the second one&apos;s &ldquo;before&rdquo; hour. We
+          drew this split after looking at the Bithumb data, so treat it as a pattern to test on new notices, not a pre-registered result.
+          The <Link href="/#replication">replication section</Link> shows every pair, and a median price path for each group: every
+          event&apos;s five-minute closes as a % change from its own price at T, with a 95% band from 1,000 bootstrap resamples of whole
+          events (drawn only for groups of five or more).
+        </p>
+      </section>
 
       <section id="buys" className="doc-section">
         <h2>Onchain buys</h2>
@@ -340,8 +442,8 @@ export default function MethodologyPage() {
       <section id="limits" className="doc-section">
         <h2>Limits</h2>
         <ul>
-          <li>Small sample: {stats.count} eligible events, {stats.comparableCount} with returns at both one-hour cutoffs. The medians describe only this sample.</li>
-          <li>Survivorship: matching uses today&apos;s CoinGecko coin and Upbit ticker data, and only today&apos;s top three pools. Delisted markets and older pools can be missed.</li>
+          <li>Small sample: {stats.count} eligible Upbit events, {stats.comparableCount} with returns at both one-hour cutoffs, plus {allEvents.length - events.length} Bithumb events. The medians describe only this sample.</li>
+          <li>Survivorship: matching uses today&apos;s CoinGecko coin and exchange ticker data, and only today&apos;s top three pools. Delisted markets and older pools can be missed.</li>
           <li>Only Solana DEX activity is measured, not centralized exchanges or other chains.</li>
           <li>Five-minute candles hide moves inside a candle. The candle containing T mixes trades from both sides.</li>
           <li>This is a description of past timing. It is not a trading signal and not financial advice.</li>
@@ -354,7 +456,7 @@ export default function MethodologyPage() {
           {COINGECKO_ENDPOINTS.map((e) => (
             <div key={e.path}><dt>{e.label}</dt><dd><p>{e.use}</p><code>{e.path}</code></dd></div>
           ))}
-          <div><dt>Notice archive</dt><dd><p>Upbit spot listing notices and their detection times.</p><code>cryptolisting.ws</code></dd></div>
+          <div><dt>Notice archive</dt><dd><p>Upbit and Bithumb spot listing notices and their detection times.</p><code>cryptolisting.ws</code></dd></div>
           <div><dt>Solana RPC</dt><dd><p>Re-check selected transactions: success, slot and block time.</p><code>getTransaction (finalized)</code></dd></div>
         </dl>
       </section>
@@ -364,7 +466,7 @@ export default function MethodologyPage() {
         <dl className="status-list">
           <div><dt>Data build</dt><dd><BuildLine status={dataset} /></dd></div>
           <div><dt>New since first release</dt><dd><NewSinceLine status={dataset} /><PendingList status={dataset} /></dd></div>
-          <div><dt>Coverage</dt><dd>{archiveSnapshot.notice_count} archived Upbit spot listing notices, {noticeTimes[0]?.slice(0, 10) ?? "n/a"} to {noticeTimes.at(-1)?.slice(0, 10) ?? "n/a"}</dd></div>
+          <div><dt>Coverage</dt><dd>{noticeTotal} archived spot listing notices ({Object.entries(noticeCounts).map(([name, n]) => `${n} ${name}`).join(", ")}), {noticeTimes[0]?.slice(0, 10) ?? "n/a"} to {noticeTimes.at(-1)?.slice(0, 10) ?? "n/a"}</dd></div>
           <div>
             <dt>Updates</dt>
             <dd>
