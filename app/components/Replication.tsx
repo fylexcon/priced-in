@@ -73,19 +73,28 @@ function Board({ label, rows }: { label: string; rows: Row[] }) {
 
 type PlaceboRow = { name: string; note?: string; after: PlaceboResult; before: PlaceboResult; afterPct: number[]; beforePct: number[] };
 
-/** Where each event's hour before (grey, upper strip) and hour after (blue, lower strip) rank among that pool's own earlier hours, 0 to 100. */
+/**
+ * Where each event's hour before (above the line) and hour after (below) rank among that pool's own earlier hours.
+ * Ten columns are the deciles of that rank; each dot is one event, stacked inside its decile. The shaded column is the top 10%.
+ */
 function RankArt({ row }: { row: PlaceboRow }) {
-  const w = 360, h = 52;
-  const x = (pct: number) => 8 + (pct / 100) * (w - 16);
-  const strip = (values: number[], y: number, cls: string) =>
-    values.map((v, i) => <line key={`${cls}${i}`} x1={x(v)} x2={x(v)} y1={y - 7} y2={y + 7} className={v >= 90 ? `${cls} hit` : cls} />);
+  const w = 360, bins = 10, binW = (w - 16) / bins, perRow = 5, gap = 6.4, r = 2.4;
+  const binOf = (pct: number) => Math.min(bins - 1, Math.floor(pct / (100 / bins)));
+  const layout = (values: number[]) => {
+    const counts = new Array(bins).fill(0);
+    return values.map((v) => { const b = binOf(v); const i = counts[b]++; return { b, col: i % perRow, row: Math.floor(i / perRow) }; });
+  };
+  const pre = layout(row.beforePct), post = layout(row.afterPct);
+  const rows = Math.max(1, ...pre.map((d) => d.row + 1), ...post.map((d) => d.row + 1));
+  const mid = 4 + rows * gap + 3;
+  const h = mid * 2;
+  const cx = (b: number, col: number) => 8 + b * binW + (binW - perRow * gap) / 2 + gap / 2 + col * gap;
   return (
-    <svg className="art rank-art" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-      <rect x={x(90)} y="2" width={x(100) - x(90) + 2} height={h - 4} className="rank-zone" />
-      <line x1="8" x2={w - 8} y1="15" y2="15" className="rank-axis" />
-      <line x1="8" x2={w - 8} y1="37" y2="37" className="rank-axis" />
-      {strip(row.beforePct, 15, "rank-tick rank-pre")}
-      {strip(row.afterPct, 37, "rank-tick rank-post")}
+    <svg className="art rank-art" viewBox={`0 0 ${w} ${h}`} style={{ maxHeight: `${h}px` }} aria-hidden="true">
+      <rect x={8 + (bins - 1) * binW} y="0" width={binW} height={h} className="rank-zone" />
+      <line x1="8" x2={w - 8} y1={mid} y2={mid} className="rank-axis" />
+      {pre.map((d, i) => <circle key={`b${i}`} cx={cx(d.b, d.col)} cy={mid - 5 - d.row * gap} r={r} className={d.b === bins - 1 ? "rank-pre hit" : "rank-pre"} />)}
+      {post.map((d, i) => <circle key={`a${i}`} cx={cx(d.b, d.col)} cy={mid + 5 + d.row * gap} r={r} className={d.b === bins - 1 ? "rank-post hit" : "rank-post"} />)}
     </svg>
   );
 }
@@ -230,7 +239,7 @@ export function Replication({ events, benchmark = {} }: { events: ListingEvent[]
         and {hitsText(firstP.before)} before. For second notices within the hour, the hour <em>before</em> was already unusual in {hitsText(sameP.before)}.
       </p>
       <p className="ep-legend">
-        <span>│ grey: hour before</span> <span className="ep-first-t">│ blue: hour after</span> · each tick is one event, placed by its rank among the pool&apos;s own hours · shaded: top 10%
+        <span>● above the line: hour before</span> <span className="ep-first-t">● below: hour after</span> · each dot is one event, in the tenth of the pool&apos;s own hours its move ranks in, smallest on the left · shaded: top 10%
       </p>
       <PlaceboBoard rows={placebo} />
       <p className="section-more">
