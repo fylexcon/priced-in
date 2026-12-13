@@ -31,7 +31,7 @@ export function SubscribeForm() {
     setDone(true);
   }
 
-  if (enabled === null) return <div className="subscribe-card" aria-busy="true"><p className="feedback-note">Enable JavaScript to subscribe.</p></div>;
+  if (enabled === null) return <div className="subscribe-card" aria-busy="true"><p className="feedback-note"><span className="form-loading">Checking availability…</span><noscript>Enable JavaScript to subscribe.</noscript></p></div>;
   if (!enabled) {
     return (
       <div className="subscribe-card" role="status">

@@ -24,6 +24,18 @@ export const metadata: Metadata = {
   },
 };
 
+function ExampleClose({ event, cutoff }: { event?: ListingEvent; cutoff: "pre_1h" | "at_t" | "post_1h" }) {
+  if (!event) return null;
+  const candle = event.candles.find(([open]) => open === event.returns.candle_used?.[cutoff]);
+  if (!candle) return null;
+  const closeTime = new Date((candle[0] + 300) * 1000).toISOString();
+  return (
+    <Link className="example-close" href={`/e/${event.slug}`}>
+      {event.symbol} · <time dateTime={closeTime}>{closeTime.slice(11, 16)} UTC</time> · ${candle[4].toPrecision(5)}
+    </Link>
+  );
+}
+
 export default function HomePage() {
   const events = getAllEvents();
   const stats = getStats(events);
@@ -58,7 +70,7 @@ export default function HomePage() {
           <h1>Was it already<br /> <em>priced in?</em></h1>
           {headline.pairs > 0 && (
             <p className="hero-finding">
-              <strong>{headline.after} of {headline.pairs}</strong> Solana listings moved more <em>after</em> the archive detected the Upbit notice than before.
+              In <strong>{headline.after} of {headline.pairs}</strong> listings, the Solana DEX price moved more <em>after</em> the archive detected the Upbit notice than before.
             </p>
           )}
           <dl className="hero-metrics" aria-label={`Medians across ${stats.comparableCount} paired events`}>
@@ -108,9 +120,24 @@ export default function HomePage() {
         <h2>How it works</h2>
         <p>Match each token to a Solana mint. Rank CoinGecko’s three returned pools by pre-detection volume. Use the latest completed five-minute candle at each cutoff.</p>
         <ol className="method-steps">
-          <li><span>T − 60 min</span><h3>Before the notice</h3><p>Read the starting price one hour before detection. Count buys in the hour leading up to T.</p></li>
-          <li><span>T</span><h3>Archive detection</h3><p>CryptoListing.ws detects the Upbit spot listing notice. The last completed candle is the baseline for both returns.</p></li>
-          <li><span>T + 60 min</span><h3>After the notice</h3><p>Compare the two returns by magnitude. Candle spans can vary. Buys in the detection minute are counted separately.</p></li>
+          <li>
+            <span>T − 60 min</span>
+            <h3>Before detection</h3>
+            <p>Read the starting price one hour before detection. Count buys in the hour leading up to T.</p>
+            <ExampleClose event={arcium} cutoff="pre_1h" />
+          </li>
+          <li>
+            <span>T</span>
+            <h3>Archive detection</h3>
+            <p>CryptoListing.ws detects the Upbit spot listing notice. The last completed candle is the baseline for both returns.</p>
+            <ExampleClose event={arcium} cutoff="at_t" />
+          </li>
+          <li>
+            <span>T + 60 min</span>
+            <h3>After detection</h3>
+            <p>Compare the two returns by magnitude. Candle spans can vary. Buys in the detection minute are counted separately.</p>
+            <ExampleClose event={arcium} cutoff="post_1h" />
+          </li>
         </ol>
         <p className="section-more"><Link href="/methodology">Full methodology, limits and exclusions <span aria-hidden="true">→</span></Link></p>
       </section>

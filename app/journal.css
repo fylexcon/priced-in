@@ -79,7 +79,7 @@ h1, h2, .section-head h2, .method-card h2, .links-card h2 {
   text-wrap: nowrap;
 }
 .hero-copy h1 em { letter-spacing: -.045em; font-weight: 460; color: var(--blue); }
-.hero-finding { margin: 0; max-width: 39ch; font-size: clamp(1rem, 1.43vw, 1.22rem); line-height: 1.5; color: var(--text-soft); }
+.hero-finding { margin: 0; text-wrap: pretty; max-width: 43ch; font-size: clamp(1rem, 1.43vw, 1.22rem); line-height: 1.5; color: var(--text-soft); }
 .hero-finding strong, .hero-finding em { color: var(--text); font-weight: 700; font-style: normal; }
 .hero-finding em { background: linear-gradient(transparent 65%, #c6d7ff 65%); }
 .hero-metrics { display: flex; margin: 28px 0; gap: clamp(22px, 3vw, 44px); }
@@ -188,7 +188,9 @@ h1, h2, .section-head h2, .method-card h2, .links-card h2 {
 .method-steps { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0; margin: 38px 0; list-style: none; }
 .method-steps li { position: relative; border-top: 1px solid var(--border-strong); padding: 18px 26px 0 0; }
 .method-steps li::before { content: ""; position: absolute; top: -6px; left: 0; width: 11px; height: 11px; border-radius: 50%; background: currentColor; }
-.method-steps li { color: var(--link); }
+.method-steps li { display: flex; flex-direction: column; color: var(--link); }
+.method-steps p { flex: 1; }
+.example-close { margin-top: 15px; font: 550 .8rem var(--mono); }
 .method-steps li:nth-child(2) { color: var(--accent); }
 .method-steps span { font: 600 .83rem var(--mono); }
 .method-steps h3 { font: 550 1.8rem/1 var(--display); letter-spacing: -.035em; margin: 16px 0 8px; color: var(--text); }
@@ -437,4 +439,23 @@ h1, h2, .section-head h2, .method-card h2, .links-card h2 {
   .buyers-table td:nth-child(4)::after { content: " txs"; }
   .buyers-table td:last-child { grid-area: 2 / 2; font-size: .74rem; }
   .buyers-table td:last-child::before { content: "First tx "; color: var(--muted); }
+}
+
+/* Price ticks use the same linear domain as the stepped closes. */
+.trace-wrap { margin-left: 52px; }
+.price-axis { position: absolute; right: calc(100% + 8px); inset-block: 0; display: flex; flex-direction: column; justify-content: space-between; text-align: right; }
+.price-axis span { color: var(--muted); font: .68rem/0 var(--mono); }
+.trace-cursor { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: crosshair; touch-action: pan-y; }
+.trace-grid:has(:focus-visible) { outline: 2px solid var(--link); outline-offset: 4px; }
+.trace-readout { position: absolute; inset-block: 0; width: 1px; background: var(--text); pointer-events: none; }
+.trace-readout i { position: absolute; width: 12px; height: 12px; border: 2px solid white; background: var(--text); translate: -50% -50%; border-radius: 50%; }
+.trace-readout span { position: absolute; top: 10px; color: white; background: var(--text); border-radius: 3px; padding: 5px 8px; font: .73rem var(--mono); white-space: nowrap; }
+@media (max-width: 600px) {
+  .trace-wrap { margin-left: 42px; }
+  .price-axis { right: calc(100% + 5px); }
+  .price-axis span { font-size: .61rem; }
+  .case-title { min-height: 84px; }
+}
+@media (scripting: none) {
+  .form-loading, .trace-cursor, .chart-controls, .case-switch, .share-actions button { display: none; }
 }

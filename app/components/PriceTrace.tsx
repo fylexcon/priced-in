@@ -1,3 +1,4 @@
+import { TraceCursor } from "./TraceCursor";
 import type { ListingEvent } from "@/lib/events";
 import { closeSegments } from "@/lib/trace.mjs";
 
@@ -16,7 +17,7 @@ export function PriceTrace({ event, mini = false }: { event: ListingEvent; mini?
   const max = Math.max(...closes);
   const range = max - min || 1;
   const points = candles.map(({ time, close }) => ({
-    time,
+    time, close,
     x: +((time - detection + span) / (2 * span) * 580).toFixed(2),
     y: +(214 - (close - min) / range * 184).toFixed(2),
   }));
@@ -34,7 +35,7 @@ export function PriceTrace({ event, mini = false }: { event: ListingEvent; mini?
       {/* A permanent ink line keeps the plot legible throughout the animated accent. */}
       {segments.map(({ first, last, path }) => (
         <g key={first.time}>
-          <path d={path} fill="none" stroke="currentColor" strokeOpacity=".55" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <path d={path} fill="none" stroke="currentColor" strokeOpacity={mini ? .85 : .55} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
           <g clipPath={`url(#${id}-sweep)`}>
             <path d={`${path} V240 H${first.x} Z`} fill={`url(#${id})`} />
             <path d={path} fill="none" stroke="currentColor" strokeWidth={mini ? 1.5 : 2.6} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
@@ -49,9 +50,15 @@ export function PriceTrace({ event, mini = false }: { event: ListingEvent; mini?
   return (
     <div className="trace-wrap">
       <div className="trace-grid">
+        <div className="price-axis" aria-hidden="true">
+          {[0, 60, 120, 180, 240].map(y => (
+            <span key={y}>${(min + (214 - y) / 184 * range).toPrecision(3)}</span>
+          ))}
+        </div>
         {chart}
         <span className="trace-end" style={{ left: last.x / 580 * 100 + "%", top: last.y / 240 * 100 + "%" }} />
         <span className="trace-detection"><b>Notice detected</b></span>
+        <TraceCursor closes={points} detection={detection} />
       </div>
       <div className="case-scale"><span>−2h</span><span>−1h</span><span>T</span><span>+1h</span><span>+2h</span></div>
     </div>
