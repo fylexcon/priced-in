@@ -122,7 +122,13 @@ export function Replication({ events, benchmark = {} }: { events: ListingEvent[]
   const adjusted = marketAdjusted(events, benchmark);
   const adjustedInf = pairedInference(adjusted);
   if (adjustedInf.pairs > 0) {
-    byExchange.push({ name: "Both, net of SOL", note: "each return minus SOL's return over the same candles", inf: adjustedInf, total: true });
+    const missing = events.filter((e) => !benchmark[e.slug]).length;
+    byExchange.push({
+      name: "Both, net of SOL",
+      note: `each return minus SOL's over the same candles${missing ? `; ${missing} without SOL candles left out` : ""}`,
+      inf: adjustedInf,
+      total: true,
+    });
   }
   const byOrder: Row[] = [
     { name: "First notice", note: "token not yet listed on the other exchange", inf: pairedInference(firsts) },
