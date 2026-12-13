@@ -1,4 +1,3 @@
-import { MotionRoot } from "@/app/components/MotionRoot";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllEvents, getExclusions, getStats } from "@/lib/events";
@@ -57,6 +56,7 @@ export default function DashboardPage() {
   return (
     <main className="main dashboard" id="main">
       <header className="site-header">
+        <p className="section-label">Solana · Upbit archive</p>
         <h1>Listing events</h1>
         <p className="site-subtitle">
           Compare Solana DEX returns at one-hour cutoffs around Upbit archive detection.
@@ -255,7 +255,6 @@ export default function DashboardPage() {
         </div>
         <FeedbackForm compact />
       </section>
-      <MotionRoot />
     </main>
   );
 }

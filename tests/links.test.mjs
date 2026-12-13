@@ -10,6 +10,8 @@ import { createServer } from "node:net";
 import { crawl } from "../lib/crawl.mjs";
 import { computeStats } from "../lib/snapshot.mjs";
 import { buildHeadline } from "../lib/headline.mjs";
+import { computeExactHourSensitivity } from "../lib/sensitivity.mjs";
+import { computeControls } from "../lib/controls.mjs";
 
 const root = new URL("../", import.meta.url);
 const slugs = readdirSync(new URL("data/events/", root)).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
@@ -97,6 +99,19 @@ test("every internal link, image and stylesheet reachable from the site returns 
   assert.deepEqual(failures, []);
   for (const s of slugs) assert.equal(pages.get(`/e/${s}`), 200, `event page /e/${s} is linked and returns 200`);
   assert.ok(pages.size > slugs.length + 10, `crawled ${pages.size} URLs`);
+});
+
+test("home and methodology serve the exact median and same-pool comparison without scripts", async () => {
+  const read = async path => (await (await fetch(origin + path)).text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>|<!--.*?-->/gi, "");
+  const home = await read("/");
+  const { strict } = computeExactHourSensitivity(events);
+  const { rows, absolute, windows } = computeControls(events);
+  assert.ok(home.match(/<p class="hero-exact">.*?<\/p>/)?.[0].includes(strict.postText));
+  assert.ok(home.match(/<p class="hero-controls">.*?<\/p>/)?.[0].includes(`${absolute.above90} of ${rows.length}`));
+  assert.ok(home.includes('href="/methodology#controls"'));
+  const section = (await read("/methodology")).match(/<section id="controls".*?<\/section>/s)?.[0] ?? "";
+  assert.ok(section.includes(`${windows} earlier hours`));
+  for (const row of rows) assert.ok(section.includes(`href="/e/${row.slug}"`));
 });
 
 test("home advertises absolute social images and serves a 1200x675 headline PNG", async () => {

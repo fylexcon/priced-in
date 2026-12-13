@@ -104,7 +104,7 @@ class ShadingRenderer implements IPrimitivePaneRenderer {
         const left = Math.max(0, Math.min(width, this.xPre));
         const right = Math.max(0, Math.min(width, this.xNotice));
         if (right > left) {
-          context.fillStyle = "rgba(245, 158, 11, 0.10)";
+          context.fillStyle = "rgba(216, 64, 32, 0.10)";
           context.fillRect(left, 0, right - left, height);
         }
       }
@@ -114,7 +114,7 @@ class ShadingRenderer implements IPrimitivePaneRenderer {
         const left = Math.max(0, Math.min(width, this.xNotice));
         const right = Math.max(0, Math.min(width, this.xPost));
         if (right > left) {
-          context.fillStyle = "rgba(45, 212, 143, 0.10)";
+          context.fillStyle = "rgba(32, 74, 234, 0.10)";
           context.fillRect(left, 0, right - left, height);
         }
       }
@@ -140,7 +140,7 @@ class NoticeLineRenderer implements IPrimitivePaneRenderer {
       context.save();
 
       // Vertical dashed line at T
-      context.strokeStyle = "#f59e0b";
+      context.strokeStyle = "#c43214";
       context.lineWidth = 1.5;
       context.setLineDash([4, 4]);
       context.beginPath();
@@ -164,7 +164,7 @@ class NoticeLineRenderer implements IPrimitivePaneRenderer {
       if (pillX + pillW > width - 6) pillX = width - 6 - pillW;
 
       const radius = 4;
-      context.fillStyle = "rgba(245, 158, 11, 0.92)";
+      context.fillStyle = "#c43214";
       context.beginPath();
       context.moveTo(pillX + radius, pillY);
       context.lineTo(pillX + pillW - radius, pillY);
@@ -193,7 +193,7 @@ class NoticeLineRenderer implements IPrimitivePaneRenderer {
       context.closePath();
       context.fill();
 
-      context.fillStyle = "#0b0911";
+      context.fillStyle = "#ffffff";
       context.textBaseline = "middle";
       context.textAlign = "center";
       context.fillText(label, pillX + pillW / 2, pillY + pillH / 2 + 0.5);
@@ -288,6 +288,31 @@ class NoticeOverlayPrimitive implements ISeriesPrimitive<Time> {
   }
 }
 
+// Keep a static plot until the interactive canvas mounts.
+function StaticCandles({ data, notice, symbol }: {
+  data: CandlestickData<UTCTimestamp>[];
+  notice: number;
+  symbol: string;
+}) {
+  const min = Math.min(...data.map(d => d.low));
+  const max = Math.max(...data.map(d => d.high));
+  const y = (value: number) => Math.round(290 - 280 * (value - min) / (max - min || 1));
+  const x = (time: number) => 5 + 990 * (time - data[0].time) / (data[data.length - 1].time - data[0].time || 1);
+  const width = Math.max(1, Math.min(8, x(data[0].time + 300) - 6));
+  return (
+    <svg className="static-candles" viewBox="0 0 1000 300" preserveAspectRatio="none" role="img"
+      aria-label={`${symbol} five-minute candles in USD, low ${min}, high ${max}. Dashed line marks archive detection.`}>
+      {data.map(d => (
+        <g key={d.time} stroke={d.close >= d.open ? "var(--pos)" : "var(--neg)"}>
+          <path d={`M${x(d.time)} ${y(d.high)} V${y(d.low)}`} />
+          <path strokeWidth={width} d={`M${x(d.time)} ${y(d.open)} V${y(d.close)}`} />
+        </g>
+      ))}
+      <path stroke="var(--accent)" strokeWidth="2" strokeDasharray="5" d={`M${x(notice)} 0 V300`} />
+    </svg>
+  );
+}
+
 export function CandleChart({
   candles,
   noticeTimeIso,
@@ -337,32 +362,32 @@ export function CandleChart({
       width: container.clientWidth,
       height: container.clientHeight,
       layout: {
-        background: { type: ColorType.Solid, color: "#15111f" },
-        textColor: "#ada2ba",
+        background: { type: ColorType.Solid, color: "#ffffff" },
+        textColor: "#50617d",
         fontFamily:
           '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
         fontSize: 11,
       },
       grid: {
-        vertLines: { color: "rgba(38, 48, 66, 0.55)" },
-        horzLines: { color: "rgba(38, 48, 66, 0.55)" },
+        vertLines: { color: "#e2e8f4" },
+        horzLines: { color: "#e2e8f4" },
       },
       crosshair: {
         mode: CrosshairMode.Normal,
         vertLine: {
           color: "rgba(148, 163, 184, 0.45)",
-          labelBackgroundColor: "#352747",
+          labelBackgroundColor: "#163874",
         },
         horzLine: {
           color: "rgba(148, 163, 184, 0.45)",
-          labelBackgroundColor: "#352747",
+          labelBackgroundColor: "#163874",
         },
       },
       rightPriceScale: {
-        borderColor: "#302640",
+        borderColor: "#cbd5e7",
       },
       timeScale: {
-        borderColor: "#302640",
+        borderColor: "#cbd5e7",
         timeVisible: true,
         secondsVisible: false,
       },
@@ -373,12 +398,12 @@ export function CandleChart({
     const series: ISeriesApi<"Candlestick"> = chart.addSeries(
       CandlestickSeries,
       {
-        upColor: "#78eeb9",
-        downColor: "#ff8d9f",
-        borderUpColor: "#78eeb9",
-        borderDownColor: "#ff8d9f",
-        wickUpColor: "#78eeb9",
-        wickDownColor: "#ff8d9f",
+        upColor: "#204aea",
+        downColor: "#b22c1a",
+        borderUpColor: "#204aea",
+        borderDownColor: "#b22c1a",
+        wickUpColor: "#204aea",
+        wickDownColor: "#b22c1a",
         priceFormat: getPriceFormat(representativePrice),
       }
     );
@@ -460,6 +485,7 @@ export function CandleChart({
           <button
             type="button"
             className={rangeMode === "full" ? "chart-btn active" : "chart-btn"}
+            aria-pressed={rangeMode === "full"}
             onClick={() => setRangeMode("full")}
           >
             Full window
@@ -467,18 +493,41 @@ export function CandleChart({
           <button
             type="button"
             className={rangeMode === "focus" ? "chart-btn active" : "chart-btn"}
+            aria-pressed={rangeMode === "focus"}
             onClick={() => setRangeMode("focus")}
           >
             Focus &plusmn;3h
           </button>
         </div>
       </div>
-      <div ref={containerRef} className="chart-canvas" />
+      <div className="chart-canvas">
+        <div ref={containerRef} className="interactive-candles" />
+        <StaticCandles data={seriesData} notice={noticeSec} symbol={symbol} />
+      </div>
       <div className="chart-caption">
         Completed 5-minute candles (USD), placed at their UTC opening times.
         T is CryptoListing.ws archive detection time; the candle containing T
         can include trades on both sides.
       </div>
+      <details className="candle-table">
+        <summary>Candle data table ({seriesData.length} five-minute candles)</summary>
+        <div className="candle-table-scroll">
+          <table>
+            <caption className="sr-only">{symbol} five-minute candles in USD by UTC opening time</caption>
+            <thead>
+              <tr><th scope="col">UTC open</th><th scope="col">Open</th><th scope="col">High</th><th scope="col">Low</th><th scope="col">Close</th></tr>
+            </thead>
+            <tbody>
+              {seriesData.map((d) => (
+                <tr key={Number(d.time)}>
+                  <th scope="row">{new Date(Number(d.time) * 1000).toISOString().slice(5, 16).replace("T", " ")}{Number(d.time) <= noticeSec && noticeSec < Number(d.time) + 300 ? " (T)" : ""}</th>
+                  <td>{d.open.toPrecision(6)}</td><td>{d.high.toPrecision(6)}</td><td>{d.low.toPrecision(6)}</td><td>{d.close.toPrecision(6)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
     </section>
   );
 }

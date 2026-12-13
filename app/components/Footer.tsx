@@ -6,7 +6,7 @@ export function CoinGeckoBadge() {
   return (
     <a className="gecko-badge" href={COINGECKO_API_URL} target="_blank" rel="noopener noreferrer">
       <span>Powered by</span>
-      <Image src="/brand/coingecko-logo-white.svg" alt="CoinGecko" width={94} height={21} />
+      <Image loading="eager" src="/brand/coingecko-logo-white.svg" alt="CoinGecko" width={94} height={21} />
     </a>
   );
 }

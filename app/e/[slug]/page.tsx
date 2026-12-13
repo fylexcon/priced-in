@@ -1,4 +1,3 @@
-import { MotionRoot } from "@/app/components/MotionRoot";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -94,6 +93,7 @@ export default async function EventPage({
       </Link>
 
       <header className="detail-header">
+        <p className="section-label">Event file · {event.t.slice(0, 10)}</p>
         <div className="detail-title-row">
           <h1>
             {event.symbol} <span className="detail-name">{event.name}</span>
@@ -326,7 +326,7 @@ export default async function EventPage({
               alt={cardAlt}
               width={1200}
               height={630}
-              loading="lazy"
+              fetchPriority="low"
               className="share-preview-img"
             />
           </a>
@@ -387,7 +387,6 @@ export default async function EventPage({
           </a>
         </div>
       </section>
-      <MotionRoot />
     </main>
   );
 }

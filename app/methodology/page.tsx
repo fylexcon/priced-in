@@ -1,12 +1,12 @@
-import { MotionRoot } from "@/app/components/MotionRoot";
 import type { Metadata } from "next";
 import Link from "next/link";
 import archiveSnapshot from "@/data/snapshot.json";
 import notices from "@/data/notices.upbit.json";
-import { getAllEvents, getExclusions, getStats } from "@/lib/events";
+import { getAllEvents, getExclusions, getStats, type ListingEvent } from "@/lib/events";
 import { formatSignedPercent, formatUsd } from "@/lib/format";
 import { buildHeadline } from "@/lib/headline.mjs";
 import { computeExactHourSensitivity } from "@/lib/sensitivity.mjs";
+import { computeControls, MIN_CONTROLS } from "@/lib/controls.mjs";
 import { COINGECKO_ENDPOINTS, REPO_URL } from "@/lib/site";
 import { CoinGeckoBadge } from "../components/Footer";
 import { BuildLine, NewSinceLine, PendingList, getDatasetStatus, scheduleTime } from "../components/DatasetStatus";
@@ -39,6 +39,74 @@ const CHANGELOG: { date: string; items: string[] }[] = [
     ],
   },
 ];
+
+const rankText = (value: number) => `${Number(value.toFixed(1))}%`;
+
+function ControlComparison({ events }: { events: ListingEvent[] }) {
+  const { rows, excluded, absolute, signed, windows, medianAbsoluteControl, medianAbsoluteAfter } = computeControls(events);
+  const unpaired = events.filter(e => e.returns.pre_1h == null && rows.some(row => row.slug === e.slug));
+  const largestCount = Math.max(...rows.map(row => row.count));
+  return (
+    <section id="controls" className="doc-section">
+      <h2>Is this just normal volatility?</h2>
+      {rows.length > 0 && (
+        <>
+          <p>
+            The median move was <strong>{medianAbsoluteControl?.toFixed(2)}%</strong> across {windows} earlier hours
+            and <strong>{medianAbsoluteAfter?.toFixed(2)}%</strong> across {rows.length} listings in the hour after detection.
+            We count rises and falls by size and compare each listing only with its own pool.
+          </p>
+          <p>
+            By size, <strong>{absolute.above90} of {rows.length}</strong> moves exceeded their pool’s 90th percentile
+            and <strong>{absolute.above95} of {rows.length}</strong> exceeded its 95th. For signed returns, the counts
+            were {signed.above90} of {rows.length} and {signed.above95} of {rows.length}, respectively.
+          </p>
+          <table className="control-ranks">
+            <caption>
+              Ranks show the share of earlier hours with a lower signed return or a smaller absolute move.
+              Each mark represents one control hour. Blue marks show smaller moves.
+            </caption>
+            <thead>
+              <tr><th scope="col">Pool</th><th scope="col">Hours</th><th scope="col">1h after</th><th scope="col">Signed</th><th scope="col">Size</th></tr>
+            </thead>
+            <tbody>
+              {rows.map(row => (
+                <tr key={row.slug}>
+                  <th scope="row"><Link href={`/e/${row.slug}`}>{row.symbol}</Link></th>
+                  <td>{row.count}</td>
+                  <td>{formatSignedPercent(row.after)}</td>
+                  <td>{rankText(row.signed.percentile)}</td>
+                  <td>
+                    <div className="control-size">
+                      <span aria-hidden="true" style={{ width: `${100 * row.count / largestCount}%` }}>
+                        {Array.from({ length: row.count }, (_, i) => <i key={i} className={i < row.absolute.below ? "smaller" : ""} />)}
+                      </span>
+                      {rankText(row.absolute.percentile)}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+      <p>
+        We step back from T − 2h in non-overlapping one-hour intervals, using the stored five-minute candles.
+        Both closes must meet the same 30-minute age limit as the headline. We skip gaps and require at least {MIN_CONTROLS} valid
+        hours and a return after detection. A return before detection isn’t required.
+        {unpaired.length > 0 && ` That adds ${unpaired.map(e => e.symbol).join(", ")} to the comparison.`}
+      </p>
+      {excluded.length > 0 && (
+        <p>We excluded {excluded.map(e => `${e.symbol} (${e.count} hours, ${e.reason})`).join(", ")}.</p>
+      )}
+      <p>
+        We use nearest-rank percentiles and count only strict exceedances. With fewer than 20 hours, the 95th percentile
+        is the largest observation. These short histories can include other news. This small sample cannot establish
+        that the notices caused the moves.
+      </p>
+    </section>
+  );
+}
 
 export default function MethodologyPage() {
   const events = getAllEvents();
@@ -77,17 +145,19 @@ export default function MethodologyPage() {
         <div><dt>Cutoff</dt><dd>A fixed offset from T where a return is read: 24h and 1h before, 1h and 6h after. We use the latest five-minute candle that closed by each cutoff, so the actual span can differ slightly (see <a href="#returns">Returns</a>).</dd></div>
       </dl>
 
+      <div className="doc-body">
       <nav className="doc-toc" aria-label="On this page">
         <a href="#reference-time">Reference time</a>
         <a href="#selection">Event and pool selection</a>
         <a href="#returns">Returns</a>
         <a href="#sensitivity">60-minute sensitivity check</a>
+        <a href="#controls">Normal volatility</a>
         <a href="#buys">Onchain buys</a>
         <a href="#limits">Limits</a>
         <a href="#data-sources">Data sources</a>
         <a href="#status">Status &amp; changelog</a>
       </nav>
-
+      <div className="doc-article">
       <section id="reference-time" className="doc-section">
         <h2>Reference time (T)</h2>
         <p>
@@ -130,6 +200,7 @@ export default function MethodologyPage() {
           <li>Closes can be up to 30 minutes old at T and the other cutoffs, except at 24h where we allow three hours. Older or missing prices yield <code>n/a</code>.</li>
           <li>Each event shows the baseline age and actual close times. For <Link href="/e/sanc-upbit-2026-11-13">Sanctum</Link>, the baseline closed 10m 01s before T, so the one-hour cutoffs give spans of 55 minutes before and 70 minutes after (see the <a href="#sensitivity">exact 60-minute sensitivity check</a> below).</li>
           <li>The headline medians use the same {stats.comparableCount} events with returns at both one-hour cutoffs.</li>
+          <li>We round each return to two decimal places before taking the median, then display the median to two decimal places.</li>
         </ul>
       </section>
 
@@ -159,30 +230,30 @@ export default function MethodologyPage() {
             <tbody>
               <tr>
                 <td>Default 1h cutoffs (up to 30m stale)</td>
-                <td className="num">{headline.pairs}</td>
-                <td className="num">{headline.after} of {headline.pairs}</td>
-                <td className="num">{headline.before}{headlineBeforeSymbols.length ? ` (${headlineBeforeSymbols.join(", ")})` : ""}</td>
-                <td className="num">{headline.preText}</td>
-                <td className="num">{headline.postText}</td>
-                <td className="num">—</td>
+                <td className="num" data-label="Paired">{headline.pairs}</td>
+                <td className="num" data-label="More after">{headline.after} of {headline.pairs}</td>
+                <td className="num" data-label="More before">{headline.before}{headlineBeforeSymbols.length ? ` (${headlineBeforeSymbols.join(", ")})` : ""}</td>
+                <td className="num" data-label="Median before">{headline.preText}</td>
+                <td className="num" data-label="Median after">{headline.postText}</td>
+                <td className="num" data-label="Flipped">—</td>
               </tr>
               <tr>
                 <td>Exact 60m around the last 5-min boundary ≤ T</td>
-                <td className="num">{strict60.pairs}</td>
-                <td className="num">{strict60.after} of {strict60.pairs}</td>
-                <td className="num">{strict60.before}{strict60.beforeSymbols.length ? ` (${strict60.beforeSymbols.join(", ")})` : ""}</td>
-                <td className="num">{strict60.preText}</td>
-                <td className="num">{strict60.postText}</td>
-                <td className="num">{strict60.flipped.length === 0 ? "0 (none)" : `${strict60.flipped.length} (${strict60.flipped.map((f) => f.symbol).join(", ")})`}</td>
+                <td className="num" data-label="Paired">{strict60.pairs}</td>
+                <td className="num" data-label="More after">{strict60.after} of {strict60.pairs}</td>
+                <td className="num" data-label="More before">{strict60.before}{strict60.beforeSymbols.length ? ` (${strict60.beforeSymbols.join(", ")})` : ""}</td>
+                <td className="num" data-label="Median before">{strict60.preText}</td>
+                <td className="num" data-label="Median after">{strict60.postText}</td>
+                <td className="num" data-label="Flipped">{strict60.flipped.length === 0 ? "0 (none)" : `${strict60.flipped.length} (${strict60.flipped.map((f) => f.symbol).join(", ")})`}</td>
               </tr>
               <tr>
                 <td>Exact ±60m from baseline close</td>
-                <td className="num">{base60.pairs}</td>
-                <td className="num">{base60.after} of {base60.pairs}</td>
-                <td className="num">{base60.before}{base60.beforeSymbols.length ? ` (${base60.beforeSymbols.join(", ")})` : ""}</td>
-                <td className="num">{base60.preText}</td>
-                <td className="num">{base60.postText}</td>
-                <td className="num">{base60.flipped.length === 0 ? "0 (none)" : `${base60.flipped.length} (${base60.flipped.map((f) => f.symbol).join(", ")})`}</td>
+                <td className="num" data-label="Paired">{base60.pairs}</td>
+                <td className="num" data-label="More after">{base60.after} of {base60.pairs}</td>
+                <td className="num" data-label="More before">{base60.before}{base60.beforeSymbols.length ? ` (${base60.beforeSymbols.join(", ")})` : ""}</td>
+                <td className="num" data-label="Median before">{base60.preText}</td>
+                <td className="num" data-label="Median after">{base60.postText}</td>
+                <td className="num" data-label="Flipped">{base60.flipped.length === 0 ? "0 (none)" : `${base60.flipped.length} (${base60.flipped.map((f) => f.symbol).join(", ")})`}</td>
               </tr>
             </tbody>
           </table>
@@ -250,6 +321,8 @@ export default function MethodologyPage() {
         </ul>
       </section>
 
+      <ControlComparison events={events} />
+
       <section id="buys" className="doc-section">
         <h2>Onchain buys</h2>
         <ul>
@@ -311,7 +384,8 @@ export default function MethodologyPage() {
         ))}
         {REPO_URL && <p>Full history and the pipeline code are on <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub</a>.</p>}
       </section>
-      <MotionRoot />
+      </div>
+      </div>
     </main>
   );
 }
