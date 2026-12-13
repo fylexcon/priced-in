@@ -10,8 +10,10 @@ The figures and demo below describe the first release on 10 December 2026. The s
 
 | Landing | App |
 |---|---|
-| [![Priced In landing page with the paired medians](docs/images/landing.png)](https://pricedin-app.vercel.app) | [![Listing events table sorted by 1h After](docs/images/app.png)](https://pricedin-app.vercel.app/app) |
-| Medians at one-hour cutoffs of +0.17% before and +24.60% after | 15 eligible Upbit listings, sorted by 1h After |
+| [![Priced In landing page with the paired medians](docs/images/landing.png)](https://pricedin-app.vercel.app) | [![Listing events table, newest first](docs/images/app.png)](https://pricedin-app.vercel.app/app) |
+| Medians at one-hour cutoffs of +0.17% before and +24.60% after | 15 eligible Upbit listings, newest first |
+
+<p align="center"><a href="https://pricedin-app.vercel.app"><img src="docs/images/landing-phone.png" alt="Priced In landing page at phone width" width="300"></a><br><sub>Landing page at phone width</sub></p>
 
 [Research on centralized exchanges](research/priced-in-report.md#1-is-the-problem-real) finds that prices can move before trading starts. For tokens already trading on Solana DEXs, we can also see how much they moved before the listing notice reached the archive.
 
