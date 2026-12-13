@@ -992,7 +992,7 @@ body {
 .interactive-candles:not(:empty) + .static-candles { display: none; }
 
 /* Section artwork: drawn from the study's own data (app/components/Art.tsx) */
-.art { display: block; width: 100%; height: auto; overflow: visible; }
+.art { display: block; width: 100%; max-width: 100%; height: auto; overflow: hidden; }
 .art-axis { stroke: var(--border-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .art-tide { margin: 0; padding-block: 26px 8px; border-bottom: 1px solid var(--border); }
 .art-tide svg { height: clamp(90px, 12vw, 140px); }
@@ -1035,3 +1035,4 @@ body {
   .art-beads { height: 12px; }
 }
 .landing-section .weave-figure svg.art-weave { width: min(100%, 220px); max-width: 220px; margin-inline: auto; }
+.landing, .site-footer { overflow-x: clip; }
