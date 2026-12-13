@@ -10,6 +10,7 @@ import { formatSignedPercent, formatUsd } from "@/lib/format";
 import { buildHeadline } from "@/lib/headline.mjs";
 import { computeExactHourSensitivity } from "@/lib/sensitivity.mjs";
 import { computeControls, MIN_CONTROLS } from "@/lib/controls.mjs";
+import { leadIn } from "@/lib/path.mjs";
 import { COINGECKO_ENDPOINTS, REPO_URL } from "@/lib/site";
 import { CoinGeckoBadge } from "../components/Footer";
 import { BuildLine, NewSinceLine, PendingList, getDatasetStatus, scheduleTime } from "../components/DatasetStatus";
@@ -30,6 +31,7 @@ const CHANGELOG: { date: string; items: string[] }[] = [
       "Returns net of SOL's own move, from five-minute SOL/USDC pool candles over each event's cutoffs.",
       "Exact test of the hours before and after detection against each pool's own earlier hourly moves.",
       "Median price path from two hours before to two hours after detection, with a bootstrap band that resamples whole events.",
+      "Check on detection lag: how much each Upbit price moved in the 15 minutes before archive detection.",
       "Incremental rebuild (npm run update): adds new archive notices, keeps every published event and exclusion unchanged, and lists notices under 12 hours old as pending.",
       "GitHub Actions rebuild workflow added; the status line reports whether the current snapshot came from a scheduled rebuild or a manual build.",
     ],
@@ -116,10 +118,20 @@ function ControlComparison({ events }: { events: ListingEvent[] }) {
   );
 }
 
+const LEAD_QUIET_PCT = 1.5;
+
 export default function MethodologyPage() {
   // The headline analysis is the Upbit study; Bithumb is reported separately in #inference.
   const events = getPrimaryEvents();
   const allEvents = getAllEvents();
+  const priorAll = priorListings(allEvents);
+  const lead = leadIn(events);
+  const leadQuiet = lead.filter((r) => Math.abs(r.into) < LEAD_QUIET_PCT);
+  const leadLoud = lead.filter((r) => Math.abs(r.into) >= LEAD_QUIET_PCT);
+  const leadNextMedian = (() => {
+    const v = lead.map((r) => r.next).sort((a, b) => a - b);
+    return v.length ? (v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2) : null;
+  })();
   const noticeCounts = getNoticeCounts();
   const noticeTotal = Object.values(noticeCounts).reduce((a, b) => a + b, 0);
   const upbitInf = pairedInference(events);
@@ -194,6 +206,29 @@ export default function MethodologyPage() {
           archive detected the Upbit notice. It is not an exchange-signed publish time, which isn&apos;t available.
           Upbit may have published slightly earlier, so &ldquo;before T&rdquo; can include a short period after
           publication.
+        </p>
+        <p>
+          A late detection would show in the data: the listing jump would already be in the closes before T. In{" "}
+          <strong>{leadQuiet.length} of {lead.length}</strong> Upbit events with candles, the price moved less than{" "}
+          {LEAD_QUIET_PCT}% in the 15 minutes before T, while the median first five-minute close after T was{" "}
+          <strong>{formatSignedPercent(leadNextMedian)}</strong>.
+          {leadLoud.length > 0 && (
+            <>
+              {" "}The {leadLoud.length === 1 ? "exception" : "exceptions"}:{" "}
+              {leadLoud.map((r, i) => {
+                const p = priorAll.get(r.slug);
+                const gap = p ? Math.round((Date.parse(allEvents.find((e) => e.slug === r.slug)!.t) - Date.parse(p.t)) / 60000) : null;
+                return (
+                  <span key={r.slug}>
+                    {i ? ", " : ""}<Link href={`/e/${r.slug}`}>{r.symbol}</Link> ({formatSignedPercent(r.into)}
+                    {p && gap != null ? `, listed by ${p.exchange || "Upbit"} ${gap} minutes earlier` : ""})
+                  </span>
+                );
+              })}.
+            </>
+          )}{" "}
+          So in the typical event any delay between publication and detection fits inside the five-minute candle
+          that contains T. A delay of a few minutes can&apos;t be ruled out, and that candle mixes trades from both sides.
         </p>
       </section>
 
