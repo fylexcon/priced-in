@@ -8,6 +8,7 @@ import { formatSignedPercent, formatUsd } from "@/lib/format";
 import { CasePicker } from "./components/CasePicker";
 import { getEventCardPath, describeBaselineCandle, buildXIntentUrl, resolveSiteOrigin } from "@/lib/share.mjs";
 import { buildHeadline } from "@/lib/headline.mjs";
+import { computeExactHourSensitivity } from "@/lib/sensitivity.mjs";
 import { CoinGeckoBadge } from "./components/Footer";
 import { FeedbackForm } from "./components/FeedbackForm";
 import { SubscribeForm } from "./components/SubscribeForm";
@@ -95,6 +96,7 @@ export default function HomePage() {
   const baseline = featured ? describeBaselineCandle(featured) : null;
   const dataset = getDatasetStatus();
   const headline = buildHeadline(events);
+  const sensitivity = computeExactHourSensitivity(events).strict;
   const summaryShareUrl = buildXIntentUrl(headline.shareText, `${resolveSiteOrigin()}/`);
 
   return (
@@ -104,6 +106,15 @@ export default function HomePage() {
           <span className="study-kicker">Solana · Upbit listing study</span>
           <h1>Was it already<br /> <em>priced in?</em></h1>
           <p>Did Solana prices move before the news? Compare returns at one-hour cutoffs around the time the archive detected each Upbit notice.</p>
+          {headline.pairs > 0 && (
+            <p className="hero-finding">
+              <strong>{headline.after} of {headline.pairs}</strong> listings moved more after archive detection than before.
+              <span className="hero-finding-note">
+                Exact 60-minute check: {sensitivity.after} of {sensitivity.pairs} still do, {sensitivity.flipped.length} flip.{" "}
+                <Link href="/methodology#sensitivity">How we checked</Link>
+              </span>
+            </p>
+          )}
           <div className="hero-ctas">
             <Link href="/app" className="primary-link">Explore {stats.count} events <span aria-hidden="true">→</span></Link>
             <Link href="/methodology" className="secondary-link">Read the methodology</Link>
