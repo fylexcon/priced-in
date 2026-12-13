@@ -51,6 +51,10 @@ Because the default one-hour cutoffs allow completed five-minute candles up to 3
 - **Strict exact 60m around `T` (10 of 12):** requires the immediate completed 5-minute candle at the 5-minute boundary at or before `T`, `T-1h` and `T+1h` (zero stale fallback candles). **SANC** (default 55m/70m) and **MPLX** (default 65m/60m) drop out because a cutoff fell on a 5-minute gap; **BMT** was already unpaired.
 - **Baseline-centered exact ±60m (11 of 13):** keeps each event's baseline close and requires exact candles 60m before and 60m after it. **SANC** recomputes on exact 60m spans (`01:15 → 02:15 → 03:15 UTC`) to **-0.04%** before and **+139.29%** after (still overwhelmingly more after); only **MPLX** lacks an exact 60m-before candle.
 
+### Is this just normal volatility?
+
+For each listing, [the control calculation](lib/controls.mjs) steps back from `T−2h` in non-overlapping hours, using the same five-minute closes and 30-minute age limit as the headline. All 15 pools had a return after detection and at least 10 usable controls (12–24 each, 330 total). BMT qualifies here because the comparison needs no return at `T−1h`. The median absolute move was **0.63%** across control hours and **15.14%** after detection. By size, **15 of 15** moves exceeded their pool’s nearest-rank 90th percentile and **14 of 15** exceeded its 95th. For signed returns the counts were **14 of 15** and **13 of 15**. The [per-pool ranks](https://pricedin-app.vercel.app/methodology#controls) describe a small sample with short histories that may include other news. They cannot establish causation.
+
 ## Events CSV
 
 [Download events.csv](https://pricedin-app.vercel.app/events.csv) for one row per eligible listing. Blank cells mean unavailable data. Return values are percentages, so 3.27 means 3.27%.

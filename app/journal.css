@@ -89,6 +89,8 @@ h1, h2, .section-head h2, .method-card h2, .links-card h2 {
 .hero-metrics div + div dd, .featured-returns div + div dd { color: var(--blue); }
 .hero-exact { margin: -10px 0 22px; font-size: .9rem; color: var(--muted); }
 .hero-exact strong { color: var(--blue); font-variant-numeric: tabular-nums; }
+.hero-controls { margin: -8px 0 22px; max-width: 52ch; font-size: .9rem; line-height: 1.5; color: var(--text-soft); }
+.hero-controls a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Chart plate */
 .hero-example {
@@ -228,6 +230,7 @@ h1, h2, .section-head h2, .method-card h2, .links-card h2 {
   .landing-hero { grid-template-columns: 1fr; gap: 34px; }
   .hero-copy h1 { font-size: clamp(3.35rem, 11vw, 5.5rem); }
   .hero-copy { text-align: center; }
+  .hero-controls { margin-inline: auto; }
   .hero-finding { margin-inline: auto; font-size: 1.12rem; max-width: 44ch; }
   .hero-metrics, .hero-ctas, .study-kicker { justify-content: center; }
   .hero-metrics dd { font-size: 2.5rem; }
@@ -255,6 +258,7 @@ h1, h2, .section-head h2, .method-card h2, .links-card h2 {
   .hero-finding { margin: 0; font-size: 1.02rem; }
   .hero-metrics { margin: 22px 0; }
   .hero-exact { font-size: .82rem; }
+  .hero-controls { margin-inline: 0; font-size: .85rem; }
   .hero-metrics dd { font-size: clamp(1.8rem, 8.65vw, 2.5rem); }
   .hero-metrics dt, .case-pair { font-size: .72rem; }
   .primary-link { font-size: .87rem; padding: 10px 14px; gap: 12px; }
@@ -376,6 +380,16 @@ h1, h2, .section-head h2, .method-card h2, .links-card h2 {
 .doc-section li::marker { color: var(--link); }
 .doc-table { overflow-wrap: normal; }
 .doc-table td:not(.num), .doc-table th:not(.num) { white-space: normal; }
+.control-ranks { margin-block: 20px; border-block: 1px solid var(--border-strong); font: .86rem/1.5 var(--mono); }
+.control-ranks caption { text-align: left; margin-bottom: 12px; color: var(--muted); font: .88rem/1.5 var(--font-inter), sans-serif; }
+.control-ranks :is(td, th) { text-align: right; padding: 6px 12px; }
+.control-ranks th:first-child { text-align: left; }
+.control-ranks tbody th { font-size: inherit; background: transparent; letter-spacing: 0; }
+.control-ranks th:last-child { width: 45%; }
+.control-size { display: grid; grid-template-columns: 1fr 6ch; align-items: center; gap: 12px; }
+.control-size span { display: flex; height: .8em; }
+.control-size i { flex: 1; background: var(--border-strong); border-right: 3px solid var(--bg); }
+.control-size .smaller { background: var(--blue); }
 .status-list dd { min-width: 0; }
 @media (max-width: 1000px) {
   .table-scroll-hint { display: block; }
@@ -394,6 +408,11 @@ h1, h2, .section-head h2, .method-card h2, .links-card h2 {
   .doc-lead { font-size: 1rem; }
   .glossary { padding: 4px 16px; margin-bottom: 26px; }
   .doc-section { padding-block: 24px; }
+  .control-ranks { font-size: .74rem; }
+  .control-ranks :is(td, th) { padding: 7px 3px; }
+  .control-ranks thead th { font-size: .65rem; letter-spacing: 0; }
+  .control-size { gap: 4px; grid-template-columns: 1fr 5ch; }
+  .control-size i { border-right-width: 1px; }
   .doc-section .landing-section-head { gap: 6px; margin-bottom: 16px; }
   .event-page .detail-name { display: block; margin-block: 4px; }
   .event-page .detail-meta .mono-inline { display: block; }

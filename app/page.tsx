@@ -8,6 +8,7 @@ import { CasePicker } from "./components/CasePicker";
 import { getEventCardPath, describeBaselineCandle, buildXIntentUrl, resolveSiteOrigin } from "@/lib/share.mjs";
 import { buildHeadline } from "@/lib/headline.mjs";
 import { computeExactHourSensitivity } from "@/lib/sensitivity.mjs";
+import { computeControls } from "@/lib/controls.mjs";
 import { FeedbackForm } from "./components/FeedbackForm";
 import { SubscribeForm } from "./components/SubscribeForm";
 import { DatasetStatusStrip, getDatasetStatus, scheduleTime } from "./components/DatasetStatus";
@@ -60,6 +61,7 @@ export default function HomePage() {
   const dataset = getDatasetStatus();
   const headline = buildHeadline(events);
   const sensitivity = computeExactHourSensitivity(events).strict;
+  const controls = computeControls(events);
   const exactMedian = sensitivity.pairs ? `Exact 60-minute median after (${sensitivity.pairs} pairs) ${sensitivity.postText}.` : "";
   const summaryShareUrl = buildXIntentUrl([headline.shareText, exactMedian].filter(Boolean).join(" "), `${resolveSiteOrigin()}/`);
 
@@ -81,6 +83,11 @@ export default function HomePage() {
           {sensitivity.pairs > 0 && (
             <p className="hero-exact">
               Exact 60m median after <strong>{sensitivity.postText}</strong> · {sensitivity.pairs} pairs
+            </p>
+          )}
+          {controls.rows.length > 0 && (
+            <p className="hero-controls">
+              In <strong>{controls.absolute.above90} of {controls.rows.length}</strong> pools, the move after detection was larger than at least 90% of <Link href="/methodology#controls">earlier hourly moves</Link>.
             </p>
           )}
           <div className="hero-ctas">

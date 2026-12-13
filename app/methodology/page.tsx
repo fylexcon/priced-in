@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import archiveSnapshot from "@/data/snapshot.json";
 import notices from "@/data/notices.upbit.json";
-import { getAllEvents, getExclusions, getStats } from "@/lib/events";
+import { getAllEvents, getExclusions, getStats, type ListingEvent } from "@/lib/events";
 import { formatSignedPercent, formatUsd } from "@/lib/format";
 import { buildHeadline } from "@/lib/headline.mjs";
 import { computeExactHourSensitivity } from "@/lib/sensitivity.mjs";
+import { computeControls, MIN_CONTROLS } from "@/lib/controls.mjs";
 import { COINGECKO_ENDPOINTS, REPO_URL } from "@/lib/site";
 import { CoinGeckoBadge } from "../components/Footer";
 import { BuildLine, NewSinceLine, PendingList, getDatasetStatus, scheduleTime } from "../components/DatasetStatus";
@@ -38,6 +39,74 @@ const CHANGELOG: { date: string; items: string[] }[] = [
     ],
   },
 ];
+
+const rankText = (value: number) => `${Number(value.toFixed(1))}%`;
+
+function ControlComparison({ events }: { events: ListingEvent[] }) {
+  const { rows, excluded, absolute, signed, windows, medianAbsoluteControl, medianAbsoluteAfter } = computeControls(events);
+  const unpaired = events.filter(e => e.returns.pre_1h == null && rows.some(row => row.slug === e.slug));
+  const largestCount = Math.max(...rows.map(row => row.count));
+  return (
+    <section id="controls" className="doc-section">
+      <h2>Is this just normal volatility?</h2>
+      {rows.length > 0 && (
+        <>
+          <p>
+            The median move was <strong>{medianAbsoluteControl?.toFixed(2)}%</strong> across {windows} earlier hours
+            and <strong>{medianAbsoluteAfter?.toFixed(2)}%</strong> across {rows.length} listings in the hour after detection.
+            We count rises and falls by size and compare each listing only with its own pool.
+          </p>
+          <p>
+            By size, <strong>{absolute.above90} of {rows.length}</strong> moves exceeded their pool’s 90th percentile
+            and <strong>{absolute.above95} of {rows.length}</strong> exceeded its 95th. For signed returns, the counts
+            were {signed.above90} of {rows.length} and {signed.above95} of {rows.length}, respectively.
+          </p>
+          <table className="control-ranks">
+            <caption>
+              Ranks show the share of earlier hours with a lower signed return or a smaller absolute move.
+              Each mark represents one control hour. Blue marks show smaller moves.
+            </caption>
+            <thead>
+              <tr><th scope="col">Pool</th><th scope="col">Hours</th><th scope="col">1h after</th><th scope="col">Signed</th><th scope="col">Size</th></tr>
+            </thead>
+            <tbody>
+              {rows.map(row => (
+                <tr key={row.slug}>
+                  <th scope="row"><Link href={`/e/${row.slug}`}>{row.symbol}</Link></th>
+                  <td>{row.count}</td>
+                  <td>{formatSignedPercent(row.after)}</td>
+                  <td>{rankText(row.signed.percentile)}</td>
+                  <td>
+                    <div className="control-size">
+                      <span aria-hidden="true" style={{ width: `${100 * row.count / largestCount}%` }}>
+                        {Array.from({ length: row.count }, (_, i) => <i key={i} className={i < row.absolute.below ? "smaller" : ""} />)}
+                      </span>
+                      {rankText(row.absolute.percentile)}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+      <p>
+        We step back from T − 2h in non-overlapping one-hour intervals, using the stored five-minute candles.
+        Both closes must meet the same 30-minute age limit as the headline. We skip gaps and require at least {MIN_CONTROLS} valid
+        hours and a return after detection. A return before detection isn’t required.
+        {unpaired.length > 0 && ` That adds ${unpaired.map(e => e.symbol).join(", ")} to the comparison.`}
+      </p>
+      {excluded.length > 0 && (
+        <p>We excluded {excluded.map(e => `${e.symbol} (${e.count} hours, ${e.reason})`).join(", ")}.</p>
+      )}
+      <p>
+        We use nearest-rank percentiles and count only strict exceedances. With fewer than 20 hours, the 95th percentile
+        is the largest observation. These short histories can include other news. This small sample cannot establish
+        that the notices caused the moves.
+      </p>
+    </section>
+  );
+}
 
 export default function MethodologyPage() {
   const events = getAllEvents();
@@ -82,6 +151,7 @@ export default function MethodologyPage() {
         <a href="#selection">Event and pool selection</a>
         <a href="#returns">Returns</a>
         <a href="#sensitivity">60-minute sensitivity check</a>
+        <a href="#controls">Normal volatility</a>
         <a href="#buys">Onchain buys</a>
         <a href="#limits">Limits</a>
         <a href="#data-sources">Data sources</a>
@@ -250,6 +320,8 @@ export default function MethodologyPage() {
           </li>
         </ul>
       </section>
+
+      <ControlComparison events={events} />
 
       <section id="buys" className="doc-section">
         <h2>Onchain buys</h2>
