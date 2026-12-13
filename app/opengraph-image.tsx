@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { getAllEvents, getExclusions, getStats } from "@/lib/events";
+import { getPrimaryEvents, getExclusions, getStats } from "@/lib/events";
 import {
   formatSignedPercent,
   formatUsd,
@@ -23,7 +23,7 @@ function toneColor(value: number | null | undefined): string {
 }
 
 export default function HomeOpengraphImage() {
-  const events = getAllEvents();
+  const events = getPrimaryEvents();
   const stats = getStats(events);
   const exclusions = getExclusions();
 
@@ -131,7 +131,7 @@ export default function HomeOpengraphImage() {
           </div>
           <div style={{ display: "flex", fontSize: 18, color: "#50617d" }}>
             Archived Upbit spot notices ({stats.count} kept,{" "}
-            {exclusions.excluded.length} excluded with reasons) · 5-minute
+            {exclusions.excluded.filter((x) => !(x as { exchange?: string }).exchange).length} excluded with reasons) · 5-minute
             Solana DEX candles &amp; onchain swaps.
           </div>
         </div>

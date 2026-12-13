@@ -1,8 +1,8 @@
 import { PriceTrace } from "./components/PriceTrace";
 import Link from "next/link";
 import type { Metadata } from "next";
-import archiveSnapshot from "@/data/snapshot.json";
-import { getAllEvents, getExclusions, getStats, type ListingEvent } from "@/lib/events";
+import { getAllEvents, getExclusions, getNoticeCounts, getPrimaryEvents, getStats, type ListingEvent } from "@/lib/events";
+import { Replication } from "./components/Replication";
 import { formatSignedPercent, formatUsd, formatUtcTimestampWithSeconds } from "@/lib/format";
 import { CasePicker } from "./components/CasePicker";
 import { getEventCardPath, describeBaselineCandle, buildXIntentUrl, resolveSiteOrigin } from "@/lib/share.mjs";
@@ -39,8 +39,14 @@ function ExampleClose({ event, cutoff }: { event?: ListingEvent; cutoff: "pre_1h
 }
 
 export default function HomePage() {
-  const events = getAllEvents();
+  // The hero, headline and share cards stay on the primary (Upbit) study; other exchanges are shown as a replication.
+  const events = getPrimaryEvents();
+  const allEvents = getAllEvents();
   const stats = getStats(events);
+  const allStats = getStats(allEvents);
+  const noticeCounts = getNoticeCounts();
+  const noticeTotal = Object.values(noticeCounts).reduce((a, b) => a + b, 0);
+  const exchangeNames = Object.keys(noticeCounts);
   const exclusions = getExclusions();
   const featured = events.find((event) => event.slug === "sanc-upbit-2026-11-13");
 
@@ -92,7 +98,7 @@ export default function HomePage() {
             </p>
           )}
           <div className="hero-ctas">
-            <Link href="/app" className="primary-link">Explore {stats.count} events <span aria-hidden="true">→</span></Link>
+            <Link href="/app" className="primary-link">Explore {allStats.count} events <span aria-hidden="true">→</span></Link>
             <Link href="/methodology" className="secondary-link">Methodology <span aria-hidden="true">↗</span></Link>
           </div>
         </div>
@@ -108,11 +114,12 @@ export default function HomePage() {
           <Link href="/methodology#sensitivity">How we checked <span aria-hidden="true">→</span></Link>
         </div>
       )}
+      <Replication events={allEvents} />
       <TideBand events={events} />
       <section className="case-files" aria-label="Selected event files">
         <div className="landing-section-head">
           <h2>Event files</h2>
-          <Link href="/app">All {stats.count} events →</Link>
+          <Link href="/app">All {allStats.count} events →</Link>
         </div>
         <div className="files">
           {cases.map(event => (
@@ -125,11 +132,12 @@ export default function HomePage() {
           ))}
         </div>
       </section>
-      <NoticeField notices={archiveSnapshot.notice_count} eligible={stats.count} paired={stats.comparableCount} />
+      <NoticeField notices={noticeTotal} eligible={allStats.count} paired={allStats.comparableCount} />
       <dl className="archive-strip" aria-label="Current dataset snapshot">
-        <div><dt>Archived notices</dt><dd>{archiveSnapshot.notice_count}</dd></div>
-        <div><dt>Eligible events</dt><dd>{stats.count}</dd></div>
-        <div><dt>Paired events</dt><dd>{stats.comparableCount}</dd></div>
+        <div><dt>Archived notices</dt><dd>{noticeTotal}</dd></div>
+        <div><dt>Eligible events</dt><dd>{allStats.count}</dd></div>
+        <div><dt>Paired events</dt><dd>{allStats.comparableCount}</dd></div>
+        {exchangeNames.length > 1 && <div><dt>Exchanges</dt><dd>{exchangeNames.length}</dd></div>}
       </dl>
       <DatasetStatusStrip />
       <section className="landing-section" id="how-it-works">
@@ -188,10 +196,10 @@ export default function HomePage() {
         </section>
       )}
       <section className="landing-section" id="data">
-        <div className="landing-section-head"><h2>Study data</h2><a className="primary-link" href="/events.csv" download>Download {stats.count} events · CSV ↓</a></div>
+        <div className="landing-section-head"><h2>Study data</h2><a className="primary-link" href="/events.csv" download>Download {allStats.count} events · CSV ↓</a></div>
         <p>Each row includes the mint, pool, detection time, returns, buys, baseline close, actual candle spans, paired eligibility and the archived notice link. Empty cells mean missing data.</p>
         <figure className="weave-figure">
-          <DataWeave events={events} />
+          <DataWeave events={allEvents} />
           <figcaption>Every event is a row and every returns or trades field a cell. Hollow cells are the empty cells in the CSV.</figcaption>
         </figure>
         <div className="summary-share">
@@ -221,12 +229,12 @@ export default function HomePage() {
         <details><summary>Where does the data come from?</summary><p>Notice times come from the CryptoListing.ws archive. Token matching, pools, price candles and historical trades come from the CoinGecko API. Selected transactions are re-checked on Solana mainnet. Each event is computed once at build time and committed with the site; pages make no live calls. See <Link href="/methodology#data-sources">data sources</Link>.</p></details>
         <details><summary>What does archive detection mean?</summary><p>T is the timestamp when CryptoListing.ws detected the Upbit spot listing notice in its archive. The exchange’s signed publish timestamp is unavailable.</p></details>
         <details><summary>How are the returns calculated?</summary><p>We use the latest completed five-minute candle at each cutoff and at detection (T). Closes can be up to 30 minutes old at the one-hour cutoffs and three hours old at the 24-hour cutoff. Actual spans can differ. Each event shows the baseline age and exact close times.</p></details>
-        <details><summary>Which events are included in the medians?</summary><p>The paired comparison uses {stats.comparableCount} events with returns at both one-hour cutoffs. Across all {stats.post1hCount} events with a return after detection, the median was {formatSignedPercent(stats.medianPost1hAll)}.</p></details>
+        <details><summary>Which events are included in the medians?</summary><p>The headline uses the {stats.comparableCount} Upbit events with returns at both one-hour cutoffs. Across all {stats.post1hCount} events with a return after detection, the median was {formatSignedPercent(stats.medianPost1hAll)}.</p></details>
         <details><summary>Where can the sample miss activity?</summary><p>Token matching uses current CoinGecko coin and Upbit ticker state. Pool selection ranks only CoinGecko’s top three currently returned Solana pools, with a minimum of {formatUsd(exclusions.rules.min_pre24h_pool_volume_usd)} in pre-detection volume. Delisted markets and historical pools outside that shortlist can be missed.</p></details>
         <details><summary>Can a buy establish prior knowledge?</summary><p>Trading records show timing. Buys in the block second containing T cannot be ordered relative to archive detection. Buying before an announcement is not proof of prior knowledge.</p></details>
-        <details><summary>How fresh is the data?</summary><p>The data covers {archiveSnapshot.notice_count} archived Upbit notices and was last rebuilt {dataset.builtAtText} ({dataset.daily ? `scheduled rebuild, daily at ${scheduleTime}` : dataset.automated ? "manual GitHub Actions build" : "manual build"}). {dataset.daily ? `Scheduled runs check new listings for market data once they are at least ${SETTLE_SECONDS / 3600} hours old.` : `No scheduled rebuild has been recorded in this snapshot yet; once enabled, the rebuild workflow checks new listings for market data once they are at least ${SETTLE_SECONDS / 3600} hours old.`} The <Link href="/methodology#status">status section</Link> lists the build source, pending notices and changes.</p></details>
+        <details><summary>How fresh is the data?</summary><p>The data covers {noticeTotal} archived spot listing notices ({Object.entries(noticeCounts).map(([name, n]) => `${n} ${name}`).join(", ")}) and was last rebuilt {dataset.builtAtText} ({dataset.daily ? `scheduled rebuild, daily at ${scheduleTime}` : dataset.automated ? "manual GitHub Actions build" : "manual build"}). {dataset.daily ? `Scheduled runs check new listings for market data once they are at least ${SETTLE_SECONDS / 3600} hours old.` : `No scheduled rebuild has been recorded in this snapshot yet; once enabled, the rebuild workflow checks new listings for market data once they are at least ${SETTLE_SECONDS / 3600} hours old.`} The <Link href="/methodology#status">status section</Link> lists the build source, pending notices and changes.</p></details>
         <details><summary>Is this financial advice?</summary><p>No. Priced In is a research tool about the timing of past moves in a small sample. It is not a trading signal, and nothing here is a recommendation to buy or sell anything.</p></details>
-        <details><summary>Why only Solana and only Upbit?</summary><p>Upbit notices are a clear, timestamped event, and Solana DEX trades are public and fine-grained enough to measure around them. Other exchanges and chains are not covered yet.</p></details>
+        <details><summary>Why Upbit first, and why Solana?</summary><p>Upbit notices are a clear, timestamped event, and Solana DEX trades are public and fine-grained enough to measure around them. Upbit is the primary study behind the headline. {exchangeNames.length > 1 ? `${exchangeNames.filter((n) => n !== "Upbit").join(" and ")} notices are screened with the same rules and shown separately, as a check on whether the pattern holds on another exchange.` : "Other exchanges and chains are not covered yet."}</p></details>
       </section>
       <section className="landing-section contact-grid" id="feedback">
         <div>

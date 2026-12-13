@@ -89,7 +89,7 @@ export default async function EventPage({
   return (
     <main className="main event-page" id="main">
       <Link href="/app" className="back-link">
-        &larr; All Upbit listings
+        &larr; All listings
       </Link>
 
       <header className="detail-header">

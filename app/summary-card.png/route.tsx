@@ -1,11 +1,10 @@
 // Dataset headline card for posting on X: 1200x675 PNG, built at build time from the committed data.
 import { ImageResponse } from "next/og";
 import archiveSnapshot from "@/data/snapshot.json";
-import { getAllEvents } from "@/lib/events";
+import { getExclusions, getPrimaryEvents } from "@/lib/events";
 import { buildHeadline } from "@/lib/headline.mjs";
 import { computeExactHourSensitivity } from "@/lib/sensitivity.mjs";
 import { formatUtc } from "@/lib/live.mjs";
-import { getDatasetStatus } from "../components/DatasetStatus";
 import { resolveSiteOrigin } from "@/lib/share.mjs";
 
 export const dynamic = "force-static";
@@ -23,7 +22,7 @@ function Metric({ label, value, color, exact }: { label: string; value: string; 
 }
 
 export function GET() {
-  const events = getAllEvents();
+  const events = getPrimaryEvents();
   const h = buildHeadline(events);
   const { strict } = computeExactHourSensitivity(events);
   const exact = (value: string) => strict.pairs ? `Exact 60m median · ${strict.pairs} pairs · ${value}` : "";
@@ -50,7 +49,7 @@ export function GET() {
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 18, color: muted }}>
           <div style={{ display: "flex" }}>
-            {h.pairs} paired events of {h.events} · {getDatasetStatus().screened} archived notices screened · {host}
+            {h.pairs} paired events of {h.events} · {h.events + getExclusions().excluded.filter((x) => !(x as { exchange?: string }).exchange).length} archived Upbit notices screened · {host}
           </div>
           <div style={{ display: "flex", color: "#1944d2", fontWeight: 600 }}>Powered by CoinGecko API</div>
         </div>

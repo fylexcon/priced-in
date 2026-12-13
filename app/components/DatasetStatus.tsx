@@ -1,5 +1,6 @@
 import archiveSnapshot from "@/data/snapshot.json";
 import { DAILY_REBUILD_UTC, describeDataset, type DatasetSnapshot, type DatasetStatus as Status } from "@/lib/live.mjs";
+import { getExclusions, getNoticeCounts, PRIMARY_EXCHANGE } from "@/lib/events";
 
 export function getDatasetStatus(): Status {
   return describeDataset(archiveSnapshot as DatasetSnapshot);
@@ -24,18 +25,31 @@ export function BuildLine({ status }: { status: Status }) {
   );
 }
 
-/** What changed since the first published dataset, read from data/snapshot.json. */
+/**
+ * What changed since the first published dataset, read from data/snapshot.json.
+ * The first dataset was Upbit only, so notices from an added exchange's archive are reported as that archive, not as new notices.
+ */
 export function NewSinceLine({ status }: { status: Status }) {
   if (!status.baselineDateText) return null;
-  if (status.newNotices === 0 && status.pending.length === 0) {
-    return <>No new Upbit spot listing notices in the archive since {status.baselineDateText}.</>;
-  }
-  const parts = [
-    `${plural(status.newEvents.length, "added as an event", "added as events")}`,
-    status.pending.length ? `${status.pending.length} pending` : null,
-    status.newExcluded ? `${status.newExcluded} excluded` : null,
-  ].filter(Boolean);
-  return <>{plural(status.newNotices, "new notice")} since {status.baselineDateText}: {parts.join(", ")}.</>;
+  const counts = getNoticeCounts();
+  const baselineNotices = (archiveSnapshot as DatasetSnapshot).baseline?.notice_count ?? 0;
+  const primaryNew = Math.max(0, (counts[PRIMARY_EXCHANGE] ?? 0) - baselineNotices);
+  const added = Object.entries(counts).filter(([name]) => name !== PRIMARY_EXCHANGE);
+  const excluded = getExclusions().excluded;
+  const addedLines = added.map(([name, n]) => {
+    const key = name.toLowerCase();
+    const events = status.newEvents.filter((slug) => slug.includes(`-${key}-`)).length;
+    const dropped = excluded.filter((x) => (x as { exchange?: string }).exchange === name).length;
+    return `${name} archive added (${plural(n, "notice")}): ${plural(events, "event")}, ${dropped} excluded`;
+  });
+  const primaryEvents = status.newEvents.filter((slug) => !added.some(([name]) => slug.includes(`-${name.toLowerCase()}-`))).length;
+  const primaryLine = primaryNew === 0 && status.pending.length === 0
+    ? `No new ${PRIMARY_EXCHANGE} spot listing notices since ${status.baselineDateText}`
+    : `${plural(primaryNew, `new ${PRIMARY_EXCHANGE} notice`)} since ${status.baselineDateText}: ${[
+        plural(primaryEvents, "added as an event", "added as events"),
+        status.pending.length ? `${status.pending.length} pending` : null,
+      ].filter(Boolean).join(", ")}`;
+  return <>{[primaryLine, ...addedLines].join(". ")}.</>;
 }
 
 export function PendingList({ status }: { status: Status }) {

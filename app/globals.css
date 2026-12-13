@@ -1036,3 +1036,41 @@ body {
 }
 .landing-section .weave-figure svg.art-weave { width: min(100%, 220px); max-width: 220px; margin-inline: auto; }
 .landing, .site-footer { overflow-x: clip; }
+
+/* Replication boards and the second-notice pairs */
+.replication .rep-table { display: grid; gap: 0; margin-block: 18px 10px; border-top: 1px solid var(--border); }
+.rep-row { display: grid; grid-template-columns: minmax(140px, 1.3fr) .9fr .7fr 1fr 1fr minmax(180px, 1.6fr); gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font: 500 .86rem/1.35 var(--mono); }
+.rep-row small { display: block; color: var(--muted); font-size: .7rem; font-weight: 400; }
+.rep-head { color: var(--muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+.rep-name { font-family: var(--display); font-size: 1.05rem; }
+.rep-total { background: var(--surface-2); }
+.rep-total .rep-name { padding-left: 8px; }
+.rep-after { color: var(--blue); }
+.rep-art { height: 54px; }
+.rep-zero { stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+.rep-band { stroke-width: 3; stroke-linecap: round; }
+.rep-pre .rep-band { stroke: var(--border-strong); }
+.rep-pre .rep-med { fill: var(--muted); }
+.rep-post .rep-band { stroke: color-mix(in srgb, var(--blue) 45%, transparent); }
+.rep-post .rep-med { fill: var(--blue); }
+.rep-h3 { margin-top: 34px; font-family: var(--display); font-size: 1.45rem; font-weight: 500; }
+.echo-pairs { list-style: none; padding: 0; margin: 18px 0 6px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.echo-pairs li { border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; background: var(--surface); }
+.echo-pairs li.same-hour { border-color: var(--accent); }
+.echo-pairs p { margin: 6px 0 0; font: 500 .78rem/1.4 var(--mono); color: var(--text-soft); }
+.echo-pairs p strong { font-family: var(--display); font-size: 1rem; color: var(--text); }
+.echo-pairs p > span { display: block; color: var(--muted); }
+.echo-art { height: 70px; }
+.ep-first { fill: var(--blue); }
+.ep-pre { fill: var(--accent); }
+.ep-post { fill: color-mix(in srgb, var(--blue) 45%, transparent); }
+.ep-link { fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.ep-values span { display: block; }
+.ep-first-t { color: var(--blue); }
+.ep-pre-t { color: var(--accent); }
+@media (max-width: 760px) {
+  .rep-head { display: none; }
+  .rep-row { grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+  .rep-row > span[data-label]::before { content: attr(data-label); display: block; color: var(--muted); font-size: .66rem; text-transform: uppercase; letter-spacing: .04em; }
+  .rep-name, .rep-art-col { grid-column: 1 / -1; }
+}

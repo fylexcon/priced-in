@@ -1,4 +1,4 @@
-import { getAllEvents } from "@/lib/events";
+import { eventExchange, getAllEvents } from "@/lib/events";
 import { buildEventUrl, describeBaselineCandle, resolveSiteOrigin, returnCandleSpan } from "@/lib/share.mjs";
 
 export const dynamic = "force-static";
@@ -13,7 +13,7 @@ function cell(value: number | string | null | undefined) {
 export function GET() {
   const origin = resolveSiteOrigin();
   const header = [
-    "symbol", "detected_utc", "solana_mint", "pool",
+    "symbol", "exchange", "detected_utc", "solana_mint", "pool",
     "pre_1h_pct", "post_1h_pct", "post_6h_pct",
     "pre_hour_buys_usd", "detection_minute_buys_usd", "event_url",
     "baseline_close_utc", "before_span_minutes", "after_span_minutes", "paired_eligible", "source",
@@ -22,7 +22,7 @@ export function GET() {
     const baseline = describeBaselineCandle(event);
     const { pre_1h, post_1h, post_6h } = event.returns;
     return [
-      event.symbol, event.t, event.mint, event.pool.address,
+      event.symbol, eventExchange(event), event.t, event.mint, event.pool.address,
       pre_1h, post_1h, post_6h,
       event.pre_hour?.buy_usd, event.first_minute?.usd, buildEventUrl(event.slug, origin),
       baseline ? new Date(baseline.closeSec * 1000).toISOString() : null,
@@ -35,7 +35,7 @@ export function GET() {
   return new Response([header, ...rows, ""].join("\r\n"), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="priced-in-upbit.csv"',
+      "Content-Disposition": 'attachment; filename="priced-in-listings.csv"',
     },
   });
 }

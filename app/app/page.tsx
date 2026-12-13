@@ -15,7 +15,7 @@ import styles from "./DashboardPage.module.css";
 
 export const metadata: Metadata = {
   title: "Listing events — Priced In",
-  description: "Compare Solana DEX returns at one-hour cutoffs around Upbit archive detection and buys in the preceding hour and detection minute.",
+  description: "Compare Solana DEX returns at one-hour cutoffs around Upbit and Bithumb archive detection and buys in the preceding hour and detection minute.",
 };
 
 export default function DashboardPage() {
@@ -26,7 +26,8 @@ export default function DashboardPage() {
 
   const rows: EventTableRow[] = events.map((event) => ({
     slug: event.slug,
-    symbol: event.symbol,
+    // Tokens can be listed on more than one exchange; name the exchange so rows stay distinct.
+    symbol: event.exchange && event.exchange !== "Upbit" ? `${event.symbol} · ${event.exchange}` : event.symbol,
     name: event.name,
     t: event.t,
     bridged: event.bridged,
@@ -56,10 +57,10 @@ export default function DashboardPage() {
   return (
     <main className="main dashboard" id="main">
       <header className="site-header">
-        <p className="section-label">Solana · Upbit archive</p>
+        <p className="section-label">Solana · Upbit and Bithumb archives</p>
         <h1>Listing events</h1>
         <p className="site-subtitle">
-          Compare Solana DEX returns at one-hour cutoffs around Upbit archive detection.
+          Compare Solana DEX returns at one-hour cutoffs around archive detection of Upbit and Bithumb listing notices.
           Candle spans vary. Both returns are available for {stats.comparableCount} of {stats.count} events.
         </p>
 
@@ -198,7 +199,7 @@ export default function DashboardPage() {
         <ul className="method-list">
           <li>
             <strong>Archive detection time (T):</strong> Timestamp when the
-            Upbit spot listing notice was detected by the{" "}
+            exchange&apos;s spot listing notice was detected by the{" "}
             <a
               href="https://cryptolisting.ws"
               target="_blank"
@@ -236,7 +237,7 @@ export default function DashboardPage() {
           </li>
           <li>
             <strong>Limitations (survivorship &amp; pool selection):</strong>{" "}
-            Token matching uses current CoinGecko coin and Upbit ticker state,
+            Token matching uses current CoinGecko coin and exchange ticker state,
             and pool selection ranks only CoinGecko&apos;s top 3 currently
             returned Solana pools, so delisted markets or historical pools
             outside that shortlist can be excluded or missed.
