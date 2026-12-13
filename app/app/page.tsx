@@ -1,4 +1,3 @@
-import { MotionRoot } from "@/app/components/MotionRoot";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllEvents, getExclusions, getStats } from "@/lib/events";
@@ -255,7 +254,6 @@ export default function DashboardPage() {
         </div>
         <FeedbackForm compact />
       </section>
-      <MotionRoot />
     </main>
   );
 }

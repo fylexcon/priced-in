@@ -64,25 +64,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .jumpNav {
-    animation: dash-nav-enter 850ms var(--ease-out-expo, ease-out) 110ms both;
-  }
 
   .jumpPrimary:hover {
     transform: translate3d(0, -1px, 0);
   }
 }
 
-@keyframes dash-nav-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 
 @media (max-width: 760px) {
   .jumpNav {

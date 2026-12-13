@@ -1,4 +1,3 @@
-import { MotionRoot } from "@/app/components/MotionRoot";
 import { closeSegments } from "@/lib/trace.mjs";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -164,7 +163,7 @@ export default function HomePage() {
           </div>
           <figure>
             <a href={getEventCardPath(featured.slug)} aria-label="Open full Sanctum share card">
-              <img width="1200" height="630" src={getEventCardPath(featured.slug)} alt="Sanctum event card with price chart and before and after returns" loading="lazy" />
+              <img width="1200" height="630" src={getEventCardPath(featured.slug)} alt="Sanctum event card with price chart and before and after returns" fetchPriority="low" />
             </a>
           </figure>
         </section>
@@ -180,7 +179,7 @@ export default function HomePage() {
         <p>Each row includes the mint, pool, detection time, returns, buys, baseline close, actual candle spans, paired eligibility and the archived notice link. Empty cells mean missing data.</p>
         <div className="summary-share">
           <a href="/summary-card.png" aria-label="Open the dataset headline card">
-            <img width="1200" height="675" src="/summary-card.png" alt={`Priced In headline card: ${headline.claim} Median ${headline.preText} at the 1h cutoff before and ${headline.postText} at the 1h cutoff after.`} loading="lazy" />
+            <img width="1200" height="675" src="/summary-card.png" alt={`Priced In headline card: ${headline.claim} Median ${headline.preText} at the 1h cutoff before and ${headline.postText} at the 1h cutoff after.`} fetchPriority="low" />
           </a>
           <div>
             <p className="section-label">Share the headline</p>
@@ -223,7 +222,6 @@ export default function HomePage() {
           <SubscribeForm />
         </div>
       </section>
-      <MotionRoot />
     </main>
   );
 }

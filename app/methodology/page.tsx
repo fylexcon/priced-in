@@ -1,4 +1,3 @@
-import { MotionRoot } from "@/app/components/MotionRoot";
 import type { Metadata } from "next";
 import Link from "next/link";
 import archiveSnapshot from "@/data/snapshot.json";
@@ -311,7 +310,6 @@ export default function MethodologyPage() {
         ))}
         {REPO_URL && <p>Full history and the pipeline code are on <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub</a>.</p>}
       </section>
-      <MotionRoot />
     </main>
   );
 }

@@ -1,4 +1,3 @@
-import { MotionRoot } from "@/app/components/MotionRoot";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -387,7 +386,6 @@ export default async function EventPage({
           </a>
         </div>
       </section>
-      <MotionRoot />
     </main>
   );
 }

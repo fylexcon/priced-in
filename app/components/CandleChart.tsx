@@ -288,6 +288,31 @@ class NoticeOverlayPrimitive implements ISeriesPrimitive<Time> {
   }
 }
 
+// Keep a static plot until the interactive canvas mounts.
+function StaticCandles({ data, notice, symbol }: {
+  data: CandlestickData<UTCTimestamp>[];
+  notice: number;
+  symbol: string;
+}) {
+  const min = Math.min(...data.map(d => d.low));
+  const max = Math.max(...data.map(d => d.high));
+  const y = (value: number) => Math.round(290 - 280 * (value - min) / (max - min || 1));
+  const x = (time: number) => 5 + 990 * (time - data[0].time) / (data[data.length - 1].time - data[0].time || 1);
+  const width = Math.max(1, Math.min(8, x(data[0].time + 300) - 6));
+  return (
+    <svg className="static-candles" viewBox="0 0 1000 300" preserveAspectRatio="none" role="img"
+      aria-label={`${symbol} five-minute candles in USD, low ${min}, high ${max}. Dashed line marks archive detection.`}>
+      {data.map(d => (
+        <g key={d.time} stroke={d.close >= d.open ? "var(--pos)" : "var(--neg)"}>
+          <path d={`M${x(d.time)} ${y(d.high)} V${y(d.low)}`} />
+          <path strokeWidth={width} d={`M${x(d.time)} ${y(d.open)} V${y(d.close)}`} />
+        </g>
+      ))}
+      <path stroke="var(--accent)" strokeWidth="2" strokeDasharray="5" d={`M${x(notice)} 0 V300`} />
+    </svg>
+  );
+}
+
 export function CandleChart({
   candles,
   noticeTimeIso,
@@ -460,6 +485,7 @@ export function CandleChart({
           <button
             type="button"
             className={rangeMode === "full" ? "chart-btn active" : "chart-btn"}
+            aria-pressed={rangeMode === "full"}
             onClick={() => setRangeMode("full")}
           >
             Full window
@@ -467,13 +493,17 @@ export function CandleChart({
           <button
             type="button"
             className={rangeMode === "focus" ? "chart-btn active" : "chart-btn"}
+            aria-pressed={rangeMode === "focus"}
             onClick={() => setRangeMode("focus")}
           >
             Focus &plusmn;3h
           </button>
         </div>
       </div>
-      <div ref={containerRef} className="chart-canvas" />
+      <div className="chart-canvas">
+        <div ref={containerRef} className="interactive-candles" />
+        <StaticCandles data={seriesData} notice={noticeSec} symbol={symbol} />
+      </div>
       <div className="chart-caption">
         Completed 5-minute candles (USD), placed at their UTC opening times.
         T is CryptoListing.ws archive detection time; the candle containing T
