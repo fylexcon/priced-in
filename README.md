@@ -130,7 +130,7 @@ flowchart TB
   BUILD -- "events, exclusions" --> SNAP
 ```
 
-- **Why committed data, rebuilt incrementally** — every page and share card uses committed JSON, so the site makes **0** CoinGecko or Solana calls at visit time. [The workflow](.github/workflows/rebuild-data.yml) is scheduled for 06:17 UTC daily. It runs `npm run update` and commits `data/` after tests and a successful build. Published events and exclusions keep their original order. New listings are eligible for market checks at least 12 hours after detection. A missing Solana mint or Upbit market stays pending until a match appears or a successful check at least 72 hours after detection finds none.
+- **Why committed data, rebuilt incrementally** — every page and share card uses committed JSON, so the site makes **0** CoinGecko or Solana calls at visit time. Each snapshot records its rebuild time and whether it came from a manual build or a scheduled rebuild in [`data/snapshot.json`](data/snapshot.json). The current committed snapshot is from a manual build; [a GitHub Actions workflow](.github/workflows/rebuild-data.yml) is configured for 06:17 UTC daily to run `npm run update` and commit `data/` after tests and a successful build once its API key secret is added, and the site will not claim scheduled daily updates until a scheduled rebuild is recorded. Published events and exclusions keep their original order. New listings are eligible for market checks at least 12 hours after detection. A missing Solana mint or Upbit market stays pending until a match appears or a successful check at least 72 hours after detection finds none.
 - **Why archive detection time** — Upbit publishes no signed timestamp that we can read. We keep the CryptoListing.ws detection timestamp to the microsecond and use the start of that second for `T`. The baseline candle never includes the candle that contains `T`.
 - **Why the Upbit market check:** many Upbit tickers share a symbol with unrelated Solana tokens. A match counts only when CoinGecko shows that same coin trading on Upbit, which dropped **20** look-alike notices.
 - **Why buys are netted per transaction:** pool legs of one transaction are combined, and a transaction counts as a buy only if the sender ends up with more of the token, so routing and round trips don't inflate the numbers.
@@ -189,14 +189,14 @@ No keys are needed: the pages, charts and share cards all build from the committ
 To rebuild the data, copy `.env.example` to `.env`, set `COINGECKO_API_KEY` (the historical onchain endpoints need an Analyst key or higher) and optionally `SOLANA_RPC_URL`, then:
 
 ```bash
-npm run update               # daily path: new notices only; published events and exclusions are kept as they are
+npm run update               # incremental path: new notices only; published events and exclusions are kept as they are
 npm run notices              # full refetch of the CryptoListing.ws archive
 npm run data                 # full rebuild of events, exclusions and snapshot (add -- --only=SANC,CARDS for a partial run)
 ```
 
-The daily workflow needs the repository secret `COINGECKO_API_KEY` (and optionally `SOLANA_RPC_URL`). With no new notice ready it makes no CoinGecko calls.
+The scheduled rebuild workflow ([`.github/workflows/rebuild-data.yml`](.github/workflows/rebuild-data.yml), configured for 06:17 UTC daily) has not run on a schedule yet and needs the repository secret `COINGECKO_API_KEY` (and optionally `SOLANA_RPC_URL`) once enabled. With no new notice ready it makes no CoinGecko calls.
 
-The daily update stops before publication if an archive fetch fails, a new page is unreadable or the CoinGecko coin list fails. A missing key or a failed per-notice request leaves the affected listing pending. A partial `npm run data` or a full rebuild with a CoinGecko request failure leaves the manifest and exclusions untouched. The feedback and "Get updates" forms need the Resend variables in [`.env.example`](.env.example) and show "opens soon" until they're set. All variables are server-only.
+An incremental update stops before publication if an archive fetch fails, a new page is unreadable or the CoinGecko coin list fails. A missing key or a failed per-notice request leaves the affected listing pending. A partial `npm run data` or a full rebuild with a CoinGecko request failure leaves the manifest and exclusions untouched. The feedback and "Get updates" forms need the Resend variables in [`.env.example`](.env.example) and show "opens soon" until they're set. All variables are server-only.
 
 ## Limits
 

@@ -9,15 +9,17 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 
 export const scheduleTime = `${String(DAILY_REBUILD_UTC.hour).padStart(2, "0")}:${String(DAILY_REBUILD_UTC.minute).padStart(2, "0")} UTC`;
 
-/** Describe the build that produced this snapshot, without inferring past or future runs. */
+/** Describe the build that produced this snapshot, without claiming daily runs before one is recorded. */
 export function BuildLine({ status }: { status: Status }) {
   return (
     <>
-      Last built <time dateTime={status.builtAt ?? undefined}>{status.builtAtText}</time>
+      Last rebuilt <time dateTime={status.builtAt ?? undefined}>{status.builtAtText}</time>
       {" · "}
       {status.daily
-        ? <>scheduled build · daily schedule at {scheduleTime}</>
-        : status.automated ? <>built through GitHub Actions</> : <>built by hand</>}
+        ? <>scheduled rebuild · daily at {scheduleTime}</>
+        : status.automated
+          ? <>manual build (GitHub Actions)</>
+          : <>manual build</>}
     </>
   );
 }

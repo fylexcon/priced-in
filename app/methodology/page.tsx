@@ -21,7 +21,7 @@ const CHANGELOG: { date: string; items: string[] }[] = [
     date: "2026-12-13",
     items: [
       "Incremental rebuild (npm run update): adds new archive notices, keeps every published event and exclusion unchanged, and lists notices under 12 hours old as pending.",
-      "Daily GitHub Actions rebuild workflow added; the status line says whether the current build came from it.",
+      "GitHub Actions rebuild workflow added; the status line reports whether the current snapshot came from a scheduled rebuild or a manual build.",
     ],
   },
   {
@@ -166,7 +166,14 @@ export default function MethodologyPage() {
           <div><dt>Data build</dt><dd><BuildLine status={dataset} /></dd></div>
           <div><dt>New since first release</dt><dd><NewSinceLine status={dataset} /><PendingList status={dataset} /></dd></div>
           <div><dt>Coverage</dt><dd>{archiveSnapshot.notice_count} archived Upbit spot listing notices, {noticeTimes[0]?.slice(0, 10) ?? "n/a"} to {noticeTimes.at(-1)?.slice(0, 10) ?? "n/a"}</dd></div>
-          <div><dt>Updates</dt><dd>The GitHub Actions workflow is configured for {scheduleTime} daily. It adds new archive notices and retries pending checks. Incremental updates preserve published events and exclusions.</dd></div>
+          <div>
+            <dt>Updates</dt>
+            <dd>
+              {dataset.daily
+                ? <>Scheduled rebuilds run via GitHub Actions at {scheduleTime} daily{dataset.nextRunText ? ` (next scheduled run: ${dataset.nextRunText})` : ""}. Incremental updates add new archive notices, retry pending checks and preserve published events and exclusions.</>
+                : <>This snapshot came from a {dataset.automated ? "manual GitHub Actions" : "manual"} build; no scheduled rebuild has been recorded yet. A GitHub Actions workflow is configured for {scheduleTime} daily and will preserve published events and exclusions once enabled.</>}
+            </dd>
+          </div>
           <div><dt>Live calls</dt><dd>None. Pages and share cards are static.</dd></div>
         </dl>
         <h2 className="doc-h2-spaced">Changelog</h2>

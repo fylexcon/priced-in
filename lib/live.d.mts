@@ -11,6 +11,15 @@ export interface PendingNotice {
   reason: string;
 }
 
+export type BuildSource = "scheduled" | "manual";
+
+export interface RunInfo {
+  mode: string;
+  automated: boolean;
+  trigger: string;
+  source?: BuildSource;
+}
+
 export interface DatasetSnapshot {
   built_at?: string;
   notice_count?: number;
@@ -18,13 +27,14 @@ export interface DatasetSnapshot {
   included?: string[];
   baseline?: { built_at: string; notice_count: number; excluded_count: number; included: string[] };
   pending?: PendingNotice[];
-  run?: { mode: string; automated: boolean; trigger: string };
+  run?: RunInfo;
 }
 
 export interface DatasetStatus {
   builtAt: string | null;
   builtAtText: string;
   automated: boolean;
+  buildSource: BuildSource;
   screened: number;
   daily: boolean;
   nextRunText: string | null;
@@ -35,6 +45,7 @@ export interface DatasetStatus {
   pending: (PendingNotice & { availableAfterText: string })[];
 }
 
+export function buildRunInfo(mode: string, env?: Record<string, string | undefined>): RunInfo & { source: BuildSource };
 export function noticeSource(n: unknown, base?: string): string | null;
 export function availableAfter(n: { t?: string }, settle?: number): number | null;
 export function nextDailyRun(iso: string, at?: { hour: number; minute: number }): string | null;
