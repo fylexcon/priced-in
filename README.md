@@ -236,3 +236,7 @@ An incremental update stops before publication if an archive fetch fails, a new 
 ## Team
 
 - **Selim** ([@fylexcon](https://github.com/fylexcon)): research, data pipeline, app and site
+
+## License
+
+MIT. See [LICENSE](LICENSE).
