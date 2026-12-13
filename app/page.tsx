@@ -109,10 +109,13 @@ export default function HomePage() {
           {headline.pairs > 0 && (
             <p className="hero-finding">
               <strong>{headline.after} of {headline.pairs}</strong> listings moved more after archive detection than before.
-              <span className="hero-finding-note">
-                Exact 60-minute check: {sensitivity.after} of {sensitivity.pairs} still do, {sensitivity.flipped.length} flip.{" "}
-                <Link href="/methodology#sensitivity">How we checked</Link>
-              </span>
+              {sensitivity.pairs > 0 && (
+                <span className="hero-finding-note">
+                  Exact 60-minute windows: {sensitivity.after} of {sensitivity.pairs}
+                  {sensitivity.droppedFromHeadline.length > 0 ? ` (${sensitivity.droppedFromHeadline.length} lack exact candles)` : ""}, {sensitivity.flipped.length} flip.{" "}
+                  <Link href="/methodology#sensitivity">How we checked</Link>
+                </span>
+              )}
             </p>
           )}
           <div className="hero-ctas">

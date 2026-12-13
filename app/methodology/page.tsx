@@ -167,7 +167,7 @@ export default function MethodologyPage() {
                 <td className="num">—</td>
               </tr>
               <tr>
-                <td>Exact 60m around T (no stale candles)</td>
+                <td>Exact 60m around the last 5-min boundary ≤ T</td>
                 <td className="num">{strict60.pairs}</td>
                 <td className="num">{strict60.after} of {strict60.pairs}</td>
                 <td className="num">{strict60.before}{strict60.beforeSymbols.length ? ` (${strict60.beforeSymbols.join(", ")})` : ""}</td>
@@ -213,7 +213,7 @@ export default function MethodologyPage() {
                   {d.headlinePreSpanMinutes ?? "n/a"}m before / {d.headlinePostSpanMinutes ?? "n/a"}m after)
                 </span>
               ))}{" "}
-              drop out because a cutoff landed on a five-minute gap with no trade.
+              drop out because a cutoff had no exact candle.
             </li>
           )}
           <li>
@@ -297,7 +297,7 @@ export default function MethodologyPage() {
             <dd>
               {dataset.daily
                 ? <>Scheduled rebuilds run via GitHub Actions at {scheduleTime} daily{dataset.nextRunText ? ` (next scheduled run: ${dataset.nextRunText})` : ""}. Incremental updates add new archive notices, retry pending checks and preserve published events and exclusions.</>
-                : <>This snapshot came from a {dataset.automated ? "manual GitHub Actions" : "manual"} build; no scheduled rebuild has been recorded yet. A GitHub Actions workflow is configured for {scheduleTime} daily and will preserve published events and exclusions once enabled.</>}
+                : <>This snapshot came from a {dataset.automated ? "manual GitHub Actions" : "manual"} build, not a scheduled rebuild. A GitHub Actions workflow is configured for {scheduleTime} daily and will preserve published events and exclusions once enabled.</>}
             </dd>
           </div>
           <div><dt>Live calls</dt><dd>None. Pages and share cards are static.</dd></div>
