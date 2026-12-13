@@ -380,8 +380,8 @@ tbody tr:last-child td {
   font-size: 0.7rem;
   font-weight: 550;
   color: #87400a;
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.28);
+  background: rgba(216, 64, 32, 0.12);
+  border: 1px solid rgba(216, 64, 32, 0.28);
   padding: 1px 7px;
   border-radius: 999px;
   line-height: 1.4;
@@ -610,13 +610,13 @@ tbody tr:last-child td {
 }
 
 .legend-pre {
-  background: rgba(245, 158, 11, 0.28);
-  border: 1px solid rgba(245, 158, 11, 0.5);
+  background: rgba(216, 64, 32, 0.28);
+  border: 1px solid rgba(216, 64, 32, 0.5);
 }
 
 .legend-post {
-  background: rgba(45, 212, 143, 0.26);
-  border: 1px solid rgba(45, 212, 143, 0.5);
+  background: rgba(32, 74, 234, 0.26);
+  border: 1px solid rgba(32, 74, 234, 0.5);
 }
 
 .legend-line {
@@ -758,20 +758,6 @@ tbody tr:last-child td {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* Footer */
-.site-footer {
-  margin-top: 44px;
-  padding-top: 18px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: 0.82rem;
-  color: var(--muted);
 }
 
 /* Responsive (mobile / 375px) */

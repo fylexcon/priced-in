@@ -29,9 +29,9 @@ export function generateStaticParams() {
 
 function toneColor(value: number | null | undefined): string {
   const tone = returnTone(value);
-  if (tone === "pos") return "#78eeb9";
-  if (tone === "neg") return "#ff8d9f";
-  return "#ada2ba";
+  if (tone === "pos") return "#204aea";
+  if (tone === "neg") return "#b22c1a";
+  return "#50617d";
 }
 
 export default async function EventOpenGraphImage({
@@ -95,8 +95,8 @@ export default async function EventOpenGraphImage({
         style={{
           width: "1200px",
           height: "630px",
-          backgroundColor: "#0b0911",
-          color: "#f8f5ff",
+          backgroundColor: "#f2f6ff",
+          color: "#101e3a",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
@@ -122,9 +122,9 @@ export default async function EventOpenGraphImage({
                 fontWeight: 700,
                 letterSpacing: "1.4px",
                 textTransform: "uppercase",
-                color: "#d7c4ff",
-                backgroundColor: "#201830",
-                border: "1px solid #433653",
+                color: "#1944d2",
+                backgroundColor: "#e3ebff",
+                border: "1px solid #9daec9",
                 borderRadius: "999px",
                 padding: "6px 14px",
               }}
@@ -135,7 +135,7 @@ export default async function EventOpenGraphImage({
               style={{
                 display: "flex",
                 fontSize: "18px",
-                color: "#ada2ba",
+                color: "#50617d",
               }}
             >
               {event.exchange} Spot Listing · Solana DEX
@@ -147,12 +147,12 @@ export default async function EventOpenGraphImage({
               display: "flex",
               alignItems: "center",
               gap: "8px",
-              backgroundColor: "#15111f",
-              border: "1px solid #433653",
+              backgroundColor: "#ffffff",
+              border: "1px solid #9daec9",
               borderRadius: "8px",
               padding: "7px 14px",
               fontSize: "16px",
-              color: "#f8f5ff",
+              color: "#101e3a",
             }}
           >
             <div
@@ -161,11 +161,11 @@ export default async function EventOpenGraphImage({
                 width: "8px",
                 height: "8px",
                 borderRadius: "999px",
-                backgroundColor: "#f59e0b",
+                backgroundColor: "#c43214",
               }}
             />
-            <div style={{ display: "flex", color: "#fbbf24" }}>Detected T:</div>
-            <div style={{ display: "flex", color: "#f8f5ff" }}>{noticeTs}</div>
+            <div style={{ display: "flex", color: "#ac301b" }}>Detected T:</div>
+            <div style={{ display: "flex", color: "#101e3a" }}>{noticeTs}</div>
           </div>
         </div>
 
@@ -185,7 +185,7 @@ export default async function EventOpenGraphImage({
                 fontSize: "52px",
                 fontWeight: 700,
                 letterSpacing: "-1px",
-                color: "#f8f5ff",
+                color: "#101e3a",
                 lineHeight: 1.05,
               }}
             >
@@ -195,7 +195,7 @@ export default async function EventOpenGraphImage({
               style={{
                 display: "flex",
                 fontSize: "28px",
-                color: "#ada2ba",
+                color: "#50617d",
                 lineHeight: 1.1,
               }}
             >
@@ -207,9 +207,9 @@ export default async function EventOpenGraphImage({
                   display: "flex",
                   alignItems: "center",
                   fontSize: "15px",
-                  color: "#fbbf24",
-                  backgroundColor: "rgba(245, 158, 11, 0.14)",
-                  border: "1px solid rgba(245, 158, 11, 0.35)",
+                  color: "#ac301b",
+                  backgroundColor: "rgba(216, 64, 32, 0.14)",
+                  border: "1px solid rgba(216, 64, 32, 0.35)",
                   borderRadius: "999px",
                   padding: "4px 12px",
                 }}
@@ -224,9 +224,9 @@ export default async function EventOpenGraphImage({
               display: "flex",
               alignItems: "center",
               fontSize: "16px",
-              color: "#dcd3e7",
-              backgroundColor: "#15111f",
-              border: "1px solid #302640",
+              color: "#334664",
+              backgroundColor: "#ffffff",
+              border: "1px solid #cbd5e7",
               borderRadius: "8px",
               padding: "7px 14px",
             }}
@@ -262,9 +262,9 @@ export default async function EventOpenGraphImage({
                   flexDirection: "column",
                   justifyContent: "space-between",
                   flex: 1,
-                  backgroundColor: "#15111f",
-                  border: "1px solid #302640",
-                  borderTop: "3px solid #f59e0b",
+                  backgroundColor: "#ffffff",
+                  border: "1px solid #cbd5e7",
+                  borderTop: "3px solid #c43214",
                   borderRadius: "12px",
                   padding: "13px 18px",
                 }}
@@ -275,7 +275,7 @@ export default async function EventOpenGraphImage({
                     alignItems: "center",
                     gap: "6px",
                     fontSize: "14px",
-                    color: "#ada2ba",
+                    color: "#50617d",
                   }}
                 >
                   <div
@@ -287,7 +287,7 @@ export default async function EventOpenGraphImage({
                   >
                     1h Before
                   </div>
-                  <div style={{ display: "flex", fontSize: "13px", color: "#ada2ba" }}>
+                  <div style={{ display: "flex", fontSize: "13px", color: "#50617d" }}>
                     {before ? `${before.minutes}m span` : "n/a"}
                   </div>
                 </div>
@@ -307,7 +307,7 @@ export default async function EventOpenGraphImage({
                   style={{
                     display: "flex",
                     fontSize: "12px",
-                    color: "#ada2ba",
+                    color: "#50617d",
                   }}
                 >
                   {baselineNote}
@@ -320,9 +320,9 @@ export default async function EventOpenGraphImage({
                   flexDirection: "column",
                   justifyContent: "space-between",
                   flex: 1,
-                  backgroundColor: "#15111f",
-                  border: "1px solid #302640",
-                  borderTop: "3px solid #78eeb9",
+                  backgroundColor: "#ffffff",
+                  border: "1px solid #cbd5e7",
+                  borderTop: "3px solid #204aea",
                   borderRadius: "12px",
                   padding: "13px 18px",
                 }}
@@ -333,7 +333,7 @@ export default async function EventOpenGraphImage({
                     alignItems: "center",
                     gap: "6px",
                     fontSize: "14px",
-                    color: "#ada2ba",
+                    color: "#50617d",
                   }}
                 >
                   <div
@@ -345,7 +345,7 @@ export default async function EventOpenGraphImage({
                   >
                     1h After
                   </div>
-                  <div style={{ display: "flex", fontSize: "13px", color: "#ada2ba" }}>
+                  <div style={{ display: "flex", fontSize: "13px", color: "#50617d" }}>
                     {after ? `${after.minutes}m span` : "n/a"}
                   </div>
                 </div>
@@ -365,7 +365,7 @@ export default async function EventOpenGraphImage({
                   style={{
                     display: "flex",
                     fontSize: "12px",
-                    color: "#ada2ba",
+                    color: "#50617d",
                   }}
                 >
                   {baselineNote}
@@ -381,8 +381,8 @@ export default async function EventOpenGraphImage({
                   flexDirection: "column",
                   justifyContent: "space-between",
                   flex: 1,
-                  backgroundColor: "#15111f",
-                  border: "1px solid #302640",
+                  backgroundColor: "#ffffff",
+                  border: "1px solid #cbd5e7",
                   borderRadius: "12px",
                   padding: "14px 20px",
                 }}
@@ -393,7 +393,7 @@ export default async function EventOpenGraphImage({
                     fontSize: "14px",
                     letterSpacing: "0.8px",
                     textTransform: "uppercase",
-                    color: "#ada2ba",
+                    color: "#50617d",
                   }}
                 >
                   24h Before
@@ -418,8 +418,8 @@ export default async function EventOpenGraphImage({
                   flexDirection: "column",
                   justifyContent: "space-between",
                   flex: 1,
-                  backgroundColor: "#15111f",
-                  border: "1px solid #302640",
+                  backgroundColor: "#ffffff",
+                  border: "1px solid #cbd5e7",
                   borderRadius: "12px",
                   padding: "14px 20px",
                 }}
@@ -430,7 +430,7 @@ export default async function EventOpenGraphImage({
                     fontSize: "14px",
                     letterSpacing: "0.8px",
                     textTransform: "uppercase",
-                    color: "#ada2ba",
+                    color: "#50617d",
                   }}
                 >
                   6h After
@@ -458,8 +458,8 @@ export default async function EventOpenGraphImage({
               flexDirection: "column",
               justifyContent: "space-between",
               flex: 1,
-              backgroundColor: "#15111f",
-              border: "1px solid #302640",
+              backgroundColor: "#ffffff",
+              border: "1px solid #cbd5e7",
               borderRadius: "12px",
               padding: "14px 16px 12px",
             }}
@@ -472,10 +472,10 @@ export default async function EventOpenGraphImage({
                 fontSize: "13px",
               }}
             >
-              <div style={{ display: "flex", color: "#ada2ba" }}>
+              <div style={{ display: "flex", color: "#50617d" }}>
                 5m OHLC candles · [T-2h .. T+2h]
               </div>
-              <div style={{ display: "flex", color: "#fbbf24" }}>
+              <div style={{ display: "flex", color: "#ac301b" }}>
                 | Detection T
               </div>
             </div>
@@ -486,9 +486,9 @@ export default async function EventOpenGraphImage({
                   display: "flex",
                   width: "100%",
                   height: `${chartHeight}px`,
-                  backgroundColor: "#100c18",
+                  backgroundColor: "#ffffff",
                   borderRadius: "8px",
-                  border: "1px solid #1d2536",
+                  border: "1px solid #cbd5e7",
                   overflow: "hidden",
                 }}
               >
@@ -503,7 +503,7 @@ export default async function EventOpenGraphImage({
                     y={0}
                     width={chartModel.preBandWidth}
                     height={chartHeight}
-                    fill="#f59e0b"
+                    fill="#c43214"
                     fillOpacity={0.12}
                   />
                   <rect
@@ -511,7 +511,7 @@ export default async function EventOpenGraphImage({
                     y={0}
                     width={chartModel.postBandWidth}
                     height={chartHeight}
-                    fill="#78eeb9"
+                    fill="#204aea"
                     fillOpacity={0.1}
                   />
 
@@ -521,7 +521,7 @@ export default async function EventOpenGraphImage({
                     y1={chartHeight * 0.25}
                     x2={chartWidth}
                     y2={chartHeight * 0.25}
-                    stroke="#1c2434"
+                    stroke="#dde6f8"
                     strokeWidth={1}
                   />
                   <line
@@ -529,7 +529,7 @@ export default async function EventOpenGraphImage({
                     y1={chartHeight * 0.5}
                     x2={chartWidth}
                     y2={chartHeight * 0.5}
-                    stroke="#1c2434"
+                    stroke="#dde6f8"
                     strokeWidth={1}
                   />
                   <line
@@ -537,7 +537,7 @@ export default async function EventOpenGraphImage({
                     y1={chartHeight * 0.75}
                     x2={chartWidth}
                     y2={chartHeight * 0.75}
-                    stroke="#1c2434"
+                    stroke="#dde6f8"
                     strokeWidth={1}
                   />
 
@@ -547,14 +547,14 @@ export default async function EventOpenGraphImage({
                     y1={0}
                     x2={chartModel.noticeX}
                     y2={chartHeight}
-                    stroke="#f59e0b"
+                    stroke="#c43214"
                     strokeWidth={2}
                     strokeDasharray="5 4"
                   />
 
                   {/* Actual 5m candles at exact timestamps (no interpolation across gaps) */}
                   {chartModel.bars.map((bar) => {
-                    const color = bar.up ? "#78eeb9" : "#ff8d9f";
+                    const color = bar.up ? "#204aea" : "#b22c1a";
                     return (
                       <g key={bar.ts}>
                         <line
@@ -585,11 +585,11 @@ export default async function EventOpenGraphImage({
                   alignItems: "center",
                   justifyContent: "center",
                   height: `${chartHeight}px`,
-                  backgroundColor: "#100c18",
+                  backgroundColor: "#ffffff",
                   borderRadius: "8px",
-                  border: "1px solid #1d2536",
+                  border: "1px solid #cbd5e7",
                   fontSize: "16px",
-                  color: "#ada2ba",
+                  color: "#50617d",
                 }}
               >
                 Insufficient candle data around T
@@ -601,14 +601,14 @@ export default async function EventOpenGraphImage({
                 display: "flex",
                 justifyContent: "space-between",
                 fontSize: "12px",
-                color: "#ada2ba",
+                color: "#50617d",
                 paddingLeft: "4px",
                 paddingRight: "4px",
               }}
             >
               <div style={{ display: "flex" }}>-2h</div>
               <div style={{ display: "flex" }}>-1h</div>
-              <div style={{ display: "flex", color: "#fbbf24" }}>T</div>
+              <div style={{ display: "flex", color: "#ac301b" }}>T</div>
               <div style={{ display: "flex" }}>+1h</div>
               <div style={{ display: "flex" }}>+2h</div>
             </div>
@@ -620,9 +620,9 @@ export default async function EventOpenGraphImage({
           style={{
             display: "flex",
             width: "100%",
-            backgroundColor: "#15111f",
-            border: "1px solid #302640",
-            borderLeft: "4px solid #f59e0b",
+            backgroundColor: "#ffffff",
+            border: "1px solid #cbd5e7",
+            borderLeft: "4px solid #c43214",
             borderRadius: "12px",
             padding: "16px 22px",
             gap: "24px",
@@ -635,7 +635,7 @@ export default async function EventOpenGraphImage({
               flexDirection: "column",
               flex: 1,
               gap: "4px",
-              borderRight: "1px solid #302640",
+              borderRight: "1px solid #cbd5e7",
               paddingRight: "18px",
             }}
           >
@@ -645,7 +645,7 @@ export default async function EventOpenGraphImage({
                 fontSize: "13px",
                 textTransform: "uppercase",
                 letterSpacing: "0.7px",
-                color: "#ada2ba",
+                color: "#50617d",
               }}
             >
               Pre-Hour Buys
@@ -655,12 +655,12 @@ export default async function EventOpenGraphImage({
                 display: "flex",
                 fontSize: "26px",
                 fontWeight: 700,
-                color: "#f8f5ff",
+                color: "#101e3a",
               }}
             >
               {preHourValue}
             </div>
-            <div style={{ display: "flex", fontSize: "14px", color: "#ada2ba" }}>
+            <div style={{ display: "flex", fontSize: "14px", color: "#50617d" }}>
               {preHourSub}
             </div>
           </div>
@@ -672,7 +672,7 @@ export default async function EventOpenGraphImage({
               flexDirection: "column",
               flex: 1.15,
               gap: "4px",
-              borderRight: "1px solid #302640",
+              borderRight: "1px solid #cbd5e7",
               paddingRight: "18px",
             }}
           >
@@ -682,7 +682,7 @@ export default async function EventOpenGraphImage({
                 fontSize: "13px",
                 textTransform: "uppercase",
                 letterSpacing: "0.7px",
-                color: "#fbbf24",
+                color: "#ac301b",
               }}
             >
               Detection Second (T)
@@ -692,12 +692,12 @@ export default async function EventOpenGraphImage({
                 display: "flex",
                 fontSize: "26px",
                 fontWeight: 700,
-                color: "#f8f5ff",
+                color: "#101e3a",
               }}
             >
               {noticeSecValue}
             </div>
-            <div style={{ display: "flex", fontSize: "14px", color: "#ada2ba" }}>
+            <div style={{ display: "flex", fontSize: "14px", color: "#50617d" }}>
               {noticeSecSub}
             </div>
           </div>
@@ -717,7 +717,7 @@ export default async function EventOpenGraphImage({
                 alignItems: "center",
                 gap: "6px",
                 fontSize: "13px",
-                color: "#ada2ba",
+                color: "#50617d",
               }}
             >
                 <div
@@ -729,7 +729,7 @@ export default async function EventOpenGraphImage({
                 >
                   Detection Minute
                 </div>
-                <div style={{ display: "flex", fontSize: "12px", color: "#ada2ba" }}>
+                <div style={{ display: "flex", fontSize: "12px", color: "#50617d" }}>
                   [T, T+60s)
                 </div>
             </div>
@@ -745,7 +745,7 @@ export default async function EventOpenGraphImage({
                   display: "flex",
                   fontSize: "26px",
                   fontWeight: 700,
-                  color: "#f8f5ff",
+                  color: "#101e3a",
                 }}
               >
                 {firstMinValue}
@@ -755,14 +755,14 @@ export default async function EventOpenGraphImage({
                   style={{
                     display: "flex",
                     fontSize: "15px",
-                    color: "#dcd3e7",
+                    color: "#334664",
                   }}
                 >
                   {firstMinCount}
                 </div>
               ) : null}
             </div>
-            <div style={{ display: "flex", fontSize: "14px", color: "#ada2ba" }}>
+            <div style={{ display: "flex", fontSize: "14px", color: "#50617d" }}>
               {firstBuySub}
             </div>
           </div>
@@ -775,15 +775,15 @@ export default async function EventOpenGraphImage({
             alignItems: "center",
             justifyContent: "space-between",
             width: "100%",
-            borderTop: "1px solid #302640",
+            borderTop: "1px solid #cbd5e7",
             paddingTop: "14px",
             fontSize: "15px",
           }}
         >
-          <div style={{ display: "flex", color: "#ada2ba" }}>
+          <div style={{ display: "flex", color: "#50617d" }}>
             Buying before an announcement is not proof of prior knowledge.
           </div>
-          <div style={{ display: "flex", color: "#dcd3e7" }}>
+          <div style={{ display: "flex", color: "#334664" }}>
             Data by CoinGecko API
           </div>
         </div>

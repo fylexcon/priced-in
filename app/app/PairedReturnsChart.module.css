@@ -29,7 +29,7 @@
   margin: 0;
   padding: 20px 22px 18px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 4px;
   background: var(--surface);
   min-width: 0;
 }
@@ -56,9 +56,9 @@
   gap: 8px 14px;
   flex-wrap: wrap;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: 4px;
   border: 1px solid var(--border);
-  background: rgba(11, 9, 17, 0.55);
+  background: var(--bg);
   color: var(--text);
   text-decoration: none;
   transition:
@@ -88,7 +88,7 @@
 
 .contrastBefore:hover,
 .contrastBefore:focus-visible {
-  border-color: rgba(245, 158, 11, 0.5);
+  border-color: rgba(216, 64, 32, 0.5);
   border-left-color: var(--accent);
 }
 
@@ -171,7 +171,7 @@
   height: 9px;
   border-radius: 50%;
   background: var(--surface);
-  border: 2px solid #dcd3e7;
+  border: 2px solid #334664;
   display: inline-block;
   flex-shrink: 0;
 }
@@ -180,7 +180,7 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #c1a7ff;
+  background: #1944d2;
   display: inline-block;
   flex-shrink: 0;
 }
@@ -197,7 +197,7 @@
 .swatchZero {
   width: 0;
   height: 11px;
-  border-left: 1.5px dashed rgba(193, 167, 255, 0.65);
+  border-left: 1.5px dashed rgba(32, 74, 234, 0.65);
   display: inline-block;
   flex-shrink: 0;
 }
@@ -209,7 +209,7 @@
   gap: 3px;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: 4px;
   padding: 2px;
   max-width: 100%;
 }
@@ -306,7 +306,7 @@
 }
 
 .item {
-  border-bottom: 1px solid rgba(48, 38, 64, 0.72);
+  border-bottom: 1px solid rgba(196, 205, 223, 0.72);
 }
 
 .item:last-child {
@@ -403,9 +403,9 @@
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0.02em;
-  color: #fbbf24;
-  background: rgba(245, 158, 11, 0.13);
-  border: 1px solid rgba(245, 158, 11, 0.32);
+  color: #ac301b;
+  background: rgba(216, 64, 32, 0.13);
+  border: 1px solid rgba(216, 64, 32, 0.32);
   padding: 1px 6px;
   border-radius: 999px;
   white-space: nowrap;
@@ -459,7 +459,7 @@
   top: 0;
   bottom: 0;
   width: 0;
-  border-left: 1.5px dashed rgba(193, 167, 255, 0.52);
+  border-left: 1.5px dashed rgba(32, 74, 234, 0.52);
   pointer-events: none;
   z-index: 1;
 }
@@ -470,7 +470,7 @@
   height: 2.5px;
   border-radius: 999px;
   transform: translateY(-50%);
-  background: linear-gradient(90deg, rgba(220, 211, 231, 0.65), #b28eff);
+  background: linear-gradient(90deg, rgba(67, 92, 126, 0.65), #204aea);
   z-index: 2;
   transition:
     height 160ms ease,
@@ -479,26 +479,26 @@
 }
 
 .connectorReverse {
-  background: linear-gradient(90deg, #b28eff, rgba(220, 211, 231, 0.65));
+  background: linear-gradient(90deg, #204aea, rgba(67, 92, 126, 0.65));
 }
 
 .connectorBeforeDominant {
   height: 3px;
-  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  background: linear-gradient(90deg, #c43214, #ac301b);
 }
 
 .rowLink:hover .connector,
 .rowLink:focus-visible .connector,
 .rowLinkActive .connector {
   height: 3.5px;
-  box-shadow: 0 0 10px rgba(193, 167, 255, 0.45);
+  box-shadow: 0 0 10px rgba(32, 74, 234, 0.45);
 }
 
 .rowLinkBefore:hover .connector,
 .rowLinkBefore:focus-visible .connector,
 .rowLinkBefore.rowLinkActive .connector {
   height: 4px;
-  box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+  box-shadow: 0 0 12px rgba(216, 64, 32, 0.55);
 }
 
 .dotPos {
@@ -529,13 +529,13 @@
 
 .preDot {
   background: var(--surface);
-  border: 2px solid #dcd3e7;
-  box-shadow: 0 0 0 1.5px rgba(21, 17, 31, 0.85);
+  border: 2px solid #334664;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
 }
 
 .postDot {
-  background: #c1a7ff;
-  box-shadow: 0 0 0 1.5px rgba(21, 17, 31, 0.9);
+  background: #1944d2;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9);
 }
 
 .rowLink:hover .preDot,
@@ -549,10 +549,10 @@
 .rowLink:focus-visible .postDot,
 .rowLinkActive .postDot {
   transform: scale(1.3);
-  background: #dcc7ff;
+  background: #193bc4;
   box-shadow:
     0 0 0 2px var(--surface-hover),
-    0 0 10px rgba(193, 167, 255, 0.7);
+    0 0 10px rgba(32, 74, 234, 0.7);
 }
 
 /* Softly dim non-active rows when pointer or keyboard focuses one event */
@@ -627,7 +627,7 @@
   .axisTrack {
     grid-column: 1 / -1;
     height: 16px;
-    border-top: 1px solid rgba(48, 38, 64, 0.65);
+    border-top: 1px solid rgba(196, 205, 223, 0.65);
     padding-top: 4px;
   }
 

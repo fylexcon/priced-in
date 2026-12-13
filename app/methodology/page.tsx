@@ -76,6 +76,7 @@ export default function MethodologyPage() {
         <div><dt>Cutoff</dt><dd>A fixed offset from T where a return is read: 24h and 1h before, 1h and 6h after. We use the latest five-minute candle that closed by each cutoff, so the actual span can differ slightly (see <a href="#returns">Returns</a>).</dd></div>
       </dl>
 
+      <div className="doc-body">
       <nav className="doc-toc" aria-label="On this page">
         <a href="#reference-time">Reference time</a>
         <a href="#selection">Event and pool selection</a>
@@ -86,7 +87,7 @@ export default function MethodologyPage() {
         <a href="#data-sources">Data sources</a>
         <a href="#status">Status &amp; changelog</a>
       </nav>
-
+      <div className="doc-article">
       <section id="reference-time" className="doc-section">
         <h2>Reference time (T)</h2>
         <p>
@@ -158,30 +159,30 @@ export default function MethodologyPage() {
             <tbody>
               <tr>
                 <td>Default 1h cutoffs (up to 30m stale)</td>
-                <td className="num">{headline.pairs}</td>
-                <td className="num">{headline.after} of {headline.pairs}</td>
-                <td className="num">{headline.before}{headlineBeforeSymbols.length ? ` (${headlineBeforeSymbols.join(", ")})` : ""}</td>
-                <td className="num">{headline.preText}</td>
-                <td className="num">{headline.postText}</td>
-                <td className="num">—</td>
+                <td className="num" data-label="Paired">{headline.pairs}</td>
+                <td className="num" data-label="More after">{headline.after} of {headline.pairs}</td>
+                <td className="num" data-label="More before">{headline.before}{headlineBeforeSymbols.length ? ` (${headlineBeforeSymbols.join(", ")})` : ""}</td>
+                <td className="num" data-label="Median before">{headline.preText}</td>
+                <td className="num" data-label="Median after">{headline.postText}</td>
+                <td className="num" data-label="Flipped">—</td>
               </tr>
               <tr>
                 <td>Exact 60m around the last 5-min boundary ≤ T</td>
-                <td className="num">{strict60.pairs}</td>
-                <td className="num">{strict60.after} of {strict60.pairs}</td>
-                <td className="num">{strict60.before}{strict60.beforeSymbols.length ? ` (${strict60.beforeSymbols.join(", ")})` : ""}</td>
-                <td className="num">{strict60.preText}</td>
-                <td className="num">{strict60.postText}</td>
-                <td className="num">{strict60.flipped.length === 0 ? "0 (none)" : `${strict60.flipped.length} (${strict60.flipped.map((f) => f.symbol).join(", ")})`}</td>
+                <td className="num" data-label="Paired">{strict60.pairs}</td>
+                <td className="num" data-label="More after">{strict60.after} of {strict60.pairs}</td>
+                <td className="num" data-label="More before">{strict60.before}{strict60.beforeSymbols.length ? ` (${strict60.beforeSymbols.join(", ")})` : ""}</td>
+                <td className="num" data-label="Median before">{strict60.preText}</td>
+                <td className="num" data-label="Median after">{strict60.postText}</td>
+                <td className="num" data-label="Flipped">{strict60.flipped.length === 0 ? "0 (none)" : `${strict60.flipped.length} (${strict60.flipped.map((f) => f.symbol).join(", ")})`}</td>
               </tr>
               <tr>
                 <td>Exact ±60m from baseline close</td>
-                <td className="num">{base60.pairs}</td>
-                <td className="num">{base60.after} of {base60.pairs}</td>
-                <td className="num">{base60.before}{base60.beforeSymbols.length ? ` (${base60.beforeSymbols.join(", ")})` : ""}</td>
-                <td className="num">{base60.preText}</td>
-                <td className="num">{base60.postText}</td>
-                <td className="num">{base60.flipped.length === 0 ? "0 (none)" : `${base60.flipped.length} (${base60.flipped.map((f) => f.symbol).join(", ")})`}</td>
+                <td className="num" data-label="Paired">{base60.pairs}</td>
+                <td className="num" data-label="More after">{base60.after} of {base60.pairs}</td>
+                <td className="num" data-label="More before">{base60.before}{base60.beforeSymbols.length ? ` (${base60.beforeSymbols.join(", ")})` : ""}</td>
+                <td className="num" data-label="Median before">{base60.preText}</td>
+                <td className="num" data-label="Median after">{base60.postText}</td>
+                <td className="num" data-label="Flipped">{base60.flipped.length === 0 ? "0 (none)" : `${base60.flipped.length} (${base60.flipped.map((f) => f.symbol).join(", ")})`}</td>
               </tr>
             </tbody>
           </table>
@@ -310,6 +311,8 @@ export default function MethodologyPage() {
         ))}
         {REPO_URL && <p>Full history and the pipeline code are on <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub</a>.</p>}
       </section>
+      </div>
+      </div>
     </main>
   );
 }

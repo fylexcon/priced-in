@@ -104,7 +104,7 @@ class ShadingRenderer implements IPrimitivePaneRenderer {
         const left = Math.max(0, Math.min(width, this.xPre));
         const right = Math.max(0, Math.min(width, this.xNotice));
         if (right > left) {
-          context.fillStyle = "rgba(245, 158, 11, 0.10)";
+          context.fillStyle = "rgba(216, 64, 32, 0.10)";
           context.fillRect(left, 0, right - left, height);
         }
       }
@@ -114,7 +114,7 @@ class ShadingRenderer implements IPrimitivePaneRenderer {
         const left = Math.max(0, Math.min(width, this.xNotice));
         const right = Math.max(0, Math.min(width, this.xPost));
         if (right > left) {
-          context.fillStyle = "rgba(45, 212, 143, 0.10)";
+          context.fillStyle = "rgba(32, 74, 234, 0.10)";
           context.fillRect(left, 0, right - left, height);
         }
       }
@@ -140,7 +140,7 @@ class NoticeLineRenderer implements IPrimitivePaneRenderer {
       context.save();
 
       // Vertical dashed line at T
-      context.strokeStyle = "#f59e0b";
+      context.strokeStyle = "#c43214";
       context.lineWidth = 1.5;
       context.setLineDash([4, 4]);
       context.beginPath();
@@ -164,7 +164,7 @@ class NoticeLineRenderer implements IPrimitivePaneRenderer {
       if (pillX + pillW > width - 6) pillX = width - 6 - pillW;
 
       const radius = 4;
-      context.fillStyle = "rgba(245, 158, 11, 0.92)";
+      context.fillStyle = "#c43214";
       context.beginPath();
       context.moveTo(pillX + radius, pillY);
       context.lineTo(pillX + pillW - radius, pillY);
@@ -193,7 +193,7 @@ class NoticeLineRenderer implements IPrimitivePaneRenderer {
       context.closePath();
       context.fill();
 
-      context.fillStyle = "#0b0911";
+      context.fillStyle = "#ffffff";
       context.textBaseline = "middle";
       context.textAlign = "center";
       context.fillText(label, pillX + pillW / 2, pillY + pillH / 2 + 0.5);
@@ -362,32 +362,32 @@ export function CandleChart({
       width: container.clientWidth,
       height: container.clientHeight,
       layout: {
-        background: { type: ColorType.Solid, color: "#15111f" },
-        textColor: "#ada2ba",
+        background: { type: ColorType.Solid, color: "#ffffff" },
+        textColor: "#50617d",
         fontFamily:
           '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
         fontSize: 11,
       },
       grid: {
-        vertLines: { color: "rgba(38, 48, 66, 0.55)" },
-        horzLines: { color: "rgba(38, 48, 66, 0.55)" },
+        vertLines: { color: "#e2e8f4" },
+        horzLines: { color: "#e2e8f4" },
       },
       crosshair: {
         mode: CrosshairMode.Normal,
         vertLine: {
           color: "rgba(148, 163, 184, 0.45)",
-          labelBackgroundColor: "#352747",
+          labelBackgroundColor: "#163874",
         },
         horzLine: {
           color: "rgba(148, 163, 184, 0.45)",
-          labelBackgroundColor: "#352747",
+          labelBackgroundColor: "#163874",
         },
       },
       rightPriceScale: {
-        borderColor: "#302640",
+        borderColor: "#cbd5e7",
       },
       timeScale: {
-        borderColor: "#302640",
+        borderColor: "#cbd5e7",
         timeVisible: true,
         secondsVisible: false,
       },
@@ -398,12 +398,12 @@ export function CandleChart({
     const series: ISeriesApi<"Candlestick"> = chart.addSeries(
       CandlestickSeries,
       {
-        upColor: "#78eeb9",
-        downColor: "#ff8d9f",
-        borderUpColor: "#78eeb9",
-        borderDownColor: "#ff8d9f",
-        wickUpColor: "#78eeb9",
-        wickDownColor: "#ff8d9f",
+        upColor: "#204aea",
+        downColor: "#b22c1a",
+        borderUpColor: "#204aea",
+        borderDownColor: "#b22c1a",
+        wickUpColor: "#204aea",
+        wickDownColor: "#b22c1a",
         priceFormat: getPriceFormat(representativePrice),
       }
     );

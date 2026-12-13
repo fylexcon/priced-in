@@ -56,6 +56,7 @@ export default function DashboardPage() {
   return (
     <main className="main dashboard" id="main">
       <header className="site-header">
+        <p className="section-label">Solana · Upbit archive</p>
         <h1>Listing events</h1>
         <p className="site-subtitle">
           Compare Solana DEX returns at one-hour cutoffs around Upbit archive detection.

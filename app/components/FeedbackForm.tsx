@@ -37,7 +37,7 @@ export function FeedbackForm({ compact = false }: { compact?: boolean }) {
   }
 
   const cls = `feedback-card${compact ? " feedback-compact" : ""}`;
-  if (enabled === null) return <div className={cls} aria-busy="true"><p className="feedback-note">Loading feedback form…</p></div>;
+  if (enabled === null) return <div className={cls} aria-busy="true"><p className="feedback-note">Enable JavaScript to send feedback.</p></div>;
   if (!enabled) {
     return (
       <div className={cls} role="status">
