@@ -1,9 +1,9 @@
 {
   "version": 1,
   "complete": true,
-  "built_at": "2026-12-13T13:50:49.085Z",
-  "notice_count": 109,
-  "excluded_count": 94,
+  "built_at": "2026-12-13T16:56:15.549Z",
+  "notice_count": 180,
+  "excluded_count": 155,
   "included": [
     "arx-upbit-2026-06-23",
     "blend-upbit-2026-04-29",
@@ -19,7 +19,17 @@
     "spx-upbit-2026-06-16",
     "strk-upbit-2026-11-19",
     "useless-upbit-2026-09-08",
-    "wif-upbit-2026-05-06"
+    "wif-upbit-2026-05-06",
+    "prl-bithumb-2026-04-27",
+    "spx-bithumb-2026-06-16",
+    "arx-bithumb-2026-06-26",
+    "mplx-bithumb-2026-07-03",
+    "geod-bithumb-2026-07-27",
+    "ava-bithumb-2026-09-17",
+    "pybobo-bithumb-2026-10-21",
+    "cards-bithumb-2026-11-10",
+    "sanc-bithumb-2026-11-24",
+    "fight-bithumb-2026-12-03"
   ],
   "baseline": {
     "built_at": "2026-12-10T07:28:34.792Z",

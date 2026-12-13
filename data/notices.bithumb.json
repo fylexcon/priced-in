@@ -1,0 +1,566 @@
+[
+  {
+    "path": "/listings/bithumb-spot-listing-drv-2026-07-14/",
+    "error": "http_429"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "ZAMA",
+    "type": "Spot Listing",
+    "detected_utc": "April 14, 2026 05:39:12.024526 UTC",
+    "t": "2026-04-14T05:39:12Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-zama-2026-04-14/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "BASED",
+    "type": "Spot Listing",
+    "detected_utc": "April 21, 2026 05:22:50.698078 UTC",
+    "t": "2026-04-21T05:22:50Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-based-2026-04-21/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "CHIP",
+    "type": "Spot Listing",
+    "detected_utc": "April 21, 2026 06:46:14.813916 UTC",
+    "t": "2026-04-21T06:46:14Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-chip-2026-04-21/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "PRL",
+    "type": "Spot Listing",
+    "detected_utc": "April 27, 2026 06:11:39.867767 UTC",
+    "t": "2026-04-27T06:11:39Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-prl-2026-04-27/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "BLEND",
+    "type": "Spot Listing",
+    "detected_utc": "April 29, 2026 03:24:36.562554 UTC",
+    "t": "2026-04-29T03:24:36Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-blend-2026-04-29/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "MEGA",
+    "type": "Spot Listing",
+    "detected_utc": "April 30, 2026 02:58:23.658690 UTC",
+    "t": "2026-04-30T02:58:23Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-mega-2026-04-30/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "EDGEX",
+    "type": "Spot Listing",
+    "detected_utc": "May 7, 2026 01:47:35.395810 UTC",
+    "t": "2026-05-07T01:47:35Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-edgex-2026-05-07/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "PROS",
+    "type": "Spot Listing",
+    "detected_utc": "May 8, 2026 09:53:56.673892 UTC",
+    "t": "2026-05-08T09:53:56Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-pros-2026-05-08/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "UP",
+    "type": "Spot Listing",
+    "detected_utc": "May 13, 2026 09:46:53.218102 UTC",
+    "t": "2026-05-13T09:46:53Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-up-2026-05-13/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "AIGENSYN",
+    "type": "Spot Listing",
+    "detected_utc": "May 18, 2026 02:00:08.691326 UTC",
+    "t": "2026-05-18T02:00:08Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-aigensyn-2026-05-18/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "OPG",
+    "type": "Spot Listing",
+    "detected_utc": "May 22, 2026 01:57:00.971116 UTC",
+    "t": "2026-05-22T01:57:00Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-opg-2026-05-22/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "BILL",
+    "type": "Spot Listing",
+    "detected_utc": "May 28, 2026 05:16:32.784579 UTC",
+    "t": "2026-05-28T05:16:32Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-bill-2026-05-28/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "HNT",
+    "type": "Spot Listing",
+    "detected_utc": "June 1, 2026 01:45:21.341291 UTC",
+    "t": "2026-06-01T01:45:21Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-hnt-2026-06-01/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "SLX",
+    "type": "Spot Listing",
+    "detected_utc": "June 1, 2026 02:59:24.819997 UTC",
+    "t": "2026-06-01T02:59:24Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-slx-2026-06-01/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "CTR",
+    "type": "Spot Listing",
+    "detected_utc": "June 9, 2026 01:40:04.416227 UTC",
+    "t": "2026-06-09T01:40:04Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-ctr-2026-06-09/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "SPACE",
+    "type": "Spot Listing",
+    "detected_utc": "June 16, 2026 01:43:10.673501 UTC",
+    "t": "2026-06-16T01:43:10Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-space-2026-06-16/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "SPX",
+    "type": "Spot Listing",
+    "detected_utc": "June 16, 2026 02:22:14.857754 UTC",
+    "t": "2026-06-16T02:22:14Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-spx-2026-06-16/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "RE",
+    "type": "Spot Listing",
+    "detected_utc": "June 19, 2026 02:51:58.527754 UTC",
+    "t": "2026-06-19T02:51:58Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-re-2026-06-19/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "ARX",
+    "type": "Spot Listing",
+    "detected_utc": "June 26, 2026 06:07:57.770199 UTC",
+    "t": "2026-06-26T06:07:57Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-arx-2026-06-26/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "CAP",
+    "type": "Spot Listing",
+    "detected_utc": "June 30, 2026 01:49:26.976912 UTC",
+    "t": "2026-06-30T01:49:26Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-cap-2026-06-30/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "NEX",
+    "type": "Spot Listing",
+    "detected_utc": "July 3, 2026 03:46:16.087597 UTC",
+    "t": "2026-07-03T03:46:16Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-nex-2026-07-03/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "MPLX",
+    "type": "Spot Listing",
+    "detected_utc": "July 3, 2026 03:46:16.087597 UTC",
+    "t": "2026-07-03T03:46:16Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-mplx-2026-07-03/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "ICNT",
+    "type": "Spot Listing",
+    "detected_utc": "July 7, 2026 05:45:24.840861 UTC",
+    "t": "2026-07-07T05:45:24Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-icnt-2026-07-07/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "CHECK",
+    "type": "Spot Listing",
+    "detected_utc": "July 23, 2026 03:15:54.183659 UTC",
+    "t": "2026-07-23T03:15:54Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-check-2026-07-23/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "BANK",
+    "type": "Spot Listing",
+    "detected_utc": "July 27, 2026 02:19:21.117259 UTC",
+    "t": "2026-07-27T02:19:21Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-bank-2026-07-27/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "GEOD",
+    "type": "Spot Listing",
+    "detected_utc": "July 27, 2026 03:49:22.185351 UTC",
+    "t": "2026-07-27T03:49:22Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-geod-2026-07-27/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "O",
+    "type": "Spot Listing",
+    "detected_utc": "July 28, 2026 03:06:53.249288 UTC",
+    "t": "2026-07-28T03:06:53Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-o-2026-07-28/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "AEON",
+    "type": "Spot Listing",
+    "detected_utc": "July 29, 2026 05:23:18.365109 UTC",
+    "t": "2026-07-29T05:23:18Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-aeon-2026-07-29/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "RLUSD",
+    "type": "Spot Listing",
+    "detected_utc": "July 29, 2026 05:23:18.365109 UTC",
+    "t": "2026-07-29T05:23:18Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-rlusd-2026-07-29/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "GRVT",
+    "type": "Spot Listing",
+    "detected_utc": "July 31, 2026 02:24:09.159972 UTC",
+    "t": "2026-07-31T02:24:09Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-grvt-2026-07-31/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "USDG",
+    "type": "Spot Listing",
+    "detected_utc": "August 4, 2026 05:04:47.661148 UTC",
+    "t": "2026-08-04T05:04:47Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-usdg-2026-08-04/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "META2",
+    "type": "Spot Listing",
+    "detected_utc": "August 4, 2026 05:04:47.661148 UTC",
+    "t": "2026-08-04T05:04:47Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-meta2-2026-08-04/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "QUID",
+    "type": "Spot Listing",
+    "detected_utc": "August 4, 2026 10:18:04.927044 UTC",
+    "t": "2026-08-04T10:18:04Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-quid-2026-08-04/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "UB",
+    "type": "Spot Listing",
+    "detected_utc": "August 6, 2026 01:19:05.234637 UTC",
+    "t": "2026-08-06T01:19:05Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-ub-2026-08-06/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "BSB",
+    "type": "Spot Listing",
+    "detected_utc": "August 7, 2026 02:38:56.891349 UTC",
+    "t": "2026-08-07T02:38:56Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-bsb-2026-08-07/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "DOS",
+    "type": "Spot Listing",
+    "detected_utc": "August 11, 2026 01:17:37.040209 UTC",
+    "t": "2026-08-11T01:17:37Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-dos-2026-08-11/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "NEXO",
+    "type": "Spot Listing",
+    "detected_utc": "August 21, 2026 01:45:10.165578 UTC",
+    "t": "2026-08-21T01:45:10Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-nexo-2026-08-21/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "PROM",
+    "type": "Spot Listing",
+    "detected_utc": "August 24, 2026 01:43:16.976495 UTC",
+    "t": "2026-08-24T01:43:16Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-prom-2026-08-24/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "EURC",
+    "type": "Spot Listing",
+    "detected_utc": "August 28, 2026 02:11:28.327728 UTC",
+    "t": "2026-08-28T02:11:28Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-eurc-2026-08-28/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "FOLD",
+    "type": "Spot Listing",
+    "detected_utc": "August 28, 2026 02:11:28.327728 UTC",
+    "t": "2026-08-28T02:11:28Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-fold-2026-08-28/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "USELESS",
+    "type": "Spot Listing",
+    "detected_utc": "September 8, 2026 02:34:45.472910 UTC",
+    "t": "2026-09-08T02:34:45Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-useless-2026-09-08/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "CP",
+    "type": "Spot Listing",
+    "detected_utc": "September 8, 2026 03:31:12.014374 UTC",
+    "t": "2026-09-08T03:31:12Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-cp-2026-09-08/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "AVA",
+    "type": "Spot Listing",
+    "detected_utc": "September 17, 2026 01:52:20.176528 UTC",
+    "t": "2026-09-17T01:52:20Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-ava-2026-09-17/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "PYUSD",
+    "type": "Spot Listing",
+    "detected_utc": "September 28, 2026 04:51:31.315312 UTC",
+    "t": "2026-09-28T04:51:31Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-pyusd-2026-09-28/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "Q",
+    "type": "Spot Listing",
+    "detected_utc": "September 28, 2026 04:51:31.315312 UTC",
+    "t": "2026-09-28T04:51:31Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-q-2026-09-28/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "US",
+    "type": "Spot Listing",
+    "detected_utc": "October 2, 2026 03:14:47.784137 UTC",
+    "t": "2026-10-02T03:14:47Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-us-2026-10-02/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "POD",
+    "type": "Spot Listing",
+    "detected_utc": "October 6, 2026 07:52:10.553582 UTC",
+    "t": "2026-10-06T07:52:10Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-pod-2026-10-06/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "BR",
+    "type": "Spot Listing",
+    "detected_utc": "October 6, 2026 07:52:10.553582 UTC",
+    "t": "2026-10-06T07:52:10Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-br-2026-10-06/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "CASHCAT",
+    "type": "Spot Listing",
+    "detected_utc": "October 8, 2026 02:16:04.778926 UTC",
+    "t": "2026-10-08T02:16:04Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-cashcat-2026-10-08/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "AIA",
+    "type": "Spot Listing",
+    "detected_utc": "October 8, 2026 02:16:04.778926 UTC",
+    "t": "2026-10-08T02:16:04Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-aia-2026-10-08/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "PONS",
+    "type": "Spot Listing",
+    "detected_utc": "October 8, 2026 02:56:50.321291 UTC",
+    "t": "2026-10-08T02:56:50Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-pons-2026-10-08/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "XDP",
+    "type": "Spot Listing",
+    "detected_utc": "October 9, 2026 10:31:37.936545 UTC",
+    "t": "2026-10-09T10:31:37Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-xdp-2026-10-09/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "ZEST",
+    "type": "Spot Listing",
+    "detected_utc": "October 12, 2026 02:41:51.597408 UTC",
+    "t": "2026-10-12T02:41:51Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-zest-2026-10-12/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "KGEN",
+    "type": "Spot Listing",
+    "detected_utc": "October 12, 2026 08:55:06.958213 UTC",
+    "t": "2026-10-12T08:55:06Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-kgen-2026-10-12/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "ACU",
+    "type": "Spot Listing",
+    "detected_utc": "October 15, 2026 02:49:08.398860 UTC",
+    "t": "2026-10-15T02:49:08Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-acu-2026-10-15/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "CT",
+    "type": "Spot Listing",
+    "detected_utc": "October 19, 2026 07:58:28.563698 UTC",
+    "t": "2026-10-19T07:58:28Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-ct-2026-10-19/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "PYBOBO",
+    "type": "Spot Listing",
+    "detected_utc": "October 21, 2026 01:54:38.223919 UTC",
+    "t": "2026-10-21T01:54:38Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-pybobo-2026-10-21/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "AT",
+    "type": "Spot Listing",
+    "detected_utc": "October 21, 2026 11:46:56.964663 UTC",
+    "t": "2026-10-21T11:46:56Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-at-2026-10-21/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "AXIS",
+    "type": "Spot Listing",
+    "detected_utc": "October 24, 2026 00:32:06.850201 UTC",
+    "t": "2026-10-24T00:32:06Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-axis-2026-10-24/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "MAGMA",
+    "type": "Spot Listing",
+    "detected_utc": "November 5, 2026 06:50:40.904250 UTC",
+    "t": "2026-11-05T06:50:40Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-magma-2026-11-05/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "CARDS",
+    "type": "Spot Listing",
+    "detected_utc": "November 10, 2026 05:13:54.555754 UTC",
+    "t": "2026-11-10T05:13:54Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-cards-2026-11-10/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "HYPE",
+    "type": "Spot Listing",
+    "detected_utc": "November 10, 2026 05:13:54.555754 UTC",
+    "t": "2026-11-10T05:13:54Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-hype-2026-11-10/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "DNA",
+    "type": "Spot Listing",
+    "detected_utc": "November 13, 2026 04:46:42.581545 UTC",
+    "t": "2026-11-13T04:46:42Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-dna-2026-11-13/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "SQD",
+    "type": "Spot Listing",
+    "detected_utc": "November 24, 2026 03:45:35.505507 UTC",
+    "t": "2026-11-24T03:45:35Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-sqd-2026-11-24/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "SANC",
+    "type": "Spot Listing",
+    "detected_utc": "November 24, 2026 03:45:35.505507 UTC",
+    "t": "2026-11-24T03:45:35Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-sanc-2026-11-24/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "ON",
+    "type": "Spot Listing",
+    "detected_utc": "November 24, 2026 03:45:35.505507 UTC",
+    "t": "2026-11-24T03:45:35Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-on-2026-11-24/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "BLESS",
+    "type": "Spot Listing",
+    "detected_utc": "December 2, 2026 03:23:05.730985 UTC",
+    "t": "2026-12-02T03:23:05Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-bless-2026-12-02/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "RITUAL",
+    "type": "Spot Listing",
+    "detected_utc": "December 2, 2026 09:14:59.467283 UTC",
+    "t": "2026-12-02T09:14:59Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-ritual-2026-12-02/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "FIGHT",
+    "type": "Spot Listing",
+    "detected_utc": "December 3, 2026 03:00:03.021660 UTC",
+    "t": "2026-12-03T03:00:03Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-fight-2026-12-03/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "STRN",
+    "type": "Spot Listing",
+    "detected_utc": "December 9, 2026 06:21:56.833150 UTC",
+    "t": "2026-12-09T06:21:56Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-strn-2026-12-09/"
+  }
+]
