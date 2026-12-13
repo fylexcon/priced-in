@@ -8,9 +8,13 @@ import { spawn } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { crawl } from "../lib/crawl.mjs";
+import { computeStats } from "../lib/snapshot.mjs";
+import { buildHeadline } from "../lib/headline.mjs";
 
 const root = new URL("../", import.meta.url);
 const slugs = readdirSync(new URL("data/events/", root)).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
+const events = slugs.map(slug => JSON.parse(readFileSync(new URL(`data/events/${slug}.json`, root), "utf8")));
+const stats = computeStats(events);
 let server, origin;
 
 const freePort = () => new Promise((res) => { const s = createServer().listen(0, () => { const { port } = s.address(); s.close(() => res(port)); }); });
@@ -52,7 +56,7 @@ test("CSV preserves the full sample and leaves unavailable returns blank", async
     assert.equal(row.paired_eligible, row.pre_1h_pct && row.post_1h_pct ? "yes" : "no");
     assert.match(row.source, /^https:\/\/cryptolisting\.ws\/listings\/upbit-spot-listing-/);
   }
-  assert.equal(rows.filter(row => row.paired_eligible === "yes").length, 14);
+  assert.equal(rows.filter(row => row.paired_eligible === "yes").length, stats.comparableCount);
   const sanc = rows.find(row => row.symbol === "SANC");
   assert.equal(sanc.baseline_close_utc, "2026-11-13T02:15:00.000Z");
   assert.equal(sanc.before_span_minutes, "55");
@@ -79,9 +83,10 @@ test("dashboard serves headline statistics and every event row without JavaScrip
     assert.ok(section.includes(notice.source));
     assert.ok(section.includes(notice.reason.replaceAll("<", "&lt;")));
   }
-  assert.match(main, /\+0\.17%/);
-  assert.match(main, /\+24\.60%/);
-  assert.match(main, /\$3,925,497/);
+  const { preText, postText } = buildHeadline(events);
+  assert.ok(main.includes(preText));
+  assert.ok(main.includes(postText));
+  assert.ok(main.includes("$" + stats.totalFirstMinuteUsd.toLocaleString("en-US")));
   const table = main.match(/<tbody>[\s\S]*?<\/tbody>/)?.[0] ?? "";
   assert.equal(table.match(/<tr\b/g)?.length, slugs.length);
   for (const slug of slugs) assert.ok(table.includes(`href="/e/${slug}"`), slug);
@@ -92,6 +97,19 @@ test("every internal link, image and stylesheet reachable from the site returns 
   assert.deepEqual(failures, []);
   for (const s of slugs) assert.equal(pages.get(`/e/${s}`), 200, `event page /e/${s} is linked and returns 200`);
   assert.ok(pages.size > slugs.length + 10, `crawled ${pages.size} URLs`);
+});
+
+test("home advertises absolute social images and serves a 1200x675 headline PNG", async () => {
+  const html = await (await fetch(origin + "/")).text();
+  assert.match(html, /property="og:image" content="https?:\/\/[^"]+"/);
+  assert.match(html, /name="twitter:image" content="https?:\/\/[^"]+\/summary-card\.png"/);
+  const card = await fetch(origin + "/summary-card.png");
+  assert.equal(card.status, 200);
+  assert.equal(card.headers.get("content-type"), "image/png");
+  const png = Buffer.from(await card.arrayBuffer());
+  assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 675);
 });
 
 test("explicit routes: pages, share cards, OG images", async () => {

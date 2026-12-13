@@ -1,16 +1,29 @@
 import { MotionRoot } from "@/app/components/MotionRoot";
 import { closeSegments } from "@/lib/trace.mjs";
 import Link from "next/link";
+import type { Metadata } from "next";
 import archiveSnapshot from "@/data/snapshot.json";
 import { getAllEvents, getExclusions, getStats, type ListingEvent } from "@/lib/events";
 import { formatSignedPercent, formatUsd } from "@/lib/format";
 import { CasePicker } from "./components/CasePicker";
-import { getEventCardPath, describeBaselineCandle } from "@/lib/share.mjs";
+import { getEventCardPath, describeBaselineCandle, buildXIntentUrl, resolveSiteOrigin } from "@/lib/share.mjs";
+import { buildHeadline } from "@/lib/headline.mjs";
 import { CoinGeckoBadge } from "./components/Footer";
 import { FeedbackForm } from "./components/FeedbackForm";
 import { SubscribeForm } from "./components/SubscribeForm";
+import { DatasetStatusStrip, getDatasetStatus } from "./components/DatasetStatus";
+import { SETTLE_SECONDS } from "@/lib/live.mjs";
 import { COINGECKO_ENDPOINTS, DEMO_VIDEO_URL } from "@/lib/site";
 
+// The home page's X card is the dataset headline card; event pages keep their own cards.
+export const metadata: Metadata = {
+  twitter: {
+    card: "summary_large_image",
+    title: "Priced In — Upbit Solana Listing Moves",
+    description: "Compare Solana DEX returns at one-hour cutoffs around Upbit listing detection and buys in the preceding hour and detection minute.",
+    images: [{ url: "/summary-card.png", width: 1200, height: 675, alt: "Priced In headline card: how many Upbit listings moved more after archive detection than before, with median returns at one-hour cutoffs" }],
+  },
+};
 
 function PriceTrace({ event, id }: { event: ListingEvent; id: string }) {
   const detection = Date.parse(event.t) / 1000;
@@ -80,6 +93,9 @@ export default function HomePage() {
       plot: <PriceTrace event={event} id={`trace-${event.slug}`} />,
     }));
   const baseline = featured ? describeBaselineCandle(featured) : null;
+  const dataset = getDatasetStatus();
+  const headline = buildHeadline(events);
+  const summaryShareUrl = buildXIntentUrl(headline.shareText, `${resolveSiteOrigin()}/`);
 
   return (
     <main className="landing" id="main">
@@ -108,6 +124,7 @@ export default function HomePage() {
         <div><dt>Eligible events</dt><dd>{stats.count}</dd></div>
         <div><dt>Paired events</dt><dd>{stats.comparableCount}</dd></div>
       </dl>
+      <DatasetStatusStrip />
       <section className="landing-section" id="how-it-works">
         <h2>How it works</h2>
         <ol className="method-steps">
@@ -147,6 +164,19 @@ export default function HomePage() {
       <section className="landing-section" id="data">
         <div className="landing-section-head"><h2>Data</h2><a className="primary-link" href="/events.csv" download>Download {stats.count} events · CSV ↓</a></div>
         <p>Each row includes the mint, pool, detection time, returns, buys, baseline close, actual candle spans, paired eligibility and the archived notice link. Empty cells mean missing data.</p>
+        <div className="summary-share">
+          <a href="/summary-card.png" aria-label="Open the dataset headline card">
+            <img width="1200" height="675" src="/summary-card.png" alt={`Priced In headline card: ${headline.claim} Median ${headline.preText} at the 1h cutoff before and ${headline.postText} at the 1h cutoff after.`} loading="lazy" />
+          </a>
+          <div>
+            <p className="section-label">Share the headline</p>
+            <p>{headline.claim} The card is rebuilt with the data.</p>
+            <div className="hero-ctas">
+              <a className="primary-link" href={summaryShareUrl} target="_blank" rel="noopener noreferrer">Share on X <span aria-hidden="true">↗</span></a>
+              <a className="secondary-link" href="/summary-card.png" download="priced-in-headline.png">Download card ↓</a>
+            </div>
+          </div>
+        </div>
         <dl className="endpoint-list">
           {COINGECKO_ENDPOINTS.map(({ label, path, use }) => (
             <div key={path}><dt>{label}</dt><dd><p>{use}</p><code>{path}</code></dd></div>
@@ -157,13 +187,13 @@ export default function HomePage() {
       <section className="landing-section faq" id="faq">
         <h2>Frequently asked questions</h2>
         <details><summary>What does Priced In measure?</summary><p>We compare Solana DEX returns at one-hour cutoffs before and after the archive detected each Upbit listing notice. We separately total buys across the token’s Solana pools in the preceding hour and in the first 60 seconds from detection.</p></details>
-        <details><summary>Where does the data come from?</summary><p>Notice times come from the CryptoListing.ws archive. Token matching, pools, price candles and historical trades come from the CoinGecko API. Selected transactions are re-checked on Solana mainnet. Everything is computed once from a fixed snapshot; the site makes no live calls. See <Link href="/methodology#data-sources">data sources</Link>.</p></details>
+        <details><summary>Where does the data come from?</summary><p>Notice times come from the CryptoListing.ws archive. Token matching, pools, price candles and historical trades come from the CoinGecko API. Selected transactions are re-checked on Solana mainnet. Each event is computed once at build time and committed with the site; pages make no live calls. See <Link href="/methodology#data-sources">data sources</Link>.</p></details>
         <details><summary>What does archive detection mean?</summary><p>T is the timestamp when CryptoListing.ws detected the Upbit spot listing notice in its archive. The exchange’s signed publish timestamp is unavailable.</p></details>
         <details><summary>How are the returns calculated?</summary><p>We use the latest completed five-minute candle at each cutoff and at detection (T). Closes can be up to 30 minutes old at the one-hour cutoffs and three hours old at the 24-hour cutoff. Actual spans can differ. Each event shows the baseline age and exact close times.</p></details>
         <details><summary>Which events are included in the medians?</summary><p>The paired comparison uses {stats.comparableCount} events with returns at both one-hour cutoffs. Across all {stats.post1hCount} events with a return after detection, the median was {formatSignedPercent(stats.medianPost1hAll)}.</p></details>
         <details><summary>Where can the sample miss activity?</summary><p>Token matching uses current CoinGecko coin and Upbit ticker state. Pool selection ranks only CoinGecko’s top three currently returned Solana pools, with a minimum of {formatUsd(exclusions.rules.min_pre24h_pool_volume_usd)} in pre-detection volume. Delisted markets and historical pools outside that shortlist can be missed.</p></details>
         <details><summary>Can a buy establish prior knowledge?</summary><p>Trading records show timing. Buys in the block second containing T cannot be ordered relative to archive detection. Buying before an announcement is not proof of prior knowledge.</p></details>
-        <details><summary>How fresh is the data?</summary><p>The current snapshot covers {archiveSnapshot.notice_count} archived Upbit notices and was built on {archiveSnapshot.built_at.slice(0, 10)}. It is rebuilt manually; the <Link href="/methodology#status">status section</Link> lists the build time and changes.</p></details>
+        <details><summary>How fresh is the data?</summary><p>The data covers {archiveSnapshot.notice_count} archived Upbit notices and was last built {dataset.builtAtText}. The daily workflow checks new listings for market data once they are at least {SETTLE_SECONDS / 3600} hours old. The <Link href="/methodology#status">status section</Link> lists the build source, pending notices and changes.</p></details>
         <details><summary>Is this financial advice?</summary><p>No. Priced In is a research tool about the timing of past moves in a small sample. It is not a trading signal, and nothing here is a recommendation to buy or sell anything.</p></details>
         <details><summary>Why only Solana and only Upbit?</summary><p>Upbit notices are a clear, timestamped event, and Solana DEX trades are public and fine-grained enough to measure around them. Other exchanges and chains are not covered yet.</p></details>
       </section>

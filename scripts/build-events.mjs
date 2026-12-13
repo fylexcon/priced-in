@@ -1,10 +1,15 @@
 // Priced In data pipeline (M1b).
 // Input:  data/notices.upbit.json (from scripts/fetch-notices.mjs)
 // Output: data/events/<slug>.json for every kept event, data/exclusions.json with a reason for each dropped notice,
-//         and data/snapshot.json manifest (written only on complete full runs with zero failures).
-// Raw API responses are cached in data/cache/ (gitignored), so re-runs cost no credits.
+//         and data/snapshot.json manifest. Incremental runs can publish notices as pending.
+// Full rebuilds cache raw API responses in data/cache/ (gitignored).
 // Usage: node scripts/build-events.mjs [--only=SANC,CARDS] [--refresh]
-// The CoinGecko key is read from .env and never printed.
+//        node scripts/build-events.mjs --incremental [--merge]
+//   --merge stages newly fetched notices in memory until the incremental run can publish them.
+//   --incremental keeps every event and exclusion already published, screens only notices not decided yet,
+//   holds back notices detected less than SETTLE_SECONDS ago (listed as pending in data/snapshot.json), and
+//   needs no API key when nothing is ready. This is what the daily workflow runs (npm run update).
+// The CoinGecko key is read from .env (or the environment) and never printed.
 import {
   readFileSync,
   writeFileSync,
@@ -15,7 +20,21 @@ import {
 } from "node:fs";
 import { createHash } from "node:crypto";
 import { eventReturns, splitTrades } from "../lib/returns.mjs";
-import { isNoticeExcluded, shouldPublishFullSnapshot } from "../lib/snapshot.mjs";
+import { fileURLToPath } from "node:url";
+import {
+  isNoticeExcluded,
+  shouldPublishFullSnapshot,
+  loadSnapshotEvents,
+} from "../lib/snapshot.mjs";
+import {
+  SETTLE_SECONDS,
+  MARKET_GRACE_SECONDS,
+  availableAfter,
+  fetchNewNotices,
+  handledNotices,
+  planIncremental,
+  pendingRecord,
+} from "../lib/live.mjs";
 import {
   fetchCgWithRetry,
   isValidCachedPayload,
@@ -41,11 +60,20 @@ const env = existsSync(new URL(".env", root))
     )
   : {};
 const KEY = process.env.COINGECKO_API_KEY || env.COINGECKO_API_KEY;
-if (!KEY) throw new Error("Set COINGECKO_API_KEY in .env");
 const args = Object.fromEntries(
   process.argv.slice(2).map((a) => a.replace(/^--/, "").split("="))
 );
 const ONLY = args.only ? new Set(args.only.split(",")) : null;
+const INCREMENTAL = "incremental" in args;
+if (INCREMENTAL && ONLY) throw new Error("--incremental and --only cannot be combined");
+if ("merge" in args && !INCREMENTAL) throw new Error("--merge requires --incremental");
+const PENDING_REASON = `waiting until ${SETTLE_SECONDS / 3600}h after archive detection to check market and return data`;
+/** Who ran this build; the site only claims a daily cadence for builds made by the scheduled workflow file. */
+const runInfo = (mode) => ({
+  mode,
+  automated: process.env.GITHUB_ACTIONS === "true",
+  trigger: process.env.GITHUB_EVENT_NAME || "local",
+});
 
 // Fixed rules, set before looking at results.
 const RULES = {
@@ -57,17 +85,21 @@ const RULES = {
 };
 
 const CG = "https://pro-api.coingecko.com/api/v3";
-mkdirSync(new URL("data/cache/", root), { recursive: true });
-mkdirSync(new URL("data/events/", root), { recursive: true });
+if (!INCREMENTAL) {
+  mkdirSync(new URL("data/cache/", root), { recursive: true });
+  mkdirSync(new URL("data/events/", root), { recursive: true });
+}
 let calls = 0,
   cached = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function cg(apiPath, { cache = true, validate = null } = {}) {
+// A retry must see newly indexed mints and markets, even on a machine with a full-build cache.
+async function cg(apiPath, { cache = !INCREMENTAL, validate = null } = {}) {
   const f = new URL(
     `data/cache/${createHash("sha1").update(apiPath).digest("hex")}.json`,
     root
   );
+  if (!KEY) throw new Error("Set COINGECKO_API_KEY in .env or the environment");
   if (cache && !args.refresh && existsSync(f)) {
     try {
       const parsed = JSON.parse(readFileSync(f, "utf8"));
@@ -110,7 +142,7 @@ async function rpcTx(sig) {
     `data/cache/rpc-${createHash("sha1").update(sig).digest("hex")}.json`,
     root
   );
-  if (existsSync(f)) return JSON.parse(readFileSync(f, "utf8"));
+  if (!INCREMENTAL && existsSync(f)) return JSON.parse(readFileSync(f, "utf8"));
   for (let attempt = 0; attempt < 5; attempt++) {
     if (attempt) await sleep(1000 * 2 ** attempt);
     try {
@@ -139,7 +171,7 @@ async function rpcTx(sig) {
         if (j.error.code === -32602 || j.error.code === -32015) {
           rpcFails++;
           return {
-            error: `rpc ${j.error.code}: ${j.error.message.slice(0, 80)}`,
+            error: `rpc ${j.error.code}`,
           };
         }
         continue;
@@ -152,7 +184,7 @@ async function rpcTx(sig) {
         ok: r.meta?.err == null,
         signer: r.transaction?.message?.accountKeys?.[0] ?? null,
       };
-      writeFileSync(f, JSON.stringify(out));
+      if (!INCREMENTAL) writeFileSync(f, JSON.stringify(out));
       await sleep(250);
       return out;
     } catch {
@@ -173,10 +205,60 @@ const recordFailure = (ticker, step, res) => {
   });
 };
 
-// 1. Symbol -> Solana coins, from one /coins/list call.
-const listRes = await cg("/coins/list?include_platform=true", {
-  validate: validateCoinsList,
-});
+const noticesPath = new URL("data/notices.upbit.json", root);
+const stored = JSON.parse(readFileSync(noticesPath, "utf8"));
+const { notices, added } = "merge" in args
+  ? await fetchNewNotices(stored)
+  : { notices: stored, added: [] };
+const nowS = Date.now() / 1000;
+const snapshotPath = new URL("data/snapshot.json", root);
+const exclusionsPath = new URL("data/exclusions.json", root);
+const prevSnapshot = existsSync(snapshotPath)
+  ? JSON.parse(readFileSync(snapshotPath, "utf8"))
+  : null;
+
+// Incremental: decide up front which notices are already published, new and ready, or still pending.
+let plan = null;
+let prevExclusions = null;
+const pending = [];
+if (INCREMENTAL) {
+  if (!prevSnapshot) throw new Error("--incremental needs an existing data/snapshot.json");
+  prevExclusions = JSON.parse(readFileSync(exclusionsPath, "utf8"));
+  const prevEvents = loadSnapshotEvents(
+    fileURLToPath(new URL("data/events/", root)),
+    fileURLToPath(exclusionsPath),
+    fileURLToPath(snapshotPath)
+  );
+  if (prevEvents.length !== prevSnapshot.included.length ||
+      prevExclusions.excluded.length !== prevSnapshot.excluded_count ||
+      notices.length < prevSnapshot.notice_count) {
+    throw new Error("Published data and data/snapshot.json disagree; refusing to update");
+  }
+  plan = planIncremental(
+    notices,
+    handledNotices(prevEvents, prevExclusions.excluded),
+    nowS,
+    RULES.notice_type
+  );
+  if (!KEY) {
+    // No key (e.g. the repository secret is not set yet): ready notices stay pending instead of failing the run.
+    for (const [n, a] of plan) if (a === "process") plan.set(n, "no_key");
+    if ([...plan.values()].includes("no_key")) {
+      console.log("::warning::COINGECKO_API_KEY is not set; ready notices are left pending");
+    }
+  }
+  const counts = {};
+  for (const a of plan.values()) counts[a] = (counts[a] ?? 0) + 1;
+  console.log("incremental plan:", counts);
+}
+const needsCg = !plan || [...plan.values()].includes("process");
+
+// 1. Symbol -> Solana coins, from one /coins/list call (skipped when an incremental run has nothing ready).
+const listRes = needsCg
+  ? await cg("/coins/list?include_platform=true", {
+      validate: validateCoinsList,
+    })
+  : { ok: true, data: [] };
 if (!listRes.ok) {
   recordFailure(null, "coins_list", listRes);
   console.error("Fatal CoinGecko /coins/list failure:", listRes);
@@ -190,9 +272,6 @@ if (!listRes.ok) {
     solBySymbol.get(s).push(c);
   }
 
-  const notices = JSON.parse(
-    readFileSync(new URL("data/notices.upbit.json", root), "utf8")
-  );
   const seen = new Set();
   const kept = [];
   const keptEvents = [];
@@ -209,7 +288,21 @@ if (!listRes.ok) {
       ...extra,
     });
 
+  const missingMarket = (n, reason, extra) => {
+    if (INCREMENTAL && nowS < availableAfter(n, MARKET_GRACE_SECONDS)) {
+      pending.push(pendingRecord(n, `${reason}. Retrying until a match or a check at least ${MARKET_GRACE_SECONDS / 3600}h after detection.`, "retry"));
+    } else {
+      drop(n, reason, extra);
+    }
+  };
+
   for (const n of notices) {
+    const action = plan?.get(n);
+    if (action === "handled") {
+      // Decided in an earlier build: reuse it, but remember the ticker for the repeat-notice rule.
+      if (!n.error && n.t && n.type === RULES.notice_type) seen.add(n.ticker);
+      continue;
+    }
     if (n.error || !n.t) {
       drop(n, "could not parse notice page");
       continue;
@@ -227,12 +320,22 @@ if (!listRes.ok) {
       continue;
     }
     seen.add(n.ticker);
+    if (action === "pending") {
+      pending.push(pendingRecord(n, PENDING_REASON));
+      continue;
+    }
+    if (action === "no_key") {
+      pending.push(
+        pendingRecord(n, "COINGECKO_API_KEY is not set; screened at the first rebuild after it is added", "retry")
+      );
+      continue;
+    }
 
     // Upbit sometimes suffixes tickers (MEME2, UP2, META2) when the symbol is taken.
     const sym = n.ticker.replace(/2$/, "");
     const cands = solBySymbol.get(n.ticker) || solBySymbol.get(sym) || [];
     if (!cands.length) {
-      drop(n, "no CoinGecko coin with this symbol has a Solana mint");
+      missingMarket(n, "no CoinGecko coin with this symbol has a Solana mint");
       continue;
     }
     let order = cands,
@@ -271,7 +374,7 @@ if (!listRes.ok) {
     }
     if (tickersFailed) continue;
     if (!coinRef) {
-      drop(
+      missingMarket(
         n,
         "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
         { coin_ids: order.map((c) => c.id) }
@@ -462,6 +565,10 @@ if (!listRes.ok) {
     const rpc_checks = [];
     for (const [role, tx, sender] of toCheck) {
       const r = await rpcTx(tx);
+      if (INCREMENTAL && (!r || r.error)) {
+        recordFailure(n.ticker, "solana_rpc", { error: "transaction unavailable", retryable: true });
+        break;
+      }
       rpc_checks.push({
         role,
         tx,
@@ -476,6 +583,7 @@ if (!listRes.ok) {
       });
     }
 
+    if (INCREMENTAL && failures.some(f => f.ticker === n.ticker)) continue;
     const slug = `${n.ticker.toLowerCase()}-upbit-${n.t.slice(0, 10)}`;
     const ev = {
       slug,
@@ -534,7 +642,81 @@ if (!listRes.ok) {
   }
 
   const overlap = keptEvents.filter((ev) => isNoticeExcluded(ev, excluded));
-  if (ONLY) {
+  if (INCREMENTAL) {
+    // A notice whose requests failed is neither kept nor excluded: it stays pending and is retried next run.
+    const failedTickers = new Set(failures.map((f) => f.ticker));
+    for (const n of notices) {
+      if (plan.get(n) !== "process" || !failedTickers.has(n.ticker)) continue;
+      const steps = [...new Set(failures.filter((f) => f.ticker === n.ticker).map((f) => f.step))];
+      pending.push(
+        pendingRecord(
+          n,
+          `Data request failed (${steps.join(", ")}), retry at the next rebuild`,
+          "retry"
+        )
+      );
+    }
+    if (failures.length) console.error("Failures (left pending, retried next run):", failures);
+    const newEvents = keptEvents;
+    // A separate repeat notice can share a failed ticker and still have a valid exclusion.
+    const newExcluded = excluded;
+    const allExcluded = [...prevExclusions.excluded, ...newExcluded];
+    const included = [...prevSnapshot.included, ...newEvents.map((e) => e.slug)];
+    if (included.length + allExcluded.length + pending.length !== notices.length ||
+        new Set(included).size !== included.length) {
+      throw new Error("Notice decisions do not balance; refusing to update");
+    }
+    const clash = newEvents.filter(
+      (ev) =>
+        isNoticeExcluded(ev, allExcluded) ||
+        prevSnapshot.included.includes(ev.slug) ||
+        existsSync(new URL(`data/events/${ev.slug}.json`, root))
+    );
+    if (clash.length) {
+      console.error(
+        "New events clash with published events or exclusions; writing nothing:",
+        clash.map((e) => e.slug)
+      );
+      process.exitCode = 1;
+    } else {
+      for (const ev of newEvents) {
+        writeFileSync(
+          new URL(`data/events/${ev.slug}.json`, root),
+          JSON.stringify(ev, null, 1),
+          { flag: "wx" }
+        );
+      }
+      if (added.length) writeFileSync(noticesPath, JSON.stringify(notices, null, 2));
+      if (newExcluded.length) {
+        writeFileSync(
+          exclusionsPath,
+          JSON.stringify({ rules: prevExclusions.rules, excluded: allExcluded }, null, 1)
+        );
+      }
+      const snapshot = {
+        version: 1,
+        complete: true,
+        built_at: new Date().toISOString(),
+        notice_count: notices.length,
+        excluded_count: allExcluded.length,
+        included,
+        // The dataset as first published; the site counts what is new since then.
+        baseline: prevSnapshot.baseline ?? {
+          built_at: prevSnapshot.built_at,
+          notice_count: prevSnapshot.notice_count,
+          excluded_count: prevSnapshot.excluded_count,
+          included: prevSnapshot.included,
+        },
+        pending,
+        run: runInfo("incremental"),
+      };
+      writeFileSync(snapshotPath, JSON.stringify(snapshot, null, 2) + "\n");
+      console.log(
+        `incremental: ${newEvents.length} new event(s) [${newEvents.map((e) => e.slug).join(", ")}], ` +
+          `${newExcluded.length} new exclusion(s), ${pending.length} pending`
+      );
+    }
+  } else if (ONLY) {
     console.log(
       `--only mode: left data/exclusions.json, data/snapshot.json, and untouched event files unchanged.`
     );
@@ -581,6 +763,9 @@ if (!listRes.ok) {
       notice_count: notices.length,
       excluded_count: excluded.length,
       included: [...kept].sort(),
+      ...(prevSnapshot?.baseline ? { baseline: prevSnapshot.baseline } : {}),
+      pending: [],
+      run: runInfo("full"),
     };
     writeFileSync(
       new URL("data/snapshot.json", root),
