@@ -2,6 +2,7 @@ import { MotionRoot } from "@/app/components/MotionRoot";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllEvents, getExclusions, getStats } from "@/lib/events";
+import { computeExactHourSensitivity } from "@/lib/sensitivity.mjs";
 import { FeedbackForm } from "../components/FeedbackForm";
 import {
   formatSignedPercent,
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
 export default function DashboardPage() {
   const events = getAllEvents();
   const stats = getStats(events);
+  const sensitivity = computeExactHourSensitivity(events);
   const exclusions = getExclusions();
 
   const rows: EventTableRow[] = events.map((event) => ({
@@ -218,6 +220,10 @@ export default function DashboardPage() {
             five-minute candle at each cutoff. Closes can be up to 30 minutes
             old (3 hours at the 24h cutoff), so actual spans vary. Each event
             shows the baseline age and close times. Missing returns show as <code>n/a</code>.
+            Restricting to exact 60-minute windows without stale candles leaves{" "}
+            {sensitivity.strict.after} of {sensitivity.strict.pairs} moving more after (
+            {sensitivity.strict.flipped.length} flipped; see the{" "}
+            <Link href="/methodology#sensitivity">sensitivity check</Link>).
           </li>
           <li>
             <strong>Onchain buys:</strong> Aggregated from CoinGecko onchain
