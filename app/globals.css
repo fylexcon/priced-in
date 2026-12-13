@@ -852,6 +852,10 @@ body { font-family: var(--font-inter), system-ui, sans-serif; }
 }
 .hero-copy h1 { font-size: clamp(3.3rem, 6.55vw, 6.1rem); }
 .hero-copy p { font-size: clamp(1.05rem, 1.72vw, 1.42rem); max-width: 28em; color: var(--text-soft); margin: 24px 0 30px; }
+.hero-copy p.hero-finding { margin: -6px 0 26px; font-size: clamp(1rem, 1.5vw, 1.2rem); color: var(--text); }
+.hero-finding strong { color: #c6a3ff; }
+.hero-finding-note { display: block; margin-top: 6px; font-size: .86rem; color: var(--text-soft); }
+.hero-finding-note a { color: inherit; text-decoration: underline; }
 .primary-link { display: inline-flex; justify-content: center; align-items: center; gap: 14px; min-height: 48px; background: #f5efff; color: #120c1b; border-radius: 6px; padding: 11px 18px; font-weight: 700; }
 .primary-link:hover { color: #120c1b; background: #dfcdff; text-decoration: none; }
 .hero-market, .featured-event figure { min-width: 0; margin: 0; }

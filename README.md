@@ -15,7 +15,7 @@ The figures and demo below describe the first release on 10 December 2026. The s
 
 [Research on centralized exchanges](research/priced-in-report.md#1-is-the-problem-real) finds that prices can move before trading starts. For tokens already trading on Solana DEXs, we can also see how much they moved before the listing notice reached the archive.
 
-Priced In screened **109** archived Upbit notices and kept **15** tokens with a qualifying Solana pool. Across the **14** events with returns at both one-hour cutoffs, the median was **+0.17%** before archive detection and **+24.60%** after. Only **2 of 14** had a larger absolute move before detection. Buys in the detection minute totaled **$3,925,497** across all 15 tokens. The [methodology](https://pricedin-app.vercel.app/methodology), [snapshot](data/snapshot.json), [events](data/events), [exclusions](data/exclusions.json) and [pipeline](scripts/build-events.mjs) document each decision.
+Priced In screened **109** archived Upbit notices and kept **15** tokens with a qualifying Solana pool. Across the **14** events with returns at both one-hour cutoffs, **12 of 14** moved more after archive detection than before (medians **+0.17%** before and **+24.60%** after; only **2 of 14**, USELESS and PRL, had a larger absolute move before detection). Restricting to exact 60-minute windows with no stale fallback candles keeps **10 of 12** moving more after (**0 events flip**). Buys in the detection minute totaled **$3,925,497** across all 15 tokens. The [methodology](https://pricedin-app.vercel.app/methodology), [snapshot](data/snapshot.json), [events](data/events), [exclusions](data/exclusions.json) and [pipeline](scripts/build-events.mjs) document each decision.
 
 ## Try it
 
@@ -36,6 +36,20 @@ Priced In screened **109** archived Upbit notices and kept **15** tokens with a 
 4. The **price chart** marks `T` with an amber line on the CLOUD/USDC Meteora pool's five-minute candles. SANC moved **-0.47%** from 01:20 to 02:15 UTC (55 minutes) and **+146.67%** from 02:15 to 03:25 UTC (70 minutes). The [CSV](https://pricedin-app.vercel.app/events.csv) gives the baseline close, both spans, paired eligibility and the archived notice link for every event.
 5. Under the chart, the **onchain buys**: **$193** of buys in the hour before, then **$242,283** across **361 buys** in the detection minute, of which **$76,064** fell in the detection block second and can't be ordered against `T`. The first observed buy after `T` came at **+1s** and links to **Solscan**. All **4/4** key transactions were re-checked on Solana.
 6. The **share card** puts both returns, the baseline candle age, the pool and `T` on one 1200×630 PNG. **Download PNG** or **Share on X**.
+
+### Exact 60-minute sensitivity check
+
+Because the default one-hour cutoffs allow completed five-minute candles up to 30 minutes old, quiet pools can have unequal spans (for example, SANC compares 55 minutes before with 70 minutes after). Recomputing directly from the committed five-minute candles in [`data/events/`](data/events) using [`exactHourReturns` and `baselineSymmetricHourReturns`](lib/returns.mjs) (aggregated in [`lib/sensitivity.mjs`](lib/sensitivity.mjs)):
+
+| Window rule | Paired events | Moved more after | Moved more before | Median before | Median after | Events flipped |
+|---|---:|---:|---|---:|---:|---|
+| Default 1h cutoffs (up to 30m stale) | 14 | 12 of 14 | 2 (USELESS, PRL) | +0.17% | +24.60% | — |
+| Exact 60m around `T` (no stale candles) | 12 | 10 of 12 | 2 (USELESS, PRL) | +0.54% | +15.03% | 0 (none) |
+| Exact ±60m from baseline close | 13 | 11 of 13 | 2 (USELESS, PRL) | +0.24% | +15.14% | 0 (none) |
+
+- **Events that flip:** **0** under either exact 60-minute rule.
+- **Strict exact 60m around `T` (10 of 12):** requires the immediate completed 5-minute candle at the 5-minute boundary at or before `T`, `T-1h` and `T+1h` (zero stale fallback candles). **SANC** (default 55m/70m) and **MPLX** (default 65m/60m) drop out because a cutoff fell on a 5-minute gap; **BMT** was already unpaired.
+- **Baseline-centered exact ±60m (11 of 13):** keeps each event's baseline close and requires exact candles 60m before and 60m after it. **SANC** recomputes on exact 60m spans (`01:15 → 02:15 → 03:15 UTC`) to **-0.04%** before and **+139.29%** after (still overwhelmingly more after); only **MPLX** lacks an exact 60m-before candle.
 
 ## Events CSV
 
@@ -130,7 +144,7 @@ flowchart TB
   BUILD -- "events, exclusions" --> SNAP
 ```
 
-- **Why committed data, rebuilt incrementally** — every page and share card uses committed JSON, so the site makes **0** CoinGecko or Solana calls at visit time. [The workflow](.github/workflows/rebuild-data.yml) is scheduled for 06:17 UTC daily. It runs `npm run update` and commits `data/` after tests and a successful build. Published events and exclusions keep their original order. New listings are eligible for market checks at least 12 hours after detection. A missing Solana mint or Upbit market stays pending until a match appears or a successful check at least 72 hours after detection finds none.
+- **Why committed data, rebuilt incrementally** — every page and share card uses committed JSON, so the site makes **0** CoinGecko or Solana calls at visit time. Each snapshot records its rebuild time and whether it came from a manual build or a scheduled rebuild in [`data/snapshot.json`](data/snapshot.json). The site shows which kind built the current snapshot; [a GitHub Actions workflow](.github/workflows/rebuild-data.yml) is configured for 06:17 UTC daily to run `npm run update` and commit `data/` after tests and a successful build once its API key secret is added, and the site will not claim scheduled daily updates until a scheduled rebuild is recorded. Published events and exclusions keep their original order. New listings are eligible for market checks at least 12 hours after detection. A missing Solana mint or Upbit market stays pending until a match appears or a successful check at least 72 hours after detection finds none.
 - **Why archive detection time** — Upbit publishes no signed timestamp that we can read. We keep the CryptoListing.ws detection timestamp to the microsecond and use the start of that second for `T`. The baseline candle never includes the candle that contains `T`.
 - **Why the Upbit market check:** many Upbit tickers share a symbol with unrelated Solana tokens. A match counts only when CoinGecko shows that same coin trading on Upbit, which dropped **20** look-alike notices.
 - **Why buys are netted per transaction:** pool legs of one transaction are combined, and a transaction counts as a buy only if the sender ends up with more of the token, so routing and round trips don't inflate the numbers.
@@ -189,14 +203,14 @@ No keys are needed: the pages, charts and share cards all build from the committ
 To rebuild the data, copy `.env.example` to `.env`, set `COINGECKO_API_KEY` (the historical onchain endpoints need an Analyst key or higher) and optionally `SOLANA_RPC_URL`, then:
 
 ```bash
-npm run update               # daily path: new notices only; published events and exclusions are kept as they are
+npm run update               # incremental path: new notices only; published events and exclusions are kept as they are
 npm run notices              # full refetch of the CryptoListing.ws archive
 npm run data                 # full rebuild of events, exclusions and snapshot (add -- --only=SANC,CARDS for a partial run)
 ```
 
-The daily workflow needs the repository secret `COINGECKO_API_KEY` (and optionally `SOLANA_RPC_URL`). With no new notice ready it makes no CoinGecko calls.
+The scheduled rebuild workflow ([`.github/workflows/rebuild-data.yml`](.github/workflows/rebuild-data.yml), configured for 06:17 UTC daily) has not run on a schedule yet and needs the repository secret `COINGECKO_API_KEY` (and optionally `SOLANA_RPC_URL`) once enabled. With no new notice ready it makes no CoinGecko calls.
 
-The daily update stops before publication if an archive fetch fails, a new page is unreadable or the CoinGecko coin list fails. A missing key or a failed per-notice request leaves the affected listing pending. A partial `npm run data` or a full rebuild with a CoinGecko request failure leaves the manifest and exclusions untouched. The feedback and "Get updates" forms need the Resend variables in [`.env.example`](.env.example) and show "opens soon" until they're set. All variables are server-only.
+An incremental update stops before publication if an archive fetch fails, a new page is unreadable or the CoinGecko coin list fails. A missing key or a failed per-notice request leaves the affected listing pending. A partial `npm run data` or a full rebuild with a CoinGecko request failure leaves the manifest and exclusions untouched. The feedback and "Get updates" forms need the Resend variables in [`.env.example`](.env.example) and show "opens soon" until they're set. All variables are server-only.
 
 ## Limits
 

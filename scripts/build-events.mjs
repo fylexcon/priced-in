@@ -30,6 +30,7 @@ import {
   SETTLE_SECONDS,
   MARKET_GRACE_SECONDS,
   availableAfter,
+  buildRunInfo,
   fetchNewNotices,
   handledNotices,
   planIncremental,
@@ -68,12 +69,8 @@ const INCREMENTAL = "incremental" in args;
 if (INCREMENTAL && ONLY) throw new Error("--incremental and --only cannot be combined");
 if ("merge" in args && !INCREMENTAL) throw new Error("--merge requires --incremental");
 const PENDING_REASON = `waiting until ${SETTLE_SECONDS / 3600}h after archive detection to check market and return data`;
-/** Who ran this build; the site only claims a daily cadence for builds made by the scheduled workflow file. */
-const runInfo = (mode) => ({
-  mode,
-  automated: process.env.GITHUB_ACTIONS === "true",
-  trigger: process.env.GITHUB_EVENT_NAME || "local",
-});
+/** Who ran this build; the site only claims a daily cadence for scheduled rebuilds. */
+const runInfo = (mode) => buildRunInfo(mode);
 
 // Fixed rules, set before looking at results.
 const RULES = {

@@ -4,7 +4,9 @@ import Link from "next/link";
 import archiveSnapshot from "@/data/snapshot.json";
 import notices from "@/data/notices.upbit.json";
 import { getAllEvents, getExclusions, getStats } from "@/lib/events";
-import { formatUsd } from "@/lib/format";
+import { formatSignedPercent, formatUsd } from "@/lib/format";
+import { buildHeadline } from "@/lib/headline.mjs";
+import { computeExactHourSensitivity } from "@/lib/sensitivity.mjs";
 import { COINGECKO_ENDPOINTS, REPO_URL } from "@/lib/site";
 import { CoinGeckoBadge } from "../components/Footer";
 import { BuildLine, NewSinceLine, PendingList, getDatasetStatus, scheduleTime } from "../components/DatasetStatus";
@@ -21,7 +23,7 @@ const CHANGELOG: { date: string; items: string[] }[] = [
     date: "2026-12-13",
     items: [
       "Incremental rebuild (npm run update): adds new archive notices, keeps every published event and exclusion unchanged, and lists notices under 12 hours old as pending.",
-      "Daily GitHub Actions rebuild workflow added; the status line says whether the current build came from it.",
+      "GitHub Actions rebuild workflow added; the status line reports whether the current snapshot came from a scheduled rebuild or a manual build.",
     ],
   },
   {
@@ -41,6 +43,12 @@ const CHANGELOG: { date: string; items: string[] }[] = [
 export default function MethodologyPage() {
   const events = getAllEvents();
   const stats = getStats(events);
+  const headline = buildHeadline(events);
+  const sensitivity = computeExactHourSensitivity(events);
+  const { strict: strict60, baselineCentered: base60 } = sensitivity;
+  const headlineBeforeSymbols = events
+    .filter((e) => e.returns.pre_1h !== null && e.returns.post_1h !== null && Math.abs(e.returns.pre_1h) > Math.abs(e.returns.post_1h))
+    .map((e) => e.symbol);
   const exclusions = getExclusions();
   const reasons = Object.entries(
     exclusions.excluded.reduce<Record<string, number>>((acc, x) => {
@@ -73,6 +81,7 @@ export default function MethodologyPage() {
         <a href="#reference-time">Reference time</a>
         <a href="#selection">Event and pool selection</a>
         <a href="#returns">Returns</a>
+        <a href="#sensitivity">60-minute sensitivity check</a>
         <a href="#buys">Onchain buys</a>
         <a href="#limits">Limits</a>
         <a href="#data-sources">Data sources</a>
@@ -119,8 +128,125 @@ export default function MethodologyPage() {
           <li>We take the latest completed five-minute USD candle in the selected pool at each cutoff (24h and 1h before T, 1h and 6h after T). The baseline is the latest candle that closed by T.</li>
           <li>For returns before detection, we measure the change from the earlier close to the baseline. For returns after detection, we measure the change from the baseline to the later close.</li>
           <li>Closes can be up to 30 minutes old at T and the other cutoffs, except at 24h where we allow three hours. Older or missing prices yield <code>n/a</code>.</li>
-          <li>Each event shows the baseline age and actual close times. For <Link href="/e/sanc-upbit-2026-11-13">Sanctum</Link>, the baseline closed 10m 01s before T, so the one-hour cutoffs give spans of 55 minutes before and 70 minutes after.</li>
+          <li>Each event shows the baseline age and actual close times. For <Link href="/e/sanc-upbit-2026-11-13">Sanctum</Link>, the baseline closed 10m 01s before T, so the one-hour cutoffs give spans of 55 minutes before and 70 minutes after (see the <a href="#sensitivity">exact 60-minute sensitivity check</a> below).</li>
           <li>The headline medians use the same {stats.comparableCount} events with returns at both one-hour cutoffs.</li>
+        </ul>
+      </section>
+
+      <section id="sensitivity" className="doc-section">
+        <h2>Exact 60-minute sensitivity check</h2>
+        <p>
+          Because the default one-hour cutoffs allow completed five-minute candles up to 30 minutes old, a quiet pool
+          can yield asymmetric before/after spans (such as Sanctum&apos;s 55 minutes before vs 70 minutes after).
+          To test whether asymmetric spans drive the finding, we recompute directly from the committed five-minute
+          candles using the same <code>candleAt</code> and <code>pct</code> pipeline functions in{" "}
+          <code>lib/returns.mjs</code> under two exact 60-minute rules.
+        </p>
+        <div className="table-wrap doc-table">
+          <table>
+            <caption className="sr-only">Comparison of default one-hour cutoffs and exact 60-minute sensitivity checks</caption>
+            <thead>
+              <tr>
+                <th>Window rule</th>
+                <th className="num">Paired</th>
+                <th className="num">More after</th>
+                <th className="num">More before</th>
+                <th className="num">Med. before</th>
+                <th className="num">Med. after</th>
+                <th className="num">Flipped</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Default 1h cutoffs (up to 30m stale)</td>
+                <td className="num">{headline.pairs}</td>
+                <td className="num">{headline.after} of {headline.pairs}</td>
+                <td className="num">{headline.before}{headlineBeforeSymbols.length ? ` (${headlineBeforeSymbols.join(", ")})` : ""}</td>
+                <td className="num">{headline.preText}</td>
+                <td className="num">{headline.postText}</td>
+                <td className="num">—</td>
+              </tr>
+              <tr>
+                <td>Exact 60m around the last 5-min boundary ≤ T</td>
+                <td className="num">{strict60.pairs}</td>
+                <td className="num">{strict60.after} of {strict60.pairs}</td>
+                <td className="num">{strict60.before}{strict60.beforeSymbols.length ? ` (${strict60.beforeSymbols.join(", ")})` : ""}</td>
+                <td className="num">{strict60.preText}</td>
+                <td className="num">{strict60.postText}</td>
+                <td className="num">{strict60.flipped.length === 0 ? "0 (none)" : `${strict60.flipped.length} (${strict60.flipped.map((f) => f.symbol).join(", ")})`}</td>
+              </tr>
+              <tr>
+                <td>Exact ±60m from baseline close</td>
+                <td className="num">{base60.pairs}</td>
+                <td className="num">{base60.after} of {base60.pairs}</td>
+                <td className="num">{base60.before}{base60.beforeSymbols.length ? ` (${base60.beforeSymbols.join(", ")})` : ""}</td>
+                <td className="num">{base60.preText}</td>
+                <td className="num">{base60.postText}</td>
+                <td className="num">{base60.flipped.length === 0 ? "0 (none)" : `${base60.flipped.length} (${base60.flipped.map((f) => f.symbol).join(", ")})`}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li>
+            <strong>Events that flip:</strong>{" "}
+            {strict60.flipped.length === 0 && base60.flipped.length === 0
+              ? "0 events flip side between moving more before vs after archive detection under either exact 60-minute rule."
+              : [
+                  strict60.flipped.length > 0
+                    ? `Strict exact 60m around T: ${strict60.flipped.map((f) => `${f.symbol} (${f.headlineSide} → ${f.exactSide})`).join(", ")}.`
+                    : "Strict exact 60m around T: 0 flipped.",
+                  base60.flipped.length > 0
+                    ? `Baseline-centered exact ±60m: ${base60.flipped.map((f) => `${f.symbol} (${f.headlineSide} → ${f.exactSide})`).join(", ")}.`
+                    : "Baseline-centered exact ±60m: 0 flipped.",
+                ].join(" ")}
+          </li>
+          {strict60.droppedFromHeadline.length > 0 && (
+            <li>
+              <strong>Strict exact 60m around T ({strict60.after} of {strict60.pairs}):</strong> requires the immediate
+              completed five-minute candle at the five-minute boundary at or before T, T−1h and T+1h (zero stale
+              fallback candles). Compared with the {headline.pairs} paired events,{" "}
+              {strict60.droppedFromHeadline.map((d, i) => (
+                <span key={d.slug}>
+                  {i > 0 ? ", " : ""}
+                  <Link href={`/e/${d.slug}`}>{d.symbol}</Link> (default{" "}
+                  {d.headlinePreSpanMinutes ?? "n/a"}m before / {d.headlinePostSpanMinutes ?? "n/a"}m after)
+                </span>
+              ))}{" "}
+              drop out because a cutoff had no exact candle.
+            </li>
+          )}
+          <li>
+            <strong>Exact ±60m centered on each baseline close ({base60.after} of {base60.pairs}):</strong> keeps each
+            event&apos;s baseline close and requires exact completed candles 60 minutes before and 60 minutes after it.
+            {base60.recomputed.length > 0 && (
+              <>
+                {" "}Recomputed events:{" "}
+                {base60.recomputed.map((r, i) => (
+                  <span key={r.slug}>
+                    {i > 0 ? "; " : ""}
+                    <Link href={`/e/${r.slug}`}>{r.symbol}</Link> moves from{" "}
+                    {formatSignedPercent(r.headlinePre)} / {formatSignedPercent(r.headlinePost)} to{" "}
+                    {formatSignedPercent(r.exactPre)} before / {formatSignedPercent(r.exactPost)} after (more{" "}
+                    {r.exactSide})
+                  </span>
+                ))}
+                .
+              </>
+            )}
+            {base60.droppedFromHeadline.length > 0 && (
+              <>
+                {" "}Excluded due to a missing exact 60-minute candle:{" "}
+                {base60.droppedFromHeadline.map((d, i) => (
+                  <span key={d.slug}>
+                    {i > 0 ? ", " : ""}
+                    <Link href={`/e/${d.slug}`}>{d.symbol}</Link>
+                  </span>
+                ))}
+                .
+              </>
+            )}
+          </li>
         </ul>
       </section>
 
@@ -166,7 +292,14 @@ export default function MethodologyPage() {
           <div><dt>Data build</dt><dd><BuildLine status={dataset} /></dd></div>
           <div><dt>New since first release</dt><dd><NewSinceLine status={dataset} /><PendingList status={dataset} /></dd></div>
           <div><dt>Coverage</dt><dd>{archiveSnapshot.notice_count} archived Upbit spot listing notices, {noticeTimes[0]?.slice(0, 10) ?? "n/a"} to {noticeTimes.at(-1)?.slice(0, 10) ?? "n/a"}</dd></div>
-          <div><dt>Updates</dt><dd>The GitHub Actions workflow is configured for {scheduleTime} daily. It adds new archive notices and retries pending checks. Incremental updates preserve published events and exclusions.</dd></div>
+          <div>
+            <dt>Updates</dt>
+            <dd>
+              {dataset.daily
+                ? <>Scheduled rebuilds run via GitHub Actions at {scheduleTime} daily{dataset.nextRunText ? ` (next scheduled run: ${dataset.nextRunText})` : ""}. Incremental updates add new archive notices, retry pending checks and preserve published events and exclusions.</>
+                : <>This snapshot came from a {dataset.automated ? "manual GitHub Actions" : "manual"} build, not a scheduled rebuild. A GitHub Actions workflow is configured for {scheduleTime} daily and will preserve published events and exclusions once enabled.</>}
+            </dd>
+          </div>
           <div><dt>Live calls</dt><dd>None. Pages and share cards are static.</dd></div>
         </dl>
         <h2 className="doc-h2-spaced">Changelog</h2>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { formatSignedPercent, returnTone } from "@/lib/format";
 import type { EventTableRow } from "../components/EventsTable";
@@ -73,6 +73,9 @@ export function PairedReturnsChart({ rows }: { rows: EventTableRow[] }) {
   const [externalHighlight, setExternalHighlight] = useState<string | null>(
     null
   );
+  const [chartMotion, setChartMotion] = useState<"idle" | "wait" | "play">("idle");
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const plotRef = useRef<HTMLOListElement | null>(null);
 
   const { paired, unpaired } = useMemo(() => {
     const pairedItems: PairedItem[] = [];
@@ -122,6 +125,119 @@ export function PairedReturnsChart({ rows }: { rows: EventTableRow[] }) {
     [paired]
   );
 
+  useEffect(() => {
+    if (!paired.length) return;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (reduced?.matches) {
+      setChartMotion("idle");
+      return;
+    }
+
+    const isElementInView = (el: Element | null) => {
+      if (!el) return false;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      return rect.height > 0 && rect.top < vh && rect.bottom > 0;
+    };
+
+    const isTargetVisible = () =>
+      window.location.hash === "#paired-returns" ||
+      isElementInView(sectionRef.current) ||
+      isElementInView(plotRef.current);
+
+    // Already on screen on initial load or direct hash navigation: render immediately without blinking out.
+    if (isTargetVisible()) {
+      setChartMotion("idle");
+      return;
+    }
+
+    setChartMotion("wait");
+
+    let triggered = false;
+    let settleTimer: number | null = null;
+    let rafId: number | null = null;
+    let hashRafId: number | null = null;
+    let observer: IntersectionObserver | null = null;
+
+    const detach = () => {
+      observer?.disconnect();
+      observer = null;
+      window.removeEventListener("scroll", checkVisibility);
+      window.removeEventListener("resize", checkVisibility);
+      window.removeEventListener("hashchange", onHashChange);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (hashRafId !== null) {
+        window.cancelAnimationFrame(hashRafId);
+        hashRafId = null;
+      }
+    };
+
+    const playOnce = () => {
+      if (triggered) return;
+      triggered = true;
+      detach();
+      setChartMotion("play");
+      const settleMs = 620 + paired.length * 22 + 480;
+      settleTimer = window.setTimeout(() => {
+        settleTimer = null;
+        setChartMotion("idle");
+      }, settleMs);
+    };
+
+    function checkVisibility() {
+      if (isTargetVisible()) playOnce();
+    }
+
+    function onHashChange() {
+      checkVisibility();
+      if (!triggered) {
+        hashRafId = window.requestAnimationFrame(checkVisibility);
+      }
+    }
+
+    const onReducedChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        triggered = true;
+        detach();
+        if (settleTimer !== null) {
+          window.clearTimeout(settleTimer);
+          settleTimer = null;
+        }
+        setChartMotion("idle");
+      }
+    };
+
+    if ("IntersectionObserver" in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            playOnce();
+          }
+        },
+        { rootMargin: "0px", threshold: 0 }
+      );
+      if (sectionRef.current) observer.observe(sectionRef.current);
+      if (plotRef.current) observer.observe(plotRef.current);
+    }
+
+    window.addEventListener("scroll", checkVisibility, { passive: true });
+    window.addEventListener("resize", checkVisibility, { passive: true });
+    window.addEventListener("hashchange", onHashChange);
+    reduced?.addEventListener?.("change", onReducedChange);
+    rafId = window.requestAnimationFrame(checkVisibility);
+
+    return () => {
+      detach();
+      reduced?.removeEventListener?.("change", onReducedChange);
+      if (settleTimer !== null) {
+        window.clearTimeout(settleTimer);
+      }
+    };
+  }, [paired.length]);
+
   if (!paired.length) return null;
 
   const movedMoreBeforeItems = paired.filter((item) => item.movedMoreBefore);
@@ -134,6 +250,7 @@ export function PairedReturnsChart({ rows }: { rows: EventTableRow[] }) {
 
   return (
     <section
+      ref={sectionRef}
       className={`section ${styles.section}`}
       id="paired-returns"
       aria-labelledby="paired-returns-title"
@@ -310,8 +427,15 @@ export function PairedReturnsChart({ rows }: { rows: EventTableRow[] }) {
           </div>
 
           <ol
+            ref={plotRef}
             className={`paired-plot ${styles.plot} ${
               externalHighlight ? styles.plotHasExternal : ""
+            } ${
+              chartMotion === "wait"
+                ? styles.plotWait
+                : chartMotion === "play"
+                  ? `${styles.plotWait} ${styles.plotPlay}`
+                  : ""
             }`}
             aria-label={`Paired 1h before and 1h after returns for ${paired.length} events on a shared percentage scale`}
           >

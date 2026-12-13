@@ -19,10 +19,25 @@ const REVEAL_SELECTOR = [
 ].join(",");
 
 // Charts whose draw-in waits until they are on screen.
-const CHART_SELECTOR = ".featured-event .price-trace, .paired-plot, .chart-canvas";
+// PairedReturnsChart manages its own reveal/draw-in so React owns its classes and mobile hash jumps never stall.
+const CHART_SELECTOR = ".featured-event .price-trace, .chart-canvas";
 
 const STAGGER_MS = 100;
 const MAX_STAGGER_STEPS = 6;
+
+function getHashTarget(): Element | null {
+  const raw = window.location.hash.slice(1);
+  if (!raw) return null;
+  try {
+    return document.getElementById(decodeURIComponent(raw));
+  } catch {
+    return document.getElementById(raw);
+  }
+}
+
+function touchesHashTarget(el: Element, target: Element | null): boolean {
+  return Boolean(target && (el === target || el.contains(target) || target.contains(el)));
+}
 
 export function MotionRoot() {
   const pathname = usePathname();
@@ -47,6 +62,15 @@ export function MotionRoot() {
       el.style.removeProperty("--reveal-delay");
     };
 
+    const revealNow = (el: HTMLElement, delay = 0) => {
+      if (!el.classList.contains("reveal")) return;
+      revealer.unobserve(el);
+      el.style.setProperty("--reveal-delay", `${delay}ms`);
+      el.classList.add("is-revealed");
+      // Drop the helper classes once settled so hover transitions take over.
+      later(() => settle(el), delay + 1000);
+    };
+
     const revealer = new IntersectionObserver(
       (entries) => {
         const batch = entries
@@ -54,12 +78,8 @@ export function MotionRoot() {
           .map((entry) => entry.target as HTMLElement)
           .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
         batch.forEach((el, index) => {
-          revealer.unobserve(el);
           const delay = Math.min(index, MAX_STAGGER_STEPS) * STAGGER_MS;
-          el.style.setProperty("--reveal-delay", `${delay}ms`);
-          el.classList.add("is-revealed");
-          // Drop the helper classes once settled so hover transitions take over.
-          later(() => settle(el), delay + 1000);
+          revealNow(el, delay);
         });
       },
       { rootMargin: "0px 0px -8% 0px", threshold: 0.01 }
@@ -74,32 +94,56 @@ export function MotionRoot() {
             entry.target.classList.add("chart-play");
           });
       },
-      { rootMargin: "0px 0px -12% 0px", threshold: 0.15 }
+      { rootMargin: "0px", threshold: 0.01 }
     );
 
+    const initialHashTarget = getHashTarget();
     const revealTargets = Array.from(document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR));
     revealTargets.forEach((el) => {
-      if (el.classList.contains("reveal") || !below(el)) return;
+      if (el.classList.contains("reveal") || !below(el) || touchesHashTarget(el, initialHashTarget)) return;
       el.classList.add("reveal");
       revealer.observe(el);
     });
 
-    document.querySelectorAll<Element>(CHART_SELECTOR).forEach((el) => {
+    const chartTargets = Array.from(document.querySelectorAll<Element>(CHART_SELECTOR));
+    chartTargets.forEach((el) => {
       if (el.classList.contains("chart-wait")) return;
       // A canvas chart has not painted yet, so it can always wipe in.
-      // An SVG chart already on screen stays as it is rather than blinking out.
+      // An SVG chart already on screen or targeted by the URL hash stays as it is rather than blinking out.
       const canvas = el.classList.contains("chart-canvas");
-      if (!canvas && !below(el)) return;
+      if (!canvas && (!below(el) || touchesHashTarget(el, initialHashTarget))) return;
       el.classList.add("chart-wait");
       charts.observe(el);
     });
 
+    const onHashChange = () => {
+      const target = getHashTarget();
+      if (!target) return;
+      revealTargets.forEach((el) => {
+        if (touchesHashTarget(el, target)) revealNow(el, 0);
+      });
+      chartTargets.forEach((el) => {
+        if (touchesHashTarget(el, target) && el.classList.contains("chart-wait")) {
+          charts.unobserve(el);
+          el.classList.add("chart-play");
+        }
+      });
+    };
+
+    window.addEventListener("hashchange", onHashChange);
+
     return () => {
+      window.removeEventListener("hashchange", onHashChange);
       revealer.disconnect();
       charts.disconnect();
       timers.forEach((id) => window.clearTimeout(id));
       revealTargets.forEach((el) => {
         if (el.classList.contains("reveal")) settle(el);
+      });
+      chartTargets.forEach((el) => {
+        if (el.classList.contains("chart-wait") && !el.classList.contains("chart-play")) {
+          el.classList.remove("chart-wait");
+        }
       });
     };
   }, [pathname]);

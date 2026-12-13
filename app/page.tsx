@@ -8,10 +8,11 @@ import { formatSignedPercent, formatUsd } from "@/lib/format";
 import { CasePicker } from "./components/CasePicker";
 import { getEventCardPath, describeBaselineCandle, buildXIntentUrl, resolveSiteOrigin } from "@/lib/share.mjs";
 import { buildHeadline } from "@/lib/headline.mjs";
+import { computeExactHourSensitivity } from "@/lib/sensitivity.mjs";
 import { CoinGeckoBadge } from "./components/Footer";
 import { FeedbackForm } from "./components/FeedbackForm";
 import { SubscribeForm } from "./components/SubscribeForm";
-import { DatasetStatusStrip, getDatasetStatus } from "./components/DatasetStatus";
+import { DatasetStatusStrip, getDatasetStatus, scheduleTime } from "./components/DatasetStatus";
 import { SETTLE_SECONDS } from "@/lib/live.mjs";
 import { COINGECKO_ENDPOINTS, DEMO_VIDEO_URL } from "@/lib/site";
 
@@ -95,6 +96,7 @@ export default function HomePage() {
   const baseline = featured ? describeBaselineCandle(featured) : null;
   const dataset = getDatasetStatus();
   const headline = buildHeadline(events);
+  const sensitivity = computeExactHourSensitivity(events).strict;
   const summaryShareUrl = buildXIntentUrl(headline.shareText, `${resolveSiteOrigin()}/`);
 
   return (
@@ -104,6 +106,18 @@ export default function HomePage() {
           <span className="study-kicker">Solana · Upbit listing study</span>
           <h1>Was it already<br /> <em>priced in?</em></h1>
           <p>Did Solana prices move before the news? Compare returns at one-hour cutoffs around the time the archive detected each Upbit notice.</p>
+          {headline.pairs > 0 && (
+            <p className="hero-finding">
+              <strong>{headline.after} of {headline.pairs}</strong> listings moved more after archive detection than before.
+              {sensitivity.pairs > 0 && (
+                <span className="hero-finding-note">
+                  Exact 60-minute windows: {sensitivity.after} of {sensitivity.pairs}
+                  {sensitivity.droppedFromHeadline.length > 0 ? ` (${sensitivity.droppedFromHeadline.length} lack exact candles)` : ""}, {sensitivity.flipped.length} flip.{" "}
+                  <Link href="/methodology#sensitivity">How we checked</Link>
+                </span>
+              )}
+            </p>
+          )}
           <div className="hero-ctas">
             <Link href="/app" className="primary-link">Explore {stats.count} events <span aria-hidden="true">→</span></Link>
             <Link href="/methodology" className="secondary-link">Read the methodology</Link>
@@ -193,7 +207,7 @@ export default function HomePage() {
         <details><summary>Which events are included in the medians?</summary><p>The paired comparison uses {stats.comparableCount} events with returns at both one-hour cutoffs. Across all {stats.post1hCount} events with a return after detection, the median was {formatSignedPercent(stats.medianPost1hAll)}.</p></details>
         <details><summary>Where can the sample miss activity?</summary><p>Token matching uses current CoinGecko coin and Upbit ticker state. Pool selection ranks only CoinGecko’s top three currently returned Solana pools, with a minimum of {formatUsd(exclusions.rules.min_pre24h_pool_volume_usd)} in pre-detection volume. Delisted markets and historical pools outside that shortlist can be missed.</p></details>
         <details><summary>Can a buy establish prior knowledge?</summary><p>Trading records show timing. Buys in the block second containing T cannot be ordered relative to archive detection. Buying before an announcement is not proof of prior knowledge.</p></details>
-        <details><summary>How fresh is the data?</summary><p>The data covers {archiveSnapshot.notice_count} archived Upbit notices and was last built {dataset.builtAtText}. The daily workflow checks new listings for market data once they are at least {SETTLE_SECONDS / 3600} hours old. The <Link href="/methodology#status">status section</Link> lists the build source, pending notices and changes.</p></details>
+        <details><summary>How fresh is the data?</summary><p>The data covers {archiveSnapshot.notice_count} archived Upbit notices and was last rebuilt {dataset.builtAtText} ({dataset.daily ? `scheduled rebuild, daily at ${scheduleTime}` : dataset.automated ? "manual GitHub Actions build" : "manual build"}). {dataset.daily ? `Scheduled runs check new listings for market data once they are at least ${SETTLE_SECONDS / 3600} hours old.` : `No scheduled rebuild has been recorded in this snapshot yet; once enabled, the rebuild workflow checks new listings for market data once they are at least ${SETTLE_SECONDS / 3600} hours old.`} The <Link href="/methodology#status">status section</Link> lists the build source, pending notices and changes.</p></details>
         <details><summary>Is this financial advice?</summary><p>No. Priced In is a research tool about the timing of past moves in a small sample. It is not a trading signal, and nothing here is a recommendation to buy or sell anything.</p></details>
         <details><summary>Why only Solana and only Upbit?</summary><p>Upbit notices are a clear, timestamped event, and Solana DEX trades are public and fine-grained enough to measure around them. Other exchanges and chains are not covered yet.</p></details>
       </section>
