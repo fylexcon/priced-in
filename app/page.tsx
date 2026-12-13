@@ -60,7 +60,8 @@ export default function HomePage() {
   const dataset = getDatasetStatus();
   const headline = buildHeadline(events);
   const sensitivity = computeExactHourSensitivity(events).strict;
-  const summaryShareUrl = buildXIntentUrl(headline.shareText, `${resolveSiteOrigin()}/`);
+  const exactMedian = sensitivity.pairs ? `Exact 60-minute median after (${sensitivity.pairs} pairs) ${sensitivity.postText}.` : "";
+  const summaryShareUrl = buildXIntentUrl([headline.shareText, exactMedian].filter(Boolean).join(" "), `${resolveSiteOrigin()}/`);
 
   return (
     <main className="landing" id="main">
@@ -77,6 +78,11 @@ export default function HomePage() {
             <div><dt>Median 1h before</dt><dd>{formatSignedPercent(stats.medianPre1h)}</dd></div>
             <div><dt>Median 1h after</dt><dd>{formatSignedPercent(stats.medianPost1h)}</dd></div>
           </dl>
+          {sensitivity.pairs > 0 && (
+            <p className="hero-exact">
+              Exact 60m median after <strong>{sensitivity.postText}</strong> · {sensitivity.pairs} pairs
+            </p>
+          )}
           <div className="hero-ctas">
             <Link href="/app" className="primary-link">Explore {stats.count} events <span aria-hidden="true">→</span></Link>
             <Link href="/methodology" className="secondary-link">Methodology <span aria-hidden="true">↗</span></Link>
@@ -173,7 +179,7 @@ export default function HomePage() {
         <p>Each row includes the mint, pool, detection time, returns, buys, baseline close, actual candle spans, paired eligibility and the archived notice link. Empty cells mean missing data.</p>
         <div className="summary-share">
           <a href="/summary-card.png" aria-label="Open the dataset headline card">
-            <img width="1200" height="675" src="/summary-card.png" alt={`Priced In headline card: ${headline.claim} Median ${headline.preText} at the 1h cutoff before and ${headline.postText} at the 1h cutoff after.`} fetchPriority="low" />
+            <img width="1200" height="675" src="/summary-card.png" alt={`Priced In headline card: ${headline.claim} Median ${headline.preText} at the 1h cutoff before and ${headline.postText} at the 1h cutoff after. ${exactMedian}`} fetchPriority="low" />
           </a>
           <div>
             <p className="section-label">Share the headline</p>

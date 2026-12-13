@@ -87,6 +87,8 @@ h1, h2, .section-head h2, .method-card h2, .links-card h2 {
 .hero-metrics div + div { border-left: 1px solid var(--border-strong); padding-left: clamp(22px, 3vw, 44px); }
 .hero-metrics dd { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.1; font-weight: 610; font-variant-numeric: tabular-nums; letter-spacing: -.06em; margin: 4px 0 0; }
 .hero-metrics div + div dd, .featured-returns div + div dd { color: var(--blue); }
+.hero-exact { margin: -10px 0 22px; font-size: .9rem; color: var(--muted); }
+.hero-exact strong { color: var(--blue); font-variant-numeric: tabular-nums; }
 
 /* Chart plate */
 .hero-example {
@@ -252,6 +254,7 @@ h1, h2, .section-head h2, .method-card h2, .links-card h2 {
   .hero-copy h1 { font-size: 15vw; margin: 22px 0 13px; }
   .hero-finding { margin: 0; font-size: 1.02rem; }
   .hero-metrics { margin: 22px 0; }
+  .hero-exact { font-size: .82rem; }
   .hero-metrics dd { font-size: clamp(1.8rem, 8.65vw, 2.5rem); }
   .hero-metrics dt, .case-pair { font-size: .72rem; }
   .primary-link { font-size: .87rem; padding: 10px 14px; gap: 12px; }

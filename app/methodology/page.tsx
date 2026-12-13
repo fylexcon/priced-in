@@ -130,6 +130,7 @@ export default function MethodologyPage() {
           <li>Closes can be up to 30 minutes old at T and the other cutoffs, except at 24h where we allow three hours. Older or missing prices yield <code>n/a</code>.</li>
           <li>Each event shows the baseline age and actual close times. For <Link href="/e/sanc-upbit-2026-11-13">Sanctum</Link>, the baseline closed 10m 01s before T, so the one-hour cutoffs give spans of 55 minutes before and 70 minutes after (see the <a href="#sensitivity">exact 60-minute sensitivity check</a> below).</li>
           <li>The headline medians use the same {stats.comparableCount} events with returns at both one-hour cutoffs.</li>
+          <li>We round each return to two decimal places before taking the median, then display the median to two decimal places.</li>
         </ul>
       </section>
 
