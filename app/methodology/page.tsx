@@ -3,8 +3,9 @@ import Link from "next/link";
 import archiveSnapshot from "@/data/snapshot.json";
 import notices from "@/data/notices.upbit.json";
 import bithumbNotices from "@/data/notices.bithumb.json";
-import { getAllEvents, getExclusions, getNoticeCounts, getPrimaryEvents, getStats, type ListingEvent } from "@/lib/events";
+import { getAllEvents, getBenchmark, getExclusions, getNoticeCounts, getPrimaryEvents, getStats, type ListingEvent } from "@/lib/events";
 import { pairedInference, priorListings } from "@/lib/stats.mjs";
+import { marketAdjusted } from "@/lib/benchmark.mjs";
 import { formatSignedPercent, formatUsd } from "@/lib/format";
 import { buildHeadline } from "@/lib/headline.mjs";
 import { computeExactHourSensitivity } from "@/lib/sensitivity.mjs";
@@ -121,6 +122,9 @@ export default function MethodologyPage() {
   const upbitInf = pairedInference(events);
   const bithumbInf = pairedInference(allEvents.filter((e) => e.exchange === "Bithumb"));
   const prior = priorListings(allEvents);
+  const benchmark = getBenchmark();
+  const netInf = pairedInference(marketAdjusted(allEvents, benchmark));
+  const netUpbitInf = pairedInference(marketAdjusted(events, benchmark));
   const stats = getStats(events);
   const headline = buildHeadline(events);
   const sensitivity = computeExactHourSensitivity(events);
@@ -344,6 +348,9 @@ export default function MethodologyPage() {
         <dl className="status-list">
           <div><dt>Upbit (primary)</dt><dd>{upbitInf.after} of {upbitInf.pairs} moved more after, p = {upbitInf.sign.twoSided?.toFixed(3)}. Median 1h before {formatSignedPercent(upbitInf.pre.median)} ({formatSignedPercent(upbitInf.pre.low)} to {formatSignedPercent(upbitInf.pre.high)}), after {formatSignedPercent(upbitInf.post.median)} ({formatSignedPercent(upbitInf.post.low)} to {formatSignedPercent(upbitInf.post.high)}).</dd></div>
           <div><dt>Bithumb (replication)</dt><dd>{bithumbInf.after} of {bithumbInf.pairs} moved more after, p = {bithumbInf.sign.twoSided?.toFixed(3)}. Median 1h before {formatSignedPercent(bithumbInf.pre.median)} ({formatSignedPercent(bithumbInf.pre.low)} to {formatSignedPercent(bithumbInf.pre.high)}), after {formatSignedPercent(bithumbInf.post.median)} ({formatSignedPercent(bithumbInf.post.low)} to {formatSignedPercent(bithumbInf.post.high)}).</dd></div>
+          {netInf.pairs > 0 && (
+            <div><dt>Net of SOL</dt><dd>Subtracting SOL&apos;s own USD return over the same five-minute candles: Upbit {netUpbitInf.after} of {netUpbitInf.pairs} moved more after (p = {netUpbitInf.sign.twoSided?.toFixed(3)}), both exchanges {netInf.after} of {netInf.pairs} (p = {netInf.sign.twoSided?.toFixed(3)}). Median net 1h after {formatSignedPercent(netInf.post.median)} ({formatSignedPercent(netInf.post.low)} to {formatSignedPercent(netInf.post.high)}). SOL prices are five-minute closes of a deep SOL/USDC pool from the same CoinGecko onchain OHLCV endpoint.</dd></div>
+          )}
         </dl>
         <p>
           Bithumb notices were added on 13 December 2026, after the Upbit result was published, and screened with exactly the same rules,

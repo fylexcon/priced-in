@@ -1,7 +1,7 @@
 import { PriceTrace } from "./components/PriceTrace";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getAllEvents, getExclusions, getNoticeCounts, getPrimaryEvents, getStats, type ListingEvent } from "@/lib/events";
+import { getAllEvents, getBenchmark, getExclusions, getNoticeCounts, getPrimaryEvents, getStats, type ListingEvent } from "@/lib/events";
 import { Replication } from "./components/Replication";
 import { formatSignedPercent, formatUsd, formatUtcTimestampWithSeconds } from "@/lib/format";
 import { CasePicker } from "./components/CasePicker";
@@ -114,7 +114,7 @@ export default function HomePage() {
           <Link href="/methodology#sensitivity">How we checked <span aria-hidden="true">→</span></Link>
         </div>
       )}
-      <Replication events={allEvents} />
+      <Replication events={allEvents} benchmark={getBenchmark()} />
       <TideBand events={events} />
       <section className="case-files" aria-label="Selected event files">
         <div className="landing-section-head">

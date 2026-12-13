@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ListingEvent } from "@/lib/events";
 import { pairedInference, priorListings, type PairedInference } from "@/lib/stats.mjs";
 import { formatSignedPercent } from "@/lib/format";
+import { marketAdjusted } from "@/lib/benchmark.mjs";
+import type { BenchmarkEntry } from "@/lib/events";
 
 const exchangeOf = (e: ListingEvent) => e.exchange || "Upbit";
 const pText = (p: number | null) => (p == null ? "n/a" : p < 0.001 ? "< 0.001" : p.toFixed(3));
@@ -101,7 +103,7 @@ function EchoPairs({ pairs }: { pairs: { first: ListingEvent; second: ListingEve
   );
 }
 
-export function Replication({ events }: { events: ListingEvent[] }) {
+export function Replication({ events, benchmark = {} }: { events: ListingEvent[]; benchmark?: Record<string, BenchmarkEntry> }) {
   const exchanges = [...new Set(events.map(exchangeOf))].sort((a, b) => (a === "Upbit" ? -1 : b === "Upbit" ? 1 : a.localeCompare(b)));
   if (exchanges.length < 2) return null;
   const prior = priorListings(events);
@@ -117,6 +119,11 @@ export function Replication({ events }: { events: ListingEvent[] }) {
     ...exchanges.map((name) => ({ name, note: name === "Upbit" ? "primary study" : "added Dec 13, same rules", inf: pairedInference(events.filter((e) => exchangeOf(e) === name)) })),
     { name: "Both", inf: pairedInference(events), total: true },
   ];
+  const adjusted = marketAdjusted(events, benchmark);
+  const adjustedInf = pairedInference(adjusted);
+  if (adjustedInf.pairs > 0) {
+    byExchange.push({ name: "Both, net of SOL", note: "each return minus SOL's return over the same candles", inf: adjustedInf, total: true });
+  }
   const byOrder: Row[] = [
     { name: "First notice", note: "token not yet listed on the other exchange", inf: pairedInference(firsts) },
     { name: "Second notice, within the hour", note: `≤ ${SAME_HOUR_MINUTES} min after the other exchange`, inf: pairedInference(sameHour) },

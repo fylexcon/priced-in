@@ -196,3 +196,12 @@ export function getNoticeCounts(): Record<string, number> {
   }
   return counts;
 }
+
+export interface BenchmarkEntry { sol_pre_1h: number | null; sol_post_1h: number | null; points?: number }
+
+/** SOL's USD return over each event's own cutoffs (data/benchmark.json), keyed by slug; empty until a build adds it. */
+export function getBenchmark(): Record<string, BenchmarkEntry> {
+  const file = path.join(process.cwd(), "data", "benchmark.json");
+  if (!fs.existsSync(file)) return {};
+  return (JSON.parse(fs.readFileSync(file, "utf8")) as { events?: Record<string, BenchmarkEntry> }).events ?? {};
+}
