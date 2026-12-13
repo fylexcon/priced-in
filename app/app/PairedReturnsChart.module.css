@@ -579,37 +579,37 @@
   font-weight: 600;
 }
 
-/* Scroll-triggered draw-in hooked into MotionRoot's .paired-plot.chart-wait / .chart-play */
+/* Scroll-triggered draw-in owned by PairedReturnsChart when motion is allowed */
 @media (prefers-reduced-motion: no-preference) {
-  .plot:global(.chart-wait) .zeroLine {
+  .plotWait .zeroLine {
     animation: paired-fade 500ms ease-out both;
     animation-play-state: paused;
   }
 
-  .plot:global(.chart-wait) .connector {
+  .plotWait .connector {
     transform-origin: 0 50%;
     animation: paired-bar-grow 650ms var(--ease-draw, ease-out) calc(160ms + var(--i, 0) * 22ms) both;
     animation-play-state: paused;
   }
 
-  .plot:global(.chart-wait) .connectorReverse {
+  .plotWait .connectorReverse {
     transform-origin: 100% 50%;
   }
 
-  .plot:global(.chart-wait) .preDot {
+  .plotWait .preDot {
     animation: paired-dot-pop 380ms var(--ease-out-expo, ease-out) calc(140ms + var(--i, 0) * 22ms) both;
     animation-play-state: paused;
   }
 
-  .plot:global(.chart-wait) .postDot {
+  .plotWait .postDot {
     animation: paired-dot-pop 420ms var(--ease-out-expo, ease-out) calc(620ms + var(--i, 0) * 22ms) both;
     animation-play-state: paused;
   }
 
-  .plot:global(.chart-wait.chart-play) .zeroLine,
-  .plot:global(.chart-wait.chart-play) .connector,
-  .plot:global(.chart-wait.chart-play) .preDot,
-  .plot:global(.chart-wait.chart-play) .postDot {
+  .plotWait.plotPlay .zeroLine,
+  .plotWait.plotPlay .connector,
+  .plotWait.plotPlay .preDot,
+  .plotWait.plotPlay .postDot {
     animation-play-state: running;
   }
 }
