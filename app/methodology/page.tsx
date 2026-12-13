@@ -4,7 +4,7 @@ import archiveSnapshot from "@/data/snapshot.json";
 import notices from "@/data/notices.upbit.json";
 import bithumbNotices from "@/data/notices.bithumb.json";
 import { getAllEvents, getBenchmark, getExclusions, getNoticeCounts, getPrimaryEvents, getStats, type ListingEvent } from "@/lib/events";
-import { pairedInference, priorListings } from "@/lib/stats.mjs";
+import { pairedInference, placeboTest, priorListings } from "@/lib/stats.mjs";
 import { marketAdjusted } from "@/lib/benchmark.mjs";
 import { formatSignedPercent, formatUsd } from "@/lib/format";
 import { buildHeadline } from "@/lib/headline.mjs";
@@ -27,6 +27,8 @@ const CHANGELOG: { date: string; items: string[] }[] = [
     items: [
       "Bithumb spot listing notices screened with the same rules as Upbit and shown as a replication; the headline stays on the Upbit study.",
       "Exact sign test and bootstrap ranges for the paired medians; second notices on a token already listed by the other exchange shown separately.",
+      "Returns net of SOL's own move, from five-minute SOL/USDC pool candles over each event's cutoffs.",
+      "Exact test of the hours before and after detection against each pool's own earlier hourly moves.",
       "Incremental rebuild (npm run update): adds new archive notices, keeps every published event and exclusion unchanged, and lists notices under 12 hours old as pending.",
       "GitHub Actions rebuild workflow added; the status line reports whether the current snapshot came from a scheduled rebuild or a manual build.",
     ],
@@ -121,6 +123,16 @@ export default function MethodologyPage() {
   const noticeTotal = Object.values(noticeCounts).reduce((a, b) => a + b, 0);
   const upbitInf = pairedInference(events);
   const bithumbInf = pairedInference(allEvents.filter((e) => e.exchange === "Bithumb"));
+  const ranked = (list: typeof allEvents) => {
+    const c = computeControls(list);
+    return {
+      after: placeboTest(c.rows.map((r) => ({ count: r.count, below: r.absolute.below }))),
+      before: placeboTest(c.rows.filter((r) => r.before).map((r) => ({ count: r.count, below: r.before!.below }))),
+    };
+  };
+  const upbitRank = ranked(events);
+  const bithumbRank = ranked(allEvents.filter((e) => e.exchange === "Bithumb"));
+  const pText = (p: number | null) => (p == null ? "n/a" : p < 0.0001 ? "< 0.0001" : p < 0.001 ? "< 0.001" : p.toFixed(3));
   const prior = priorListings(allEvents);
   const benchmark = getBenchmark();
   const netInf = pairedInference(marketAdjusted(allEvents, benchmark));
@@ -351,7 +363,17 @@ export default function MethodologyPage() {
           {netInf.pairs > 0 && (
             <div><dt>Net of SOL</dt><dd>Subtracting SOL&apos;s own USD return over the same five-minute candles: Upbit {netUpbitInf.after} of {netUpbitInf.pairs} moved more after (p = {netUpbitInf.sign.twoSided?.toFixed(3)}), both exchanges {netInf.after} of {netInf.pairs} (p = {netInf.sign.twoSided?.toFixed(3)}). Median net 1h after {formatSignedPercent(netInf.post.median)} ({formatSignedPercent(netInf.post.low)} to {formatSignedPercent(netInf.post.high)}). SOL prices are five-minute closes of a deep SOL/USDC pool from the same CoinGecko onchain OHLCV endpoint.</dd></div>
           )}
+          <div><dt>Against own hours</dt><dd>The hour after detection ranked in the top 10% of that pool&apos;s own earlier hourly moves, by size, in {upbitRank.after.hits} of {upbitRank.after.n} Upbit events (about {upbitRank.after.expected.toFixed(1)} expected by chance, p = {pText(upbitRank.after.p)}) and {bithumbRank.after.hits} of {bithumbRank.after.n} Bithumb events (about {bithumbRank.after.expected.toFixed(1)} expected, p = {pText(bithumbRank.after.p)}). The hour before did it in {upbitRank.before.hits} of {upbitRank.before.n} Upbit events (p = {pText(upbitRank.before.p)}) and {bithumbRank.before.hits} of {bithumbRank.before.n} Bithumb events (p = {pText(bithumbRank.before.p)}).</dd></div>
         </dl>
+        <p>
+          The ordinary-hours test needs no pairing and no market benchmark. If a notice changed nothing, the size of the hour after T would
+          rank like any of the pool&apos;s earlier hours, so with n earlier hours the chance of beating at least 90% of them is
+          (n + 1 &minus; k) / (n + 1), where k = &lceil;0.9n&rceil;; ties count against beating. Events have different n, so the number of hits
+          follows a Poisson-binomial law and we report its exact upper tail. Hours next to each other are not independent and volatility
+          clusters, which this test does not model; the hour before detection landing near its chance rate is our check that the pool was not
+          simply getting busier around T. Bithumb&apos;s count includes second notices that came within the hour of Upbit&apos;s, whose hour after
+          still carries the first notice&apos;s move.
+        </p>
         <p>
           Bithumb notices were added on 13 December 2026, after the Upbit result was published, and screened with exactly the same rules,
           pools and windows. We report them whatever they show. The headline, hero and share cards stay on the Upbit study so that a number

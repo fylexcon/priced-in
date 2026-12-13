@@ -1076,3 +1076,18 @@ body {
 }
 .ep-legend { margin: 14px 0 0; font: 500 .74rem/1.6 var(--mono); color: var(--muted); }
 .ep-legend .ep-post-key { color: color-mix(in srgb, var(--blue) 55%, var(--muted)); }
+
+/* Ranks against each pool's own hours */
+.rank-row { grid-template-columns: minmax(140px, 1.3fr) 1fr 1fr .9fr minmax(180px, 1.8fr); }
+.rank-row small { display: block; }
+.rank-art { width: 100%; height: auto; max-height: 56px; }
+.rank-zone { fill: color-mix(in srgb, var(--blue) 10%, transparent); }
+.rank-axis { stroke: var(--border); stroke-width: 1; }
+.rank-tick { stroke-width: 2; vector-effect: non-scaling-stroke; }
+.rank-pre { stroke: color-mix(in srgb, var(--muted) 70%, transparent); }
+.rank-pre.hit { stroke: var(--accent); }
+.rank-post { stroke: color-mix(in srgb, var(--blue) 45%, transparent); }
+.rank-post.hit { stroke: var(--blue); }
+@media (max-width: 760px) {
+  .rank-row { grid-template-columns: 1fr 1fr; }
+}

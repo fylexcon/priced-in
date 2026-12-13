@@ -197,7 +197,7 @@ export default function HomePage() {
       )}
       <section className="landing-section" id="data">
         <div className="landing-section-head"><h2>Study data</h2><a className="primary-link" href="/events.csv" download>Download {allStats.count} events · CSV ↓</a></div>
-        <p>Each row includes the mint, pool, detection time, returns, buys, baseline close, actual candle spans, paired eligibility and the archived notice link. Empty cells mean missing data.</p>
+        <p>Each row includes the mint, pool, detection time, returns, buys, baseline close, actual candle spans, paired eligibility, the archived notice link, SOL&apos;s move over the same candles and each hour&apos;s rank among the pool&apos;s own hours. Empty cells mean missing data.</p>
         <figure className="weave-figure">
           <DataWeave events={allEvents} />
           <figcaption>Every event is a row and every returns or trades field a cell. Hollow cells are the empty cells in the CSV.</figcaption>

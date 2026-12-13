@@ -7,3 +7,5 @@ export function median(values: number[]): number | null;
 export function bootstrapMedianCI(values: number[], options?: { iterations?: number; level?: number; seed?: number }): MedianCI;
 export function pairedInference(events: ReturnsLike[]): PairedInference;
 export function priorListings<T extends ReturnsLike>(events: T[]): Map<string, T>;
+export interface PlaceboResult { n: number; hits: number; expected: number; p: number | null; level: number; }
+export function placeboTest(rows: { count: number; below: number }[], level?: number): PlaceboResult;

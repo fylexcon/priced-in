@@ -17,6 +17,8 @@ const root = new URL("../", import.meta.url);
 const slugs = readdirSync(new URL("data/events/", root)).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
 const events = slugs.map(slug => JSON.parse(readFileSync(new URL(`data/events/${slug}.json`, root), "utf8")));
 const stats = computeStats(events);
+// The hero, headline and controls section describe the primary (Upbit) study; other exchanges are a replication.
+const primary = events.filter(e => !e.exchange || e.exchange === "Upbit");
 let server, origin;
 
 const freePort = () => new Promise((res) => { const s = createServer().listen(0, () => { const { port } = s.address(); s.close(() => res(port)); }); });
@@ -45,8 +47,10 @@ test("CSV preserves the full sample and leaves unavailable returns blank", async
   const columns = header.split(",");
   const docs = readFileSync(new URL("README.md", root), "utf8").split("## Events CSV")[1].split("## ")[0];
   assert.deepEqual(columns, Array.from(docs.matchAll(/^\| `([a-z0-9_]+)` \|/gm), match => match[1]));
-  assert.deepEqual(columns.slice(10), [
+  assert.deepEqual(columns.slice(11), [
     "baseline_close_utc", "before_span_minutes", "after_span_minutes", "paired_eligible", "source",
+    "sol_pre_1h_pct", "sol_post_1h_pct", "own_hours", "before_rank_own_hours_pct", "after_rank_own_hours_pct",
+    "minutes_after_other_exchange",
   ]);
   assert.equal(records.length, slugs.length);
   const rows = records.map(record => {
@@ -56,10 +60,10 @@ test("CSV preserves the full sample and leaves unavailable returns blank", async
   });
   for (const row of rows) {
     assert.equal(row.paired_eligible, row.pre_1h_pct && row.post_1h_pct ? "yes" : "no");
-    assert.match(row.source, /^https:\/\/cryptolisting\.ws\/listings\/upbit-spot-listing-/);
+    assert.match(row.source, new RegExp(`^https://cryptolisting\\.ws/listings/${row.exchange.toLowerCase()}-spot-listing-`));
   }
-  assert.equal(rows.filter(row => row.paired_eligible === "yes").length, stats.comparableCount);
-  const sanc = rows.find(row => row.symbol === "SANC");
+  assert.equal(rows.filter(row => row.paired_eligible === "yes").length, events.filter(e => Number.isFinite(e.returns.pre_1h) && Number.isFinite(e.returns.post_1h)).length);
+  const sanc = rows.find(row => row.symbol === "SANC" && row.exchange === "Upbit");
   assert.equal(sanc.baseline_close_utc, "2026-11-13T02:15:00.000Z");
   assert.equal(sanc.before_span_minutes, "55");
   assert.equal(sanc.after_span_minutes, "70");
@@ -104,8 +108,8 @@ test("every internal link, image and stylesheet reachable from the site returns 
 test("home and methodology serve the exact median and same-pool comparison without scripts", async () => {
   const read = async path => (await (await fetch(origin + path)).text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>|<!--.*?-->/gi, "");
   const home = await read("/");
-  const { strict } = computeExactHourSensitivity(events);
-  const { rows, absolute, windows } = computeControls(events);
+  const { strict } = computeExactHourSensitivity(primary);
+  const { rows, absolute, windows } = computeControls(primary);
   assert.ok(home.match(/<p class="hero-exact">.*?<\/p>/)?.[0].includes(strict.postText));
   assert.ok(home.match(/<p class="hero-controls">.*?<\/p>/)?.[0].includes(`${absolute.above90} of ${rows.length}`));
   assert.ok(home.includes('href="/methodology#controls"'));

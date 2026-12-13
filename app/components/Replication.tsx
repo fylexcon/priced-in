@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ListingEvent } from "@/lib/events";
-import { pairedInference, priorListings, type PairedInference } from "@/lib/stats.mjs";
+import { pairedInference, placeboTest, priorListings, type PairedInference, type PlaceboResult } from "@/lib/stats.mjs";
+import { computeControls } from "@/lib/controls.mjs";
 import { formatSignedPercent } from "@/lib/format";
 import { marketAdjusted } from "@/lib/benchmark.mjs";
 import type { BenchmarkEntry } from "@/lib/events";
@@ -70,6 +71,62 @@ function Board({ label, rows }: { label: string; rows: Row[] }) {
   );
 }
 
+type PlaceboRow = { name: string; note?: string; after: PlaceboResult; before: PlaceboResult; afterPct: number[]; beforePct: number[] };
+
+/** Where each event's hour before (grey, upper strip) and hour after (blue, lower strip) rank among that pool's own earlier hours, 0 to 100. */
+function RankArt({ row }: { row: PlaceboRow }) {
+  const w = 360, h = 52;
+  const x = (pct: number) => 8 + (pct / 100) * (w - 16);
+  const strip = (values: number[], y: number, cls: string) =>
+    values.map((v, i) => <line key={`${cls}${i}`} x1={x(v)} x2={x(v)} y1={y - 7} y2={y + 7} className={v >= 90 ? `${cls} hit` : cls} />);
+  return (
+    <svg className="art rank-art" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+      <rect x={x(90)} y="2" width={x(100) - x(90) + 2} height={h - 4} className="rank-zone" />
+      <line x1="8" x2={w - 8} y1="15" y2="15" className="rank-axis" />
+      <line x1="8" x2={w - 8} y1="37" y2="37" className="rank-axis" />
+      {strip(row.beforePct, 15, "rank-tick rank-pre")}
+      {strip(row.afterPct, 37, "rank-tick rank-post")}
+    </svg>
+  );
+}
+
+const hitsText = (r: PlaceboResult) => `${r.hits} of ${r.n}`;
+
+function PlaceboBoard({ rows }: { rows: PlaceboRow[] }) {
+  return (
+    <div className="rep-table rank-table" role="table" aria-label="Against the pool's own hours">
+      <div className="rep-row rank-row rep-head" role="row">
+        <span role="columnheader">Group</span>
+        <span role="columnheader">Hour before unusual</span>
+        <span role="columnheader">Hour after unusual</span>
+        <span role="columnheader">Chance alone</span>
+        <span role="columnheader" className="rep-art-col"><span className="sr-only">Ranks of each event</span></span>
+      </div>
+      {rows.map((row) => (
+        <div className="rep-row rank-row" role="row" key={row.name}>
+          <span role="cell" className="rep-name">{row.name}{row.note && <small>{row.note}</small>}</span>
+          <span role="cell" data-label="Hour before unusual"><strong>{hitsText(row.before)}</strong><small>p {pText(row.before.p)}</small></span>
+          <span role="cell" data-label="Hour after unusual" className="rep-after"><strong>{hitsText(row.after)}</strong><small>p {pText(row.after.p)}</small></span>
+          <span role="cell" data-label="Chance alone">about {row.after.expected.toFixed(1)}<small>of {row.after.n} expected</small></span>
+          <span role="cell" className="rep-art-col"><RankArt row={row} /></span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function placeboRow(name: string, list: ListingEvent[], note?: string): PlaceboRow {
+  const c = computeControls(list);
+  const withBefore = c.rows.filter((r) => r.before);
+  return {
+    name, note,
+    after: placeboTest(c.rows.map((r) => ({ count: r.count, below: r.absolute.below }))),
+    before: placeboTest(withBefore.map((r) => ({ count: r.count, below: r.before!.below }))),
+    afterPct: c.rows.map((r) => r.absolute.percentile),
+    beforePct: withBefore.map((r) => r.before!.percentile),
+  };
+}
+
 const gapText = (minutes: number) =>
   minutes < 90 ? `${Math.round(minutes)} min later` : minutes < 48 * 60 ? `${Math.round(minutes / 60)} h later` : `${Math.round(minutes / 1440)} days later`;
 
@@ -136,6 +193,13 @@ export function Replication({ events, benchmark = {} }: { events: ListingEvent[]
     { name: "Second notice, days later", inf: pairedInference(later) },
   ];
   const firstInf = byOrder[0].inf, sameInf = byOrder[1].inf;
+  const placebo: PlaceboRow[] = [
+    ...exchanges.map((name) => placeboRow(name, events.filter((e) => exchangeOf(e) === name))),
+    placeboRow("First notice", firsts),
+    placeboRow("Second notice, within the hour", sameHour),
+    placeboRow("Second notice, days later", later),
+  ];
+  const up = placebo[0], firstP = placebo[exchanges.length], sameP = placebo[exchanges.length + 1];
   return (
     <section className="landing-section replication" id="replication">
       <p className="section-label">Does it hold up?</p>
@@ -158,9 +222,22 @@ export function Replication({ events, benchmark = {} }: { events: ListingEvent[]
       </p>
       <EchoPairs pairs={pairs} />
       <Board label="Notice order" rows={byOrder} />
+      <h3 className="rep-h3">Measured against each pool&apos;s ordinary hours</h3>
+      <p>
+        A second check that needs no before-and-after pairing: rank each hour against the same pool&apos;s own earlier hourly moves, by size.
+        If the notice changed nothing, an hour would land in the top 10% about one time in ten. On Upbit the hour after detection did it
+        in <strong>{hitsText(up.after)}</strong> events, while the hour before did it in {hitsText(up.before)}, close to chance. Across first notices it was {hitsText(firstP.after)} after
+        and {hitsText(firstP.before)} before. For second notices within the hour, the hour <em>before</em> was already unusual in {hitsText(sameP.before)}.
+      </p>
+      <p className="ep-legend">
+        <span>│ grey: hour before</span> <span className="ep-first-t">│ blue: hour after</span> · each tick is one event, placed by its rank among the pool&apos;s own hours · shaded: top 10%
+      </p>
+      <PlaceboBoard rows={placebo} />
       <p className="section-more">
         Two-sided exact sign test, ties dropped. Bootstrap: 4,000 resamples, fixed seed; no range is shown for groups under {MIN_RANGE_N}. The first-or-second split was drawn after we saw the Bithumb data,
-        and the groups are small, so read it as a pattern to test on more notices, not a proven effect.{" "}
+        and the groups are small, so read it as a pattern to test on more notices, not a proven effect. The ordinary-hours test is one-sided
+        and exact under the assumption that, without a notice, the hour would rank like any of the pool&apos;s earlier hours; the hour before
+        detection landing near chance is our check on that.{" "}
         <Link href="/methodology#inference">How we test <span aria-hidden="true">→</span></Link>
       </p>
     </section>
