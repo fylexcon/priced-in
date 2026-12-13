@@ -108,7 +108,7 @@ export default function HomePage() {
         <div className="sensitivity">
           <span className="section-label">Exact 60-minute check</span>
           <ExactBeads after={sensitivity.after} pairs={sensitivity.pairs} dropped={sensitivity.droppedFromHeadline.length} />
-          <span>Across all paired events: <strong>{sensitivity.after} of {sensitivity.pairs}</strong> with exact candles moved more after detection · <strong>{sensitivity.flipped.length}</strong> flips
+          <span>Across the {stats.comparableCount} paired Upbit events: <strong>{sensitivity.after} of {sensitivity.pairs}</strong> with exact candles moved more after detection · <strong>{sensitivity.flipped.length}</strong> flips
             {sensitivity.droppedFromHeadline.length > 0 ? ` · ${sensitivity.droppedFromHeadline.length} of ${stats.comparableCount} lack exact candles` : ""}
           </span>
           <Link href="/methodology#sensitivity">How we checked <span aria-hidden="true">→</span></Link>

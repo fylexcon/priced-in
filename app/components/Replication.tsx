@@ -139,6 +139,10 @@ export function Replication({ events }: { events: ListingEvent[] }) {
         more after detection. When the second exchange followed within the hour, its “before” hour already held the first notice’s jump:
         median {formatSignedPercent(sameInf.pre.median)} before, and {sameInf.before} of {sameInf.pairs} moved more before. Second notices days later moved little either way.
       </p>
+      <p className="ep-legend">
+        <span className="ep-first-t">■ first notice, hour after</span> <span className="ep-pre-t">■ second notice, hour before</span>{" "}
+        <span className="ep-post-key">■ second notice, hour after</span> · bar height is the size of the move on a log scale · red border: within the hour
+      </p>
       <EchoPairs pairs={pairs} />
       <Board label="Notice order" rows={byOrder} />
       <p className="section-more">

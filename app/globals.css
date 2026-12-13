@@ -1074,3 +1074,5 @@ body {
   .rep-row > span[data-label]::before { content: attr(data-label); display: block; color: var(--muted); font-size: .66rem; text-transform: uppercase; letter-spacing: .04em; }
   .rep-name, .rep-art-col { grid-column: 1 / -1; }
 }
+.ep-legend { margin: 14px 0 0; font: 500 .74rem/1.6 var(--mono); color: var(--muted); }
+.ep-legend .ep-post-key { color: color-mix(in srgb, var(--blue) 55%, var(--muted)); }
