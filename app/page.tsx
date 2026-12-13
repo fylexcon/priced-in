@@ -14,6 +14,7 @@ import { SubscribeForm } from "./components/SubscribeForm";
 import { DatasetStatusStrip, getDatasetStatus, scheduleTime } from "./components/DatasetStatus";
 import { SETTLE_SECONDS } from "@/lib/live.mjs";
 import { COINGECKO_ENDPOINTS, DEMO_VIDEO_URL } from "@/lib/site";
+import { Contours, DataWeave, ExactBeads, NoticeField, PathGlyph, ReturnArcs, TideBand, WindowEcho } from "./components/Art";
 
 // The home page's X card is the dataset headline card; event pages keep their own cards.
 export const metadata: Metadata = {
@@ -100,12 +101,14 @@ export default function HomePage() {
       {sensitivity.pairs > 0 && (
         <div className="sensitivity">
           <span className="section-label">Exact 60-minute check</span>
-          <span><strong>{sensitivity.after} of {sensitivity.pairs}</strong> moved more after detection · <strong>{sensitivity.flipped.length}</strong> flips
-            {sensitivity.droppedFromHeadline.length > 0 ? ` · ${sensitivity.droppedFromHeadline.length} lack exact candles` : ""}
+          <ExactBeads after={sensitivity.after} pairs={sensitivity.pairs} dropped={sensitivity.droppedFromHeadline.length} />
+          <span>Across all paired events: <strong>{sensitivity.after} of {sensitivity.pairs}</strong> with exact candles moved more after detection · <strong>{sensitivity.flipped.length}</strong> flips
+            {sensitivity.droppedFromHeadline.length > 0 ? ` · ${sensitivity.droppedFromHeadline.length} of ${stats.comparableCount} lack exact candles` : ""}
           </span>
           <Link href="/methodology#sensitivity">How we checked <span aria-hidden="true">→</span></Link>
         </div>
       )}
+      <TideBand events={events} />
       <section className="case-files" aria-label="Selected event files">
         <div className="landing-section-head">
           <h2>Event files</h2>
@@ -122,6 +125,7 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+      <NoticeField notices={archiveSnapshot.notice_count} eligible={stats.count} paired={stats.comparableCount} />
       <dl className="archive-strip" aria-label="Current dataset snapshot">
         <div><dt>Archived notices</dt><dd>{archiveSnapshot.notice_count}</dd></div>
         <div><dt>Eligible events</dt><dd>{stats.count}</dd></div>
@@ -131,6 +135,7 @@ export default function HomePage() {
       <section className="landing-section" id="how-it-works">
         <p className="section-label">Measurement window</p>
         <h2>How it works</h2>
+        <WindowEcho event={arcium} />
         <p>Match each token to a Solana mint. Rank CoinGecko’s three returned pools by pre-detection volume. Use the latest completed five-minute candle at each cutoff.</p>
         <ol className="method-steps">
           <li>
@@ -148,7 +153,7 @@ export default function HomePage() {
           <li>
             <span>T + 60 min</span>
             <h3>After detection</h3>
-            <p>Compare the two returns by magnitude. Candle spans can vary. Buys in the detection minute are counted separately.</p>
+            <p>Compare the two returns by magnitude. Candle spans can vary. Buys in the first 60 seconds from detection are counted separately.</p>
             <ExampleClose event={arcium} cutoff="post_1h" />
           </li>
         </ol>
@@ -160,6 +165,7 @@ export default function HomePage() {
             <p className="section-label">Share the evidence</p>
             <h2>{featured.name}</h2>
             <p>Download the chart with the detection time, returns, actual candle spans and detection-minute buys.</p>
+            <ReturnArcs pre={featured.returns.pre_1h} post={featured.returns.post_1h} />
             <dl className="featured-returns">
               <div><dt>1h before</dt><dd>{formatSignedPercent(featured.returns.pre_1h)}</dd></div>
               <div><dt>1h after</dt><dd>{formatSignedPercent(featured.returns.post_1h)}</dd></div>
@@ -184,13 +190,17 @@ export default function HomePage() {
       <section className="landing-section" id="data">
         <div className="landing-section-head"><h2>Study data</h2><a className="primary-link" href="/events.csv" download>Download {stats.count} events · CSV ↓</a></div>
         <p>Each row includes the mint, pool, detection time, returns, buys, baseline close, actual candle spans, paired eligibility and the archived notice link. Empty cells mean missing data.</p>
+        <figure className="weave-figure">
+          <DataWeave events={events} />
+          <figcaption>Every event is a row and every returns or trades field a cell. Hollow cells are the empty cells in the CSV.</figcaption>
+        </figure>
         <div className="summary-share">
           <a href="/summary-card.png" aria-label="Open the dataset headline card">
             <img width="1200" height="675" src="/summary-card.png" alt={`Priced In headline card: ${headline.claim} Median ${headline.preText} at the 1h cutoff before and ${headline.postText} at the 1h cutoff after. ${exactMedian}`} fetchPriority="low" />
           </a>
           <div>
             <p className="section-label">Share the headline</p>
-            <p>{headline.claim} The card is rebuilt with the data.</p>
+            <p>{headline.claim} The card is regenerated from the same data as this page.</p>
             <div className="hero-ctas">
               <a className="primary-link" href={summaryShareUrl} target="_blank" rel="noopener noreferrer">Share on X <span aria-hidden="true">↗</span></a>
               <a className="secondary-link" href="/summary-card.png" download="priced-in-headline.png">Download card ↓</a>
@@ -199,12 +209,13 @@ export default function HomePage() {
         </div>
         <dl className="endpoint-list">
           {COINGECKO_ENDPOINTS.map(({ label, path, use }) => (
-            <div key={path}><dt>{label}</dt><dd><p>{use}</p><code>{path}</code></dd></div>
+            <div key={path}><dt><PathGlyph path={path} />{label}</dt><dd><p>{use}</p><code>{path}</code></dd></div>
           ))}
         </dl>
         <p className="section-more">Plus the CryptoListing.ws notice archive and Solana RPC checks. <Link href="/methodology#data-sources">All sources <span aria-hidden="true">→</span></Link></p>
       </section>
       <section className="landing-section faq" id="faq">
+        <Contours events={events} lines={4} className="faq-contours" />
         <h2>Frequently asked questions</h2>
         <details><summary>What does Priced In measure?</summary><p>We compare Solana DEX returns at one-hour cutoffs before and after the archive detected each Upbit listing notice. We separately total buys across the token’s Solana pools in the preceding hour and in the first 60 seconds from detection.</p></details>
         <details><summary>Where does the data come from?</summary><p>Notice times come from the CryptoListing.ws archive. Token matching, pools, price candles and historical trades come from the CoinGecko API. Selected transactions are re-checked on Solana mainnet. Each event is computed once at build time and committed with the site; pages make no live calls. See <Link href="/methodology#data-sources">data sources</Link>.</p></details>

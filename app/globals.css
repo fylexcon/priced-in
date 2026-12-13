@@ -990,3 +990,47 @@ body {
 .interactive-candles, .static-candles { width: 100%; height: 100%; }
 .interactive-candles { position: absolute; inset: 0; }
 .interactive-candles:not(:empty) + .static-candles { display: none; }
+
+/* Section artwork: drawn from the study's own data (app/components/Art.tsx) */
+.art { display: block; width: 100%; height: auto; overflow: visible; }
+.art-axis { stroke: var(--border-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.art-tide { margin: 0; padding-block: 26px 8px; border-bottom: 1px solid var(--border); }
+.art-tide svg { height: clamp(90px, 12vw, 140px); }
+.art-tide figcaption, .weave-figure figcaption { margin-top: 8px; font: 500 .74rem/1.5 var(--mono); color: var(--muted); text-align: center; }
+.art-after { stroke: var(--blue); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.art-after.neg { stroke: var(--neg); }
+.art-before { stroke: var(--muted); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linecap: round; opacity: .55; }
+.art-after-dot { fill: var(--bg); stroke: var(--blue); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.art-beads { width: auto; height: 16px; max-width: 100%; }
+.bead.on { fill: var(--blue); }
+.bead.off { fill: none; stroke: var(--blue); stroke-width: 1.6; }
+.bead.missing { fill: none; stroke: var(--border-strong); stroke-width: 1.6; stroke-dasharray: 3 3; }
+.art-field { max-width: 640px; margin: 34px auto 6px; padding-inline: 8px; }
+.art-field .dot { fill: var(--border-strong); opacity: .55; }
+.art-field .dot.eligible { fill: none; stroke: var(--blue); stroke-width: 1.6; opacity: 1; }
+.art-field .dot.paired { fill: var(--blue); opacity: .9; }
+.art-echo { height: clamp(90px, 13vw, 160px); margin: 26px 0 6px; }
+.echo-line { fill: none; stroke: var(--blue); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.echo-main { fill: none; stroke: var(--text); stroke-width: 1.8; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.echo-cut { stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
+.echo-cut.now { stroke: var(--accent); stroke-dasharray: none; stroke-width: 1.4; }
+.art-arcs { max-width: 260px; margin: 18px 0 4px; }
+.arc-after, .arc-before { fill: none; stroke-linecap: round; }
+.arc-after { stroke: var(--blue); stroke-width: 5; }
+.arc-before { stroke: var(--muted); stroke-width: 4; }
+.weave-figure { margin: 26px 0 0; }
+.art-weave { max-width: 260px; margin-inline: auto; }
+.weave.on { fill: var(--blue); opacity: .85; }
+.weave.off { fill: none; stroke: var(--border-strong); stroke-width: 1; }
+.art-glyph { display: inline-block; width: 22px; height: 22px; margin-right: 10px; vertical-align: -5px; }
+.glyph-ring { fill: none; stroke: var(--border-strong); stroke-width: 1.4; }
+.glyph-spoke { stroke: var(--blue); stroke-width: 2; stroke-linecap: round; }
+.art-contours { height: clamp(60px, 9vw, 110px); }
+.contour { fill: none; stroke: var(--blue); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.faq-contours { margin-bottom: 18px; }
+.footer-contours { margin: -34px 0 26px; }
+@media (max-width: 520px) {
+  .art-tide figcaption, .weave-figure figcaption { font-size: .68rem; text-align: left; }
+  .art-field { margin-top: 24px; }
+  .art-beads { height: 12px; }
+}
