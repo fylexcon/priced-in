@@ -1034,3 +1034,4 @@ body {
   .art-field { margin-top: 24px; }
   .art-beads { height: 12px; }
 }
+.landing-section .weave-figure svg.art-weave { width: min(100%, 220px); max-width: 220px; margin-inline: auto; }
