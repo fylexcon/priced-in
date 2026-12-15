@@ -1,8 +1,8 @@
 {
   "version": 1,
   "complete": true,
-  "built_at": "2026-12-13T17:05:13.664Z",
-  "notice_count": 180,
+  "built_at": "2026-12-15T01:53:26.094Z",
+  "notice_count": 182,
   "excluded_count": 155,
   "included": [
     "arx-upbit-2026-06-23",
@@ -53,11 +53,28 @@
       "wif-upbit-2026-05-06"
     ]
   },
-  "pending": [],
+  "pending": [
+    {
+      "ticker": "QNT",
+      "t": "2026-12-15T01:51:12Z",
+      "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-qnt-2026-12-15/",
+      "status": "waiting",
+      "available_after": "2026-12-15T13:51:12Z",
+      "reason": "waiting until 12h after archive detection to check market and return data"
+    },
+    {
+      "ticker": "MEME",
+      "t": "2026-12-15T01:51:12Z",
+      "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-meme-2026-12-15/",
+      "status": "waiting",
+      "available_after": "2026-12-15T13:51:12Z",
+      "reason": "waiting until 12h after archive detection to check market and return data"
+    }
+  ],
   "run": {
     "mode": "incremental",
     "automated": true,
-    "trigger": "workflow_dispatch",
-    "source": "manual"
+    "trigger": "schedule",
+    "source": "scheduled"
   }
 }
