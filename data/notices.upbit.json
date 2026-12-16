@@ -758,5 +758,26 @@
     "detected_utc": "December 9, 2026 11:40:01.459428 UTC",
     "t": "2026-12-09T11:40:01Z",
     "source": "https://cryptolisting.ws/listings/upbit-spot-listing-iotx-2026-12-09/"
+  },
+  {
+    "ticker": "ZEST",
+    "type": "Spot Listing",
+    "detected_utc": "December 15, 2026 02:23:23.048718 UTC",
+    "t": "2026-12-15T02:23:23Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-zest-2026-12-15/"
+  },
+  {
+    "ticker": "BANK",
+    "type": "Spot Listing",
+    "detected_utc": "December 15, 2026 02:23:23.048718 UTC",
+    "t": "2026-12-15T02:23:23Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-bank-2026-12-15/"
+  },
+  {
+    "ticker": "BNB",
+    "type": "Spot Listing",
+    "detected_utc": "December 15, 2026 02:23:23.048718 UTC",
+    "t": "2026-12-15T02:23:23Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-bnb-2026-12-15/"
   }
 ]
