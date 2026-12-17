@@ -578,5 +578,13 @@
     "detected_utc": "December 15, 2026 01:51:12.245425 UTC",
     "t": "2026-12-15T01:51:12Z",
     "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-meme-2026-12-15/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "GEN",
+    "type": "Spot Listing",
+    "detected_utc": "December 17, 2026 03:15:53.491128 UTC",
+    "t": "2026-12-17T03:15:53Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-gen-2026-12-17/"
   }
 ]

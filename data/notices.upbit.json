@@ -779,5 +779,26 @@
     "detected_utc": "December 15, 2026 02:23:23.048718 UTC",
     "t": "2026-12-15T02:23:23Z",
     "source": "https://cryptolisting.ws/listings/upbit-spot-listing-bnb-2026-12-15/"
+  },
+  {
+    "ticker": "COOKIE",
+    "type": "Spot Listing",
+    "detected_utc": "December 17, 2026 02:30:05.940503 UTC",
+    "t": "2026-12-17T02:30:05Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cookie-2026-12-17/"
+  },
+  {
+    "ticker": "AEON",
+    "type": "Spot Listing",
+    "detected_utc": "December 17, 2026 02:30:05.940503 UTC",
+    "t": "2026-12-17T02:30:05Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-aeon-2026-12-17/"
+  },
+  {
+    "ticker": "NOT",
+    "type": "Spot Listing",
+    "detected_utc": "December 17, 2026 02:30:05.940503 UTC",
+    "t": "2026-12-17T02:30:05Z",
+    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-not-2026-12-17/"
   }
 ]

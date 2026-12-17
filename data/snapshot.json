@@ -1,8 +1,8 @@
 {
   "version": 1,
   "complete": true,
-  "built_at": "2026-12-16T17:17:37.268Z",
-  "notice_count": 185,
+  "built_at": "2026-12-17T13:11:31.483Z",
+  "notice_count": 189,
   "excluded_count": 155,
   "included": [
     "arx-upbit-2026-06-23",
@@ -93,6 +93,38 @@
       "status": "retry",
       "available_after": "2026-12-15T14:23:23Z",
       "reason": "no CoinGecko coin with this symbol has a Solana mint. Retrying until a match or a check at least 72h after detection."
+    },
+    {
+      "ticker": "COOKIE",
+      "t": "2026-12-17T02:30:05Z",
+      "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cookie-2026-12-17/",
+      "status": "waiting",
+      "available_after": "2026-12-17T14:30:05Z",
+      "reason": "waiting until 12h after archive detection to check market and return data"
+    },
+    {
+      "ticker": "AEON",
+      "t": "2026-12-17T02:30:05Z",
+      "source": "https://cryptolisting.ws/listings/upbit-spot-listing-aeon-2026-12-17/",
+      "status": "waiting",
+      "available_after": "2026-12-17T14:30:05Z",
+      "reason": "waiting until 12h after archive detection to check market and return data"
+    },
+    {
+      "ticker": "NOT",
+      "t": "2026-12-17T02:30:05Z",
+      "source": "https://cryptolisting.ws/listings/upbit-spot-listing-not-2026-12-17/",
+      "status": "waiting",
+      "available_after": "2026-12-17T14:30:05Z",
+      "reason": "waiting until 12h after archive detection to check market and return data"
+    },
+    {
+      "ticker": "GEN",
+      "t": "2026-12-17T03:15:53Z",
+      "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-gen-2026-12-17/",
+      "status": "waiting",
+      "available_after": "2026-12-17T15:15:53Z",
+      "reason": "waiting until 12h after archive detection to check market and return data"
     }
   ],
   "run": {
