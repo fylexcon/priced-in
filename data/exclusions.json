@@ -1180,6 +1180,43 @@
    "t": "2026-12-09T06:21:56Z",
    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-strn-2026-12-09/",
    "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "QNT",
+   "t": "2026-12-15T01:51:12Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-qnt-2026-12-15/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "MEME",
+   "t": "2026-12-15T01:51:12Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-meme-2026-12-15/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "1-meme-can-change-your-life",
+    "most-elegant-monkey-ever",
+    "mpx6900"
+   ]
+  },
+  {
+   "ticker": "ZEST",
+   "t": "2026-12-15T02:23:23Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-zest-2026-12-15/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "BANK",
+   "t": "2026-12-15T02:23:23Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-bank-2026-12-15/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "BNB",
+   "t": "2026-12-15T02:23:23Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-bnb-2026-12-15/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
   }
  ]
 }
