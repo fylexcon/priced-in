@@ -1217,6 +1217,37 @@
    "t": "2026-12-15T02:23:23Z",
    "source": "https://cryptolisting.ws/listings/upbit-spot-listing-bnb-2026-12-15/",
    "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "COOKIE",
+   "t": "2026-12-17T02:30:05Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-cookie-2026-12-17/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "ticker": "AEON",
+   "t": "2026-12-17T02:30:05Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-aeon-2026-12-17/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token)",
+   "coin_ids": [
+    "project-aeon"
+   ]
+  },
+  {
+   "ticker": "NOT",
+   "t": "2026-12-17T02:30:05Z",
+   "source": "https://cryptolisting.ws/listings/upbit-spot-listing-not-2026-12-17/",
+   "reason": "no CoinGecko coin with this symbol has a Solana mint"
+  },
+  {
+   "exchange": "Bithumb",
+   "ticker": "GEN",
+   "t": "2026-12-17T03:15:53Z",
+   "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-gen-2026-12-17/",
+   "reason": "symbol matches a Solana coin, but CoinGecko shows no Bithumb market for it (likely a different token)",
+   "coin_ids": [
+    "general-impressions"
+   ]
   }
  ]
 }
