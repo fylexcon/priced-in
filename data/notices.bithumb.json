@@ -586,5 +586,13 @@
     "detected_utc": "December 17, 2026 03:15:53.491128 UTC",
     "t": "2026-12-17T03:15:53Z",
     "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-gen-2026-12-17/"
+  },
+  {
+    "exchange": "bithumb",
+    "ticker": "NOT",
+    "type": "Spot Listing",
+    "detected_utc": "December 24, 2026 01:37:22.875453 UTC",
+    "t": "2026-12-24T01:37:22Z",
+    "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-not-2026-12-24/"
   }
 ]

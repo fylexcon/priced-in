@@ -1,8 +1,8 @@
 {
   "version": 1,
   "complete": true,
-  "built_at": "2026-12-23T13:53:37.965Z",
-  "notice_count": 192,
+  "built_at": "2026-12-24T13:57:37.378Z",
+  "notice_count": 193,
   "excluded_count": 164,
   "included": [
     "arx-upbit-2026-06-23",
@@ -58,25 +58,33 @@
       "ticker": "DNA",
       "t": "2026-12-23T06:50:01Z",
       "source": "https://cryptolisting.ws/listings/upbit-spot-listing-dna-2026-12-23/",
-      "status": "waiting",
+      "status": "retry",
       "available_after": "2026-12-23T18:50:01Z",
-      "reason": "waiting until 12h after archive detection to check market and return data"
+      "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token). Retrying until a match or a check at least 72h after detection."
     },
     {
       "ticker": "GEN",
       "t": "2026-12-23T06:50:01Z",
       "source": "https://cryptolisting.ws/listings/upbit-spot-listing-gen-2026-12-23/",
-      "status": "waiting",
+      "status": "retry",
       "available_after": "2026-12-23T18:50:01Z",
-      "reason": "waiting until 12h after archive detection to check market and return data"
+      "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token). Retrying until a match or a check at least 72h after detection."
     },
     {
       "ticker": "DIA",
       "t": "2026-12-23T06:50:01Z",
       "source": "https://cryptolisting.ws/listings/upbit-spot-listing-dia-2026-12-23/",
-      "status": "waiting",
+      "status": "retry",
       "available_after": "2026-12-23T18:50:01Z",
-      "reason": "waiting until 12h after archive detection to check market and return data"
+      "reason": "no CoinGecko coin with this symbol has a Solana mint. Retrying until a match or a check at least 72h after detection."
+    },
+    {
+      "ticker": "NOT",
+      "t": "2026-12-24T01:37:22Z",
+      "source": "https://cryptolisting.ws/listings/bithumb-spot-listing-not-2026-12-24/",
+      "status": "retry",
+      "available_after": "2026-12-24T13:37:22Z",
+      "reason": "no CoinGecko coin with this symbol has a Solana mint. Retrying until a match or a check at least 72h after detection."
     }
   ],
   "run": {
