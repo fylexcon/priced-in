@@ -1,9 +1,9 @@
 {
   "version": 1,
   "complete": true,
-  "built_at": "2026-12-25T13:53:14.496Z",
+  "built_at": "2026-12-26T13:11:47.305Z",
   "notice_count": 193,
-  "excluded_count": 164,
+  "excluded_count": 167,
   "included": [
     "arx-upbit-2026-06-23",
     "blend-upbit-2026-04-29",
@@ -54,30 +54,6 @@
     ]
   },
   "pending": [
-    {
-      "ticker": "DNA",
-      "t": "2026-12-23T06:50:01Z",
-      "source": "https://cryptolisting.ws/listings/upbit-spot-listing-dna-2026-12-23/",
-      "status": "retry",
-      "available_after": "2026-12-23T18:50:01Z",
-      "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token). Retrying until a match or a check at least 72h after detection."
-    },
-    {
-      "ticker": "GEN",
-      "t": "2026-12-23T06:50:01Z",
-      "source": "https://cryptolisting.ws/listings/upbit-spot-listing-gen-2026-12-23/",
-      "status": "retry",
-      "available_after": "2026-12-23T18:50:01Z",
-      "reason": "symbol matches a Solana coin, but CoinGecko shows no Upbit market for it (likely a different token). Retrying until a match or a check at least 72h after detection."
-    },
-    {
-      "ticker": "DIA",
-      "t": "2026-12-23T06:50:01Z",
-      "source": "https://cryptolisting.ws/listings/upbit-spot-listing-dia-2026-12-23/",
-      "status": "retry",
-      "available_after": "2026-12-23T18:50:01Z",
-      "reason": "no CoinGecko coin with this symbol has a Solana mint. Retrying until a match or a check at least 72h after detection."
-    },
     {
       "ticker": "NOT",
       "t": "2026-12-24T01:37:22Z",
